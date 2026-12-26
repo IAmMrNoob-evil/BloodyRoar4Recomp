@@ -14,6 +14,8 @@ writing. The person directs it: what to make, what to leave out, and trying thin
 
 so like honestly yeah ima say im actually very lucky that i wasted 20$ on this and then they add a 2x thing like i had a whole 2 weeks of thinking if i should do this or wait for someone else to do it and yeah honestly man ai is kinda scary good i didnt really know it can do this much and also i feel like i couldve done more or explained better maybe in my own language of coding so it can do it in C as im mainly a LuaU and C# kinda guy and looking at all this is geniunly crazy as this is geniunly work that can take months or maybe years just compressed into about a week even though i had the 2x thing for christmass on claude but still people could pay more and get the same typa results and honestly it kinda changed my perception about ai and all of that but i still kinda hate how good it is and i geniunly just have to accept it as this is a growing thing and it can be much more than it is right now which is why its scary but now im gonna make br3(for that one guy in discord[1165159031892103191] of the ps2recomp) and then maybe try decomps if my subscription is still active and i also forgot to use my free limit reset and now its gone so rn as im writing this my week is at 51% and my subscription runs out at 20 jan 2027 so yeah cya next time
 
+i did tell the ai to make the ps2 walkthrough "better" kinda and i did also make it make a skills thing but im not gonna share them ig idk if it works either so yeah
+
 ## The short version
 
 | | Start | Now |
