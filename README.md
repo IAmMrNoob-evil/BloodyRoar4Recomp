@@ -17,7 +17,7 @@ The installer makes the game on your PC, from your disc.
 
 ## What you need
 
-> **`Install.cmd` can do all of this for you.** Have your `.iso` of the game ready and run it: it checks what is missing and asks
+> **`Install.cmd` can do all of this for you.** Put your `.iso` of the game next to it and run it: it checks what is missing and asks
 > whether to download and install it. If you say no, it shows you where the steps are to do it by hand. The guide below has them all,
 > also how to build the game without `Install.cmd`:
 
@@ -150,11 +150,12 @@ after adding new files, steps 1, 7 and 8.
 
 1. **Get this folder.** On GitHub, click **Code > Download ZIP**, then unpack it. Put it somewhere with a short path and no
    special letters, such as `C:\BR4`. The installer stops if the path is longer than 90 characters.
-2. **Double-click `Install.cmd`** and choose your `.iso` in the window that opens. You can also drop the `.iso` onto
-   `Install.cmd`. If Windows shows a blue warning, that is because the file comes from the internet: **More info > Run anyway**.
-3. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory. Slower PCs, or
+2. **Put your `.iso` into this folder**, next to `Install.cmd`. It is found by itself there, whatever its name is.
+3. **Double-click `Install.cmd`**. If there is no `.iso` in the folder, or more than one, a window opens where you choose it.
+   You can also drop an `.iso` from anywhere onto `Install.cmd`. If Windows shows a blue warning, that is because the file comes from the internet: **More info > Run anyway**.
+4. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory. Slower PCs, or
    ones with less memory, need longer. The PC is busy during that time. Only downloading the compiler needs the internet, and that time comes on top.
-4. **When it says "Ready"**, start the game with **`Play.cmd`**.
+5. **When it says "Ready"**, start the game with **`Play.cmd`**. The `.iso` is not needed anymore.
 
 ### What Install.cmd does
 
@@ -238,6 +239,10 @@ Saves are in `game\mc0`.
 
 ## Mods
 
+> [!CAUTION]
+> **Only use mods from people you trust.** A mod with a `.dll` is a real program: it can do **anything** on your PC that you can,
+> such as read, change or delete your files. The game does not check mods and cannot stop them.
+
 These are in the `mods` folder, ready to use. They start switched off: turn them on in **F2 > Mods**, then start the game
 again.
 
@@ -253,8 +258,7 @@ again.
 To keep your mods somewhere else, choose a folder with **F2 > Mods > Change the folder...**. It counts from the next start; move
 the mods there yourself. If the mods folder is missing when the game starts, the game makes it.
 
-To add another mod, put its folder into `mods` (or the folder you chose) too. Only use mods from people you trust: one with a `.dll` can do anything
-a program can.
+To add another mod, put its folder into `mods` (or the folder you chose) too. Read the warning above first.
 
 ### Making one
 
@@ -268,7 +272,7 @@ if (match.players[0].health < 20)
 The [modding API documentation](documentation/moddingapi/README.md) explains everything a mod can do, starting with
 [your first mod](documentation/moddingapi/first-mod.md).
 
-[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 24 example mods with their code. Change one, drop its folder
+[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 26 example mods with their code. Change one, drop its folder
 onto `BuildMod.cmd` there, and it is in the game. New characters, costumes and stages, and changed
 models, textures, animations and fight moves, need no code at all.
 

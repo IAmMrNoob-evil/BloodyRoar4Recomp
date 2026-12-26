@@ -6,7 +6,8 @@
 # Nothing else is downloaded: the parts of other projects are in third_party.
 # What is done already is skipped, so after an error just run it again.
 #
-# -Game     your .iso, a folder with the disc's files, or the drive with the disc; asked for when left out
+# -Game     your .iso, a folder with the disc's files, or the drive with the disc. When left out, the .iso next to
+#           Install.cmd is used; with none or several there, it asks
 # -Jobs     how many files are compiled at once (default: what your processor and memory can take)
 # -Rebuild  translates the game again, for example after changing recomp\config.toml
 param([string]$Game = $env:BR4_GAME, [int]$Jobs = 0, [switch]$Rebuild)
@@ -176,10 +177,16 @@ function Test-Elf([string]$file) { (Test-Path -LiteralPath $file) -and (Get-File
 function Copy-Disc {
     if ((Test-Elf "$Disc\$ElfName") -and (Test-Path "$Disc\.complete")) { Say 'the disc''s files are here already'; return }
     if (-not $Game) {
+        $here = @(Get-ChildItem -LiteralPath $Root -File | Where-Object { $_.Extension -eq '.iso' })
+        if ($here.Count -eq 1) { $script:Game = $here[0].FullName; Say "using the .iso in this folder: $($here[0].Name)" }
+        elseif ($here.Count) { Say "there are $($here.Count) .iso files in this folder" }
+    }
+    if (-not $Game) {
         Say 'Choose the .iso of your Bloody Roar 4 disc in the window that opens.'
         Add-Type -AssemblyName System.Windows.Forms
         $ask = New-Object Windows.Forms.OpenFileDialog
         $ask.Title = 'Your copy of Bloody Roar 4 (US, SLUS-20795)'
+        $ask.InitialDirectory = $Root
         $ask.Filter = "Disc image or its program (*.iso; $ElfName)|*.iso;$ElfName"
         $top = New-Object Windows.Forms.Form -Property @{ TopMost = $true }
         if ($ask.ShowDialog($top) -ne 'OK') { throw 'no game chosen' }
