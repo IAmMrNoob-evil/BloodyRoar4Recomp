@@ -150,13 +150,11 @@ after adding new files, steps 1, 7 and 8.
 
 1. **Get this folder.** On GitHub, click **Code > Download ZIP**, then unpack it. Put it somewhere with a short path and no
    special letters, such as `C:\BR4`. The installer stops if the path is longer than 90 characters.
-2. **The C++ compiler**: nothing to do now. If you don't have it, `Install.cmd` offers to download it. To install it
-   yourself first, see [Getting the compiler](#getting-the-compiler).
-3. **Double-click `Install.cmd`** and choose your `.iso` in the window that opens. You can also drop the `.iso` onto
+2. **Double-click `Install.cmd`** and choose your `.iso` in the window that opens. You can also drop the `.iso` onto
    `Install.cmd`. If Windows shows a blue warning, that is because the file comes from the internet: **More info > Run anyway**.
-4. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory. Slower PCs, or
+3. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory. Slower PCs, or
    ones with less memory, need longer. The PC is busy during that time. Only downloading the compiler needs the internet, and that time comes on top.
-5. **When it says "Ready"**, start the game with **`Play.cmd`**.
+4. **When it says "Ready"**, start the game with **`Play.cmd`**.
 
 ### What Install.cmd does
 
