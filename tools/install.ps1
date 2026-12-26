@@ -274,7 +274,8 @@ try {
     if ($Root.Length -gt 90) { throw "the path of this folder is too long for the compiler. Please move it to a short one, such as C:\BR4 (it is in $Root)" }
     if (Get-Process ps2EntryRunner -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Root\*" }) { throw 'the game is running; close it first' }
     if (-not $Jobs) {
-        $memory = [math]::Floor((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 2.5GB)
+        # One file for every 2 GB: 4 with 8 GB, 8 with 16 GB. Rounded, because Windows shows a little less than is built in.
+        $memory = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 2GB)
         $Jobs = [math]::Max(1, [math]::Min([Environment]::ProcessorCount, $memory))
     }
     # Compiles the many files of one project at the same time, but no more than $Jobs altogether.

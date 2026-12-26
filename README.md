@@ -85,7 +85,7 @@ and it knows where CMake is. Go to this folder and check that CMake answers; it 
     cmake --version
 
 Then run these lines, which let it compile many files at the same time. Without them the build takes hours. Use one file for every
-2.5 GB of memory you have, but not more than your processor has threads. This is for 8:
+2 GB of memory you have, but not more than your processor has threads. This is for 8:
 
     $env:UseMultiToolTask = "true"
     $env:EnforceProcessCountAcrossBuilds = "true"
