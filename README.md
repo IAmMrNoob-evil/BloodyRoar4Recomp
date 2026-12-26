@@ -35,8 +35,8 @@ The installer makes the game on your PC, from your disc.
 ### Getting the compiler
 
 **The easy way: let `Install.cmd` do it.** When the compiler is missing, it asks whether to download it. Type `Y`, allow it when
-Windows asks for permission, and wait for Microsoft's installer. Then it goes on by itself. This installs Microsoft's Build Tools,
-and by saying yes you accept [Microsoft's license terms](https://visualstudio.microsoft.com/license-terms/). If it says that
+Windows asks for permission, and wait for Microsoft's installer. Then it goes on by itself. This installs Microsoft's Build Tools
+with only the parts that are needed: the compiler, the Windows SDK and CMake. By saying yes you accept [Microsoft's license terms](https://visualstudio.microsoft.com/license-terms/). If it says that
 Windows has to restart, restart the PC and run `Install.cmd` again.
 
 **To do it yourself**, pick **one** of these two. Both work the same for this; restart the PC afterwards.
@@ -56,7 +56,7 @@ Windows has to restart, restart the PC and run `Install.cmd` again.
 **B. Build Tools**, if you only want to make the game. It is smaller and has no code editor. The quick way: open a terminal
 (right-click the Start button, then Terminal) and run this. It picks everything needed by itself:
 
-    winget install -e --id Microsoft.VisualStudio.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+    winget install -e --id Microsoft.VisualStudio.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --add Microsoft.VisualStudio.Component.VC.CMake.Project"
 
 Or by hand:
 

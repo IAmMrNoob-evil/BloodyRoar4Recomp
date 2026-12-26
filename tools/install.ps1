@@ -122,7 +122,8 @@ function Start-Setup([string]$file, [string]$arguments) {
 # Installs the compiler and CMake, or adds what is missing to a Visual Studio that is there.
 function Install-Compiler([string]$vs) {
     $options = '--passive --norestart'
-    $workload = '--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended'
+    # Only the parts the game needs: the C++ tools with what they cannot do without, the compiler, the Windows SDK and CMake.
+    $workload = (@('Workload.VCTools', 'Component.VC.Tools.x86.x64', 'Component.Windows11SDK.26100', 'Component.VC.CMake.Project') | ForEach-Object { "--add Microsoft.VisualStudio.$_" }) -join ' '
     $buildTools = Find-VisualStudio @('-products', 'Microsoft.VisualStudio.Product.BuildTools')
     $setup = $null
     try {
