@@ -3,7 +3,7 @@
 Everything we did, from "it never boots to the menu" to a moddable game at full speed.
 
 Times come from our saved chat, our notes and the file dates. Some are rounded, marked with ~.
-All of it happened between December 20 and December 24, 2026.
+All of it happened between December 20 and December 26, 2026.
 
 ## Why it says "we"
 
@@ -17,12 +17,13 @@ writing. The person directs it: what to make, what to leave out, and trying thin
 | Boots to | never reached the menu | menus and fights |
 | Title screen | 1.4 fps | 60 fps |
 | Fights | black screen, then about 10 fps | 60 fps in the standard test fight |
-| Drawing | processor only | Vulkan, Direct3D 11, Direct3D 12 or processor |
+| Drawing | processor only | Vulkan, Direct3D 11, Direct3D 12 or a fast software renderer; up to 8x resolution, widescreen, anti-aliasing |
 | Controllers | not usable | remappable, with separate controls for player 2 |
-| Mods | none | mod loader, menus, HUD, characters, costumes, health, stages, models, textures, fight moves |
+| Mods | none | mod loader, menus, HUD, characters of your own, costumes, health, stages, models, textures, fight moves |
 | Making mods | - | written like `match.players[0].health = 100`, or no code at all; own Blender plugin; full guide |
 | Knowing the game | nothing | all 4,847 functions explained, special moves and combos readable |
-| Automatic tests | 545 (first count in our notes) | 608, all passing |
+| Installing | only on our PC | on GitHub, with an installer that makes the game from your own disc |
+| Automatic tests | 545 (first count in our notes) | 631, all passing |
 
 ## December 20: getting it to run
 
@@ -292,7 +293,7 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
 - **Your own moves:** special moves with inputs like `236P`, attacks with their own damage and hit frames, and combos.
 - **Big heads, small bodies and big hands** work from a mod, with the numbers from the developers' own switches.
 - Text can be written with the game's own letters.
-- Three things from the design are not there yet: firing something, lightning, and adding a light.
+- Three things from the design were not there yet that day: firing something, lightning, and adding a light. They came on December 25.
 
 ### Hats
 - A mod can put any model on a fighter: a hat, a sword, wings. It comes straight out of Blender as an `.obj`.
@@ -308,6 +309,70 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
 
 ### Cleaning up
 - We checked every page of the documentation. The pages about the game's insides have their own table now.
+
+### A software renderer that is fast
+- We added PCSX2's software renderer. It draws on the processor with four threads and held 60 in our test fight, where the first one we had made about 10.
+
+## December 25: speed, characters and the picture
+
+### Fast next to other programs
+- With Roblox open the game fell to about 46 fps. We made the code for reading and writing memory much smaller: **78 instead of 46**, and the program shrank from 96 to 62 MB.
+- Telling Windows that the game is more important made no difference, so we left that alone.
+- Building everything takes 18 minutes instead of about an hour, because it compiles many files at once now.
+
+### Characters of your own
+- A mod can add a character with its own ID, files, name, health, moves and even a partner. It can borrow anything from the game's own fighters.
+- Characters with a different skeleton are not possible yet, because all fighters share the same 34 bones.
+- To see what the game can take, we tried a very detailed model that we had bought. It worked, but two of them were slow. Copying big textures once instead of four times brought that fight from 55 to 68 fps.
+- That model is only for ourselves and is not shared.
+
+### More memory and a free camera
+- The game can have **up to 256 MB** instead of the PS2's 32. That gives room for big models and partners, but it doesn't make the game faster.
+- **Freecam:** fly around in a fight.
+
+### The modding API is complete
+- Firing something, lightning and adding a light work now, so nothing from the design is missing.
+- A mod can start any fight without going through the menus, change the game's options, and read and write everything on the memory card.
+- ATTACK LEVEL in the options turned out to be health, not damage: 125 at level 1, and 80 at level 8.
+- We made an attack that hits five times, in three different ways.
+- In Blender, the walls and the floor of a stage are boxes now that can be moved and saved. The stage's scenery can be saved too.
+
+### The picture
+- **Resolution** up to 8 times, **widescreen**, and **anti-aliasing** with FXAA, SMAA, SSAA or FSR 1. All of it can be switched while playing.
+- First we made a folder where people could add their own anti-aliasing. Then we changed our mind and built it in.
+- **Unlock FPS** came and went on the same day. The game's drawing and its logic belong together, so it could only make things slower. **Unlock VPS** stayed: it changes how fast the game runs.
+- MSAA is not possible with these renderers.
+
+### Settings
+- Each player's controls can be switched off, keyboard and controller. Player 2 starts switched off.
+- The mods folder can be somewhere else, and the game makes it when it is missing.
+
+### One program
+- All the DLLs are inside the program now. Before, 18 of them lay next to it.
+
+### On GitHub
+- We checked that nothing of the game is in the shared folder and ran the installer from start to finish on our PC. It took 24 minutes.
+- **Our first upload was at ~23:50.** The license is GPL-3.0, because PS2Recomp and PCSX2 have it too.
+
+## December 26: the window and the installer
+
+### Window and settings
+- The window opens where it was closed, and its size can be typed in. **F11** switches to windowed fullscreen.
+- There is a button that sets everything back, and PCSX2's software renderer is the one the game starts with.
+
+### The crash
+- At about 00:25, while we tried real fullscreen with Direct3D 12, **the whole PC crashed and restarted.** We never found out why for sure. We had also ended the game by force many times before that.
+- Real fullscreen is gone for good. Windowed fullscreen looks the same.
+
+### An easier installer
+- If the C++ compiler is missing, `Install.cmd` offers to download it from Microsoft.
+- It finds an `.iso` that lies next to it, so there is no file to pick.
+- It still set new installs to Vulkan after we had changed the default. We found that by accident and fixed it.
+- The readme has a guide for building everything by hand, folded away behind an arrow, and a clear warning that a mod with a `.dll` can do anything on your PC.
+- **Two more example mods:** the old fighter select and writing with the game's letters.
+
+### What we learned, for later
+- We wrote down what we learned as three skills for Claude: getting a PS2 game to run, modding one, and Bloody Roar 4. They stay on our PC.
 
 ## Our mods
 
@@ -332,6 +397,12 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
 | Top hat | Puts a hat on both fighters |
 | Sidekick | Gives player 1 a second fighter |
 | Game MCP | Lets an AI see and play the game |
+| Freecam | Fly the camera around in a fight |
+| More memory | Gives the game up to 256 MB |
+| Own character | Kai, a character with an own slot, costume, name and moves |
+| Five hits | An attack that hits five times, made in three ways |
+| Old fighter select | Opens the plain fighter select the makers left behind, raw |
+| Game font | Writes with the game's own letters |
 | Easy mod | The first example to look at, in the new style |
 | Hello mod | Small example for mod makers |
 
@@ -339,6 +410,8 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
 - **One 14 second freeze** on Direct3D 12, seen once while measuring speed.
 - **Black flashes on Vulkan:** a likely cause was fixed and we saw none afterwards, but it was never proven.
 - **Player's 95 health** in training: probably the same as in versus, but we haven't checked it.
+- **The compiler download** in the installer has not been tried on a PC without a compiler yet, and the whole install only on our PC.
+- **The software renderer in windowed fullscreen** showed 26 to 31 fps right after switching. It may only have been the switch.
 - **Shadow Xion** in survival, career and a full arcade run: assumed to work, not tested.
 
 - **The stages' scripts (unfinished):** what is missing to make the text right:
@@ -349,11 +422,8 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
   - New lines, so that a stage can get more walls or a third part
 
 ## Later
-- Walls as boxes in Blender that can be moved
-- Characters with an ID of their own
-- Saving a stage's main model from Blender. So far only its floor and props can be saved
+- Characters with their own skeleton
 - Replay mode
-- The three things that are still missing in the new modding API
 - Career ability and character slot screens, rankings and statistics
 - Player 2 in the session recorder
 
@@ -361,5 +431,8 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
 - Memory card yes/no boxes and the CONTROLLER SETTINGS menu
 - A separate model converter. The Blender plugin does that now
 - Mods in Lua
+- Real fullscreen
+- Unlock FPS, and a folder for people's own anti-aliasing
+- A Linux version
 - New movesets
 - The "stuck and looping" bug, its cause was never found
