@@ -1,0 +1,816 @@
+# Moving things in single stages, the name entry, FUMI's tests, the memory card test and the moving background.
+
+= 0x1A2C40 | Things in a stage: makes the model for one and turns switches of it on
+
+= 0x1A2C80 | Text: tells if a text begins with another one
+
+= 0x1A2CD8 | Text: makes the next name: "tex01" becomes "tex02"
+
+= 0x1A3008 | FUMI: a test: a model that drives around, with its speed in km/h (SPEED)
+
+= 0x1A36D8 | FUMI: writes the speed of the model in km/h
+
+= 0x1A3778 | FUMI: sets the place where the model was a frame ago
+
+= 0x1A37A0 | FUMI: gets a random direction
+
+= 0x1A3880 | FUMI: copies a place
+
+= 0x1A38C0 | FUMI: copies a place, for the way between two frames
+
+= 0x1A3900 | Things in a stage: draws a model
+
+= 0x1A3920 | Things in a stage: draws a model with its own way to mix the colours
+Bit 64 turns off that it hides what is behind it, 0x800, 0x1000 and 0x400 are the ways to mix.
+
+= 0x1A39D8 | Things in a stage: draws one part of a model with its own way to mix the colours
+
+= 0x1A3C80 | Things in a stage: draws a glow, with the strength as see-through
+
+= 0x1A3D40 | Things in a stage: goes 6 up or 6 down per frame, 0 to 128, for the strength of a glow
+
+= 0x1A3D98 | Things in a stage: draws all parts of a model, each with its own strength
+
+= 0x1A3E78 | Things in a stage: draws all parts of a model that are turned on
+
+= 0x1A3F70 | Things in a stage: draws all parts of a model with the same strength
+
+= 0x1A4438 | Things in a stage: draws a model with its parts sorted, the farthest first
+
+= 0x1A4588 | Things in a stage: sorts the parts of a model by how far the camera is and draws them
+
+= 0x1A4820 | Things in a stage: gets a part of a model by its bone number
+
+= 0x1A4888 | FUMI: gets memory for a small model task
+
+= 0x1A48D0 | FUMI: frees that memory
+
+= 0x1A4900 | FUMI: loads a model with its pictures from ./data/fumi/models/ and starts its task
+
+= 0x1A49D8 | FUMI: the task for that model (FsModelTaskDraw)
+
+= 0x1A4A80 | FUMI: ends that task
+
+= 0x1A4AB0 | FUMI: writes the place of the model (t x, t y, t z)
+
+= 0x1A4B00 | FUMI: gets memory for a model that changes its shape
+
+= 0x1A4B28 | FUMI: frees that memory
+
+= 0x1A4B50 | FUMI: does 0x1A4B88 for all parts of a model, when it is on
+
+= 0x1A4B88 | FUMI: makes a task for a part that changes its shape
+
+= 0x1A4CB0 | FUMI: first step of that task
+
+= 0x1A4D30 | FUMI: the task for a model that changes its shape (FsMorphTaskDraw)
+
+= 0x1A4DC8 | FUMI: ends that task
+
+= 0x1A4E10 | Things in a stage: gets the settings of all pictures with a certain name, to move them
+
+= 0x1A4FD8 | Things in a stage: gives those settings back
+
+= 0x1A5068 | Things in a stage: puts a material on the list when its picture has the name that is wanted
+
+= 0x1A5290 | Things in a stage: gets the pictures that a model changes through and puts the first one on
+
+= 0x1A5490 | Things in a stage: gets the pictures that a model changes through, for one part
+
+= 0x1A5780 | Things in a stage: frees the list of pictures
+
+= 0x1A57C8 | Things in a stage: puts a material on the list when its picture has the wanted name; behind it the start of a test
+
+= 0x1A5948 | Things in a stage: first step of the task for the test with stg/007/0402
+
+= 0x1A59D0 | Things in a stage: one frame of that test
+
+= 0x1A5AA8 | Things in a stage: ends one and starts the test with stg/007/0402 (pictures ani_na)
+
+= 0x1A5B70 | Things in a stage: first step of the task for the model stg/007/0402 with changing pictures
+
+= 0x1A5C10 | Things in a stage: one frame of it, see-through
+
+= 0x1A5CB0 | Things in a stage: one frame of it, not see-through
+
+= 0x1A5D48 | Things in a stage: ends it
+
+= 0x1A5D80 | Things in a stage: puts a scene animation at a time; behind it a test with stg/001/0402
+
+= 0x1A5E88 | Things in a stage: test: writes the numbers of a scene animation (duration, numFrames)
+
+= 0x1A5FD8 | Things in a stage: test: writes the same numbers in every frame
+
+= 0x1A6108 | Things in a stage: ends that test
+
+= 0x1A6140 | Scene animations: loads one, the ending becomes .anm
+
+= 0x1A6198 | Scene animations: saves one, made out of a model that moves
+
+= 0x1A6310 | Name entry: which of the 41 letters this is
+
+= 0x1A6350 | Name entry: finds the sign of a fighter in the small picture of letters
+
+= 0x1A63F0 | Name entry: finds a letter in the big picture of letters
+
+= 0x1A6490 | Name entry: finds a letter in the picture for the name
+
+= 0x1A6530 | Name entry: starts it with a place, the points or the time
+
+= 0x1A65C8 | Name entry: loads its pictures and makes all parts of it, by the mode
+The parts are tasks of their own: numbers, letters, the name, buttons and the sign of the fighter.
+
+= 0x1A68E8 | Name entry: comes in: gets brighter
+
+= 0x1A6980 | Name entry: runs until the name is done, then puts it into the list
+
+= 0x1A6A28 | Name entry: goes out: gets darker
+
+= 0x1A6AA0 | Name entry: ends and tells the game session that it is done
+
+= 0x1A6AF8 | Name entry: draws the background and the texts (NAME ENTRY, SELECT, BACK)
+
+= 0x1A7130 | Name entry: task for the first number
+
+= 0x1A7198 | Name entry: ends the task for the first number
+
+= 0x1A7208 | Name entry: draws the first number
+
+= 0x1A7230 | Name entry: makes the number of wins, 5 digits
+
+= 0x1A7378 | Name entry: task for the number of wins
+
+= 0x1A73E0 | Name entry: ends the task for the number of wins
+
+= 0x1A7450 | Name entry: draws the number of wins and the word "win"
+
+= 0x1A7598 | Name entry: makes the time, minutes, seconds and hundredths
+
+= 0x1A7768 | Name entry: task for the time
+
+= 0x1A77D0 | Name entry: ends the task for the time
+
+= 0x1A7840 | Name entry: draws the time
+
+= 0x1A7900 | Name entry: makes the number of the place, 2 digits
+
+= 0x1A7A88 | Name entry: task for the place
+
+= 0x1A7AF0 | Name entry: ends the task for the place
+
+= 0x1A7B40 | Name entry: draws the place
+
+= 0x1A7C90 | Name entry: makes the two arrows at the row of letters, with a shadow
+
+= 0x1A7E00 | Name entry: task for the arrows: one is pressed down with left or right
+
+= 0x1A7F40 | Name entry: task for the arrows when the name is done
+
+= 0x1A7FF8 | Name entry: ends the task for the arrows
+
+= 0x1A8070 | Name entry: draws the arrows
+
+= 0x1A8180 | Name entry: makes the row of 41 letters, a task for each one
+
+= 0x1A8280 | Name entry: task for one letter: starts to move when left or right is pressed, faster at the end
+
+= 0x1A83A0 | Name entry: task for one letter while the row moves, 50 points for each letter
+
+= 0x1A84E8 | Name entry: task for one letter when the name is done
+
+= 0x1A8570 | Name entry: ends a letter
+
+= 0x1A85A8 | Name entry: draws a letter
+
+= 0x1A8628 | Name entry: how strong a letter is: the farther from the middle the weaker
+
+= 0x1A8680 | Name entry: makes the three letters of the name
+
+= 0x1A8788 | Name entry: task for the name: takes the buttons, chooses, goes back, ends
+Left and right change the letter, one button takes it and one goes back. When done it looks for bad words (0x1A8E68).
+
+= 0x1A8B80 | Name entry: task for the name when it is done
+
+= 0x1A8C48 | Name entry: ends the name
+
+= 0x1A8CC0 | Name entry: draws the letters of the name and the line under them
+
+= 0x1A8E68 | Name entry: changes the name when it is one of the bad words at 0x306218
+Three letters that spell something rude, 22 of them, become HUD.
+
+= 0x1A8F98 | Name entry: makes the sign of the fighter
+
+= 0x1A90E0 | Name entry: task for the sign of the fighter
+
+= 0x1A91A0 | Name entry: task for the sign of the fighter when the name is done
+
+= 0x1A9260 | Name entry: ends the sign of the fighter
+
+= 0x1A92B0 | Name entry: draws the sign of the fighter
+
+= 0x1AA9A8 | Things in a stage: first step of the task that all of them belong to
+
+= 0x1AAA10 | Things in a stage: one frame of the task that all of them belong to: counts time and requests
+
+= 0x1AAAA8 | Things in a stage: ends the task that all of them belong to
+
+= 0x1AAB40 | Things in a stage: turns the parts of a model to the camera; after it the same only around the upright line
+
+= 0x1AB078 | Numbers: sorts a row of numbers with points, and a second row the same way
+
+= 0x1AB108 | Things in a stage: puts a box of the stage onto a part of a model
+
+= 0x1AB200 | Things in a stage: puts a box of the stage onto a part of a model, with a size
+
+= 0x1AB338 | Directions: tells if two angles are more than 1000 (5.5 degrees) apart
+
+= 0x1AB370 | Things in a stage: how far a place is from a part of a model
+
+= 0x1AB3D0 | Things in a stage: a secret row of 10 buttons, from any controller
+Up, up, down, down, left, right, left, right, cross, circle, the numbers are at 0x3E0088. A wrong one starts again.
+No time limit. It does not count while the game is paused.
+When it is done the bit 0x80000000 of +0x04 at 0x406C84 goes on. No function was found that looks at that bit.
+
+= 0x1AB440 | Things in a stage: gets a fighter by its side, 0 without one
+
+= 0x1AB468 | Things in a stage: writes numbers for the developers, empty in this game
+
+= 0x1AB7B0 | Things in a stage: gives all glows the same strength
+
+= 0x1AC480 | Things in a stage: draws the model 0404
+
+= 0x1AC4F0 | Things in a stage: turns the model 0404 to the camera
+
+= 0x1AC678 | Things in a stage: strength of the model 0404: 4 more per frame when it was asked for
+
+= 0x1ACC60 | Things in a stage: draws the parts of the small lamps that the camera sees from the front
+
+= 0x1ACD30 | Things in a stage: strength of the parts of the small lamps, by how far the camera is
+
+= 0x1ACE80 | Things in a stage: lets the parts of the small lamps flicker
+
+= 0x1AD380 | Things in a stage: draws the pieces of a lens flare
+
+= 0x1AD510 | Things in a stage: turns the pieces of a lens flare to the camera and moves them
+
+= 0x1AD778 | Things in a stage: gives the pieces of a lens flare a random start
+
+= 0x1ADDA8 | Things in a stage: draws the pieces of the lens flare of the train's headlight
+
+= 0x1ADE60 | Things in a stage: puts the pieces of the lens flare of the train's headlight around the camera, with random size and place
+
+= 0x1AE0E0 | Things in a stage: turns the pieces of the lens flare of the train's headlight to the camera
+
+= 0x1AE918 | Things in a stage: moves one of the four models that come by along its animation
+
+= 0x1AEEB8 | Things in a stage: moves the picture of the steam
+
+= 0x1AEF68 | Things in a stage: draws the steam
+
+= 0x1AF210 | Things in a stage: moves the picture of the cold air
+
+= 0x1AF570 | Things in a stage: gives all glows of a row the same strength
+
+= 0x1AF698 | Things in a stage: makes one model stg/002/0408 for the hanging lanterns
+
+= 0x1AF9A8 | Things in a stage: strength of the hanging lanterns: goes to a random value, then to the next one
+
+= 0x1B0898 | Things in a stage: draws the green light that floats around
+
+= 0x1B0C80 | Things in a stage: moves the pictures of the wooden boards with a moving shine like waves
+
+= 0x1B1008 | Things in a stage: how strong the wind blows on the model 0401
+
+= 0x1B1570 | Things in a stage: moves a part of the foam that drifts from one side to the other, 8 meters
+
+= 0x1B1740 | Things in a stage: draws the foam that drifts, with the light for where it is
+
+= 0x1B1880 | Things in a stage: sets the light for the foam that drifts
+
+= 0x1B1928 | Things in a stage: makes a part of the foam that drifts a bit brighter or darker
+
+= 0x1B19A0 | Things in a stage: tells if a part of the foam that drifts is near the light
+
+= 0x1B1E58 | Things in a stage: chooses 4 random models for the next round of thing 16
+
+= 0x1B2028 | Things in a stage: draws the four models of one group of thing 16
+
+= 0x1B2068 | Things in a stage: draws one of them, weaker from the side
+
+= 0x1B25D8 | Things in a stage: turns all lights of the road barriers with blinking lamps on again
+
+= 0x1B2768 | Things in a stage: turns one light of the road barriers with blinking lamps off and shows the dark one
+
+= 0x1B2898 | Things in a stage: turns a light of the road barriers with blinking lamps off when its box in the stage is gone
+
+= 0x1B2E60 | Things in a stage, cars: draws them with lights
+
+= 0x1B2F98 | Things in a stage, cars: drives one on, 4.8 seconds for the whole street, then a new one
+
+= 0x1B3028 | Things in a stage, cars: chooses one of 4 lanes at random
+
+= 0x1B3090 | Things in a stage, cars: takes one out of its lane
+
+= 0x1B3130 | Things in a stage, cars: sets where it starts, so that two never drive into each other
+
+= 0x1B3218 | Things in a stage, cars: sets the light for one
+
+= 0x1B3298 | Things in a stage, cars: makes the light a bit brighter or darker
+
+= 0x1B3310 | Things in a stage, cars: tells if one is in the light of a lamp, by a table for each lane
+
+= 0x1B3368 | Things in a stage, cars: chooses light 3 or 4 of a car, by where it drives
+
+= 0x1B33C8 | Things in a stage, cars: sound of one that drives by
+
+= 0x1B3450 | Things in a stage, cars: strength of the headlight, by how far the camera is
+
+= 0x1B3978 | Things in a stage: moves the picture of the light of a patrol car
+
+= 0x1B39D8 | Things in a stage: draws the light of a patrol car
+
+= 0x1B3C30 | Things in a stage: draws the parts of the model 0406
+
+= 0x1B3C90 | Things in a stage: strength of the model 0406, up and down
+
+= 0x1B40C8 | Things in a stage: draws the parts of the model 0401, each with its own switch
+
+= 0x1B43B0 | Things in a stage: the parts of the model 0402 come one after the other, after a random time
+
+= 0x1B47C8 | Things in a stage: draws the parts of the lamps with their shadows
+
+= 0x1B4978 | Things in a stage: strength of the parts of the lamps with their shadows, by how far the camera is
+
+= 0x1B4EF0 | Things in a stage: draws the parts of the model 0405
+
+= 0x1B5320 | Things in a stage: turns the pictures of the light beams to the camera
+
+= 0x1B54A0 | Things in a stage: strength of the light beams, by where it is in the picture
+
+= 0x1B5B60 | Things in a stage: tells if the camera looks from the side where the model is not drawn
+
+= 0x1B6268 | Things in a stage: draws the light whose picture changes, with a random strength
+
+= 0x1B63D8 | Things in a stage: goes over the parts of that light
+
+= 0x1B64B0 | Things in a stage: moves a part of that light, then starts again from a random place
+
+= 0x1B6D60 | Things in a stage: draws the bubbles
+
+= 0x1B6DD0 | Things in a stage: gives a piece of the bubbles a random place, size and time
+
+= 0x1B6EC0 | Things in a stage: tells if all 6 pieces of the bubbles are done
+
+= 0x1B73C0 | Things in a stage: tells if the camera looks from the side where the schools of fish is not drawn
+
+= 0x1B7748 | Things in a stage: lets the parts of thing 23 flicker, each with its own random time
+
+= 0x1B7D20 | Things in a stage: draws the parts of a model whose pictures change (command 28)
+
+= 0x1B7E30 | Things in a stage: lets the parts of a model whose pictures change (command 28) flicker, each with its own random time
+
+= 0x1B85E0 | Things in a stage, train: draws it, each part when it is on
+
+= 0x1B86B8 | Things in a stage, train: puts the light where the headlight is in the picture
+
+= 0x1B88B0 | Things in a stage, train: strength of the headlight, by the direction of the camera
+
+= 0x1B8930 | Things in a stage, train: starts and ends its sound
+
+= 0x1B89E0 | Things in a stage, train: sound by where front and back are
+
+= 0x1B8E40 | Things in a stage: gives a piece of the sheets of paper that fly up a new random place and direction
+
+= 0x1B8F70 | Things in a stage: lets a piece of the sheets of paper that fly up fly on, away from the fighters
+
+= 0x1B91C8 | Things in a stage: tells if a fighter is closer than 1 meter to a piece of the sheets of paper that fly up
+
+= 0x1B9240 | Things in a stage: the direction away from that fighter
+
+= 0x1B9578 | Things in a stage: moves the picture of the train car
+
+= 0x1B95D8 | Things in a stage: draws the train car
+
+= 0x1B9938 | Things in a stage: moves the two pictures of the dark shapes that pass by
+
+= 0x1B99C0 | Things in a stage: draws the dark shapes that pass by, one of two parts or both
+
+= 0x1B9D70 | Things in a stage: moves the pictures of the car lights that pass by, each a bit later than the one before
+
+= 0x1B9F20 | Things in a stage: draws the car lights that pass by
+
+= 0x1BA9D8 | Things in a stage: draws the blue flames
+
+= 0x1BAC80 | Things in a stage: draws the last picture over the new one (Blur), for some frames or for good
+
+= 0x1BB058 | Script command 0 of group 0x3E: gets a number, does nothing with it
+
+= 0x1BB090 | Script command 1 of group 0x3E: gets a number, does nothing with it
+
+= 0x1BB0C8 | Script command 2 of group 0x3E: gets two numbers, does nothing with them
+
+= 0x1BB108 | Script command 3 of group 0x3E: turns a piece around x
+
+= 0x1BB180 | Script command 4 of group 0x3E: turns a piece around y
+
+= 0x1BB1F8 | Script command 5 of group 0x3E: turns a piece around z
+
+= 0x1BB270 | Script command 6 of group 0x3E: moves a piece
+
+= 0x1BB2D0 | Script command 7 of group 0x3E: sizes a piece
+
+= 0x1BB330 | Script command 8 of group 0x3E: turns a piece around a line
+
+= 0x1BB618 | TAGA: waits until the memory card is done
+
+= 0x1BB640 | TAGA: gets kind and free room of the memory card
+
+= 0x1BB680 | TAGA: formats the memory card
+
+= 0x1BB6B0 | TAGA: removes the format of the memory card
+
+= 0x1BB6E0 | TAGA: gets the memory cards ready
+
+= 0x1BB730 | TAGA: sets the first line and the name of the file
+
+= 0x1BBED8 | TAGA: writes the title and the time (MemoryCard TestMode)
+
+= 0x1BC418 | Loose parts: a switch of the developers, always on
+
+= 0x1BC430 | Loose parts: a switch of the developers, always on
+
+= 0x1BC448 | Loose parts: a switch of the developers, always on
+
+= 0x1BC450 | Loose parts: a switch of the developers, always on
+
+= 0x1BC458 | Loose parts: a switch of the developers, always on
+
+= 0x1BC460 | Milk Shake Debug Menu: writes its lines, the chosen one in another colour
+
+= 0x1BC588 | Milk Shake Debug Menu: buttons go up and down and change a line
+
+= 0x1BD820 | DEBUG PAUSE, page OBJECT: draws the bones of the fighter that is chosen
+
+= 0x1BD918 | Moving background: starts the task of its camera (0x1BD970)
+
+= 0x1BDB48 | Moving background: something falls in: sets where and how strong
+
+= 0x1BDD60 | Moving background: a new drop every 90 to 120 frames, at a random place
+
+= 0x1BDEA8 | Moving background: works out the grid of 57 rows, turned like a ball
+
+= 0x1BE0B0 | Moving background: puts a drop into the list and moves the waves of all 30
+
+= 0x1BE278 | Moving background: works out how high each corner is and its direction, for the light
+
+= 0x1BE418 | Moving background: gets an empty place in the list of 30 waves
+
+= 0x1BE450 | Moving background: draws the grid, 57 bands of triangles; behind it helpers for matrices
+
+= 0x1BE948 | Matrices: makes a turning out of four numbers (quaternion)
+
+= 0x1BE9D8 | Matrices: gets the four numbers of a turning
+
+= 0x1BEBB8 | Matrices: goes from one turning to another, a part of the way
+
+= 0x1BED58 | Matrices: gives four numbers the length 1
+
+= 0x1BEDB0 | Numbers: gets the angle of x and y, in radians
+
+= 0x1BF050 | Directions: how far two places are apart
+
+= 0x1BF0D8 | Directions: gives a direction the length 1, very small numbers become 0
+
+= 0x1BF1D0 | Numbers: 1 divided by a root; behind it the sine of an angle in radians
+
+= 0x1AB5F0 | Things in a stage: one frame of a glow
+Its steps: draws the glow, makes it weaker when the camera looks from the side, 0x1A3D40. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AB770 | Things in a stage: ends a glow
+
+= 0x1AB928 | Things in a stage: one frame of a model whose picture moves, way 1 of 3
+Its steps: works out its bones, draws it with a picture that moves. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AB9C0 | Things in a stage: one frame of a model whose picture moves, way 2 of 3
+Its steps: draws it. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ABA48 | Things in a stage: one frame of a model whose picture moves, way 3 of 3
+Its steps: draws it with its own way of drawing. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ABAD0 | Things in a stage: ends a model whose picture moves
+
+= 0x1ABC78 | Things in a stage: one frame of a model whose pictures change, way 1 of 2
+Its steps: works out its bones, puts the next picture on, draws it with mixed colours. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ABD20 | Things in a stage: one frame of a model whose pictures change, way 2 of 2
+Its steps: works out its bones, puts the next picture on, draws it. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ABDC0 | Things in a stage: ends a model whose pictures change
+
+= 0x1ABEA0 | Things in a stage: one frame of thing 9, way 1 of 2
+It only waits: as soon as something changes the other way takes over. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ABF18 | Things in a stage: one frame of thing 9, way 2 of 2
+It only waits: as soon as something changes the other way takes over. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ABF90 | Things in a stage: ends thing 9
+
+= 0x1AC0D0 | Things in a stage: one frame of thing 10
+Its steps: works out its bones, draws its parts, makes it weaker when the camera looks from the side. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AC220 | Things in a stage: ends thing 10
+
+= 0x1AC3D8 | Things in a stage: one frame of the model 0404
+Its steps: 0x1AC480, 0x1AC4F0, 0x1AC678. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AC4B0 | Things in a stage: ends the model 0404
+
+= 0x1AC940 | Things in a stage: one frame of the small lamps, way 1 of 2
+Its steps: makes it weaker when the camera looks from the side, turns it to the camera, 0x1ACC60, 0x1ACD30. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ACA98 | Things in a stage: one frame of the small lamps, way 2 of 2
+Its steps: makes it weaker when the camera looks from the side, turns it to the camera, 0x1ACC60, 0x1ACE80. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ACBF0 | Things in a stage: ends the small lamps
+
+= 0x1AD210 | Things in a stage: one frame of a lens flare, way 1 of 2
+Its steps: 0x1AD778. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AD2B8 | Things in a stage: one frame of a lens flare, way 2 of 2
+Its steps: 0x1AD380, 0x1AD510. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AD438 | Things in a stage: ends a lens flare
+
+= 0x1ADB60 | Things in a stage: one frame of the lens flare of the train's headlight, way 1 of 2
+Its steps: 0x1ADE60, 0x1AE0E0. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ADC10 | Things in a stage: one frame of the lens flare of the train's headlight, way 2 of 2
+Its steps: 0x1ADDA8, 0x1AE0E0. Only when it has to be there now (0x1AAAC8).
+
+= 0x1ADCD0 | Things in a stage: ends the lens flare of the train's headlight
+
+= 0x1AE620 | Things in a stage: one frame of four models that come by now and then, with a sound
+Its steps: draws it, uses random numbers, plays its sound, 0x1AE918. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AE868 | Things in a stage: ends four models that come by now and then, with a sound
+
+= 0x1AEA88 | Things in a stage: one frame of thing 33
+Its steps: draws it. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AEB10 | Things in a stage: ends thing 33
+
+= 0x1AECF0 | Things in a stage: one frame of steam
+Its steps: makes it weaker when the camera looks from the side, 0x1AEEB8, 0x1AEF68. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AEE80 | Things in a stage: ends steam
+
+= 0x1AF110 | Things in a stage: one frame of cold air
+Its steps: draws it with mixed colours, 0x1AF210. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AF1D8 | Things in a stage: ends cold air
+
+= 0x1AF390 | Things in a stage: one frame of a row of glows
+Its steps: draws the glow, makes it weaker when the camera looks from the side, 0x1A3D40. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AF530 | Things in a stage: ends a row of glows
+
+= 0x1AF738 | Things in a stage: gets ready, a second step: the hanging lanterns
+Its steps: uses random numbers.
+
+= 0x1AF810 | Things in a stage: one frame of the hanging lanterns, way 1 of 2
+Its steps: draws it, 0x1AF9A8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AF8C8 | Things in a stage: one frame of the hanging lanterns, way 2 of 2
+Its steps: draws its parts, makes it weaker when the camera looks from the side, 0x1AF9A8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AF978 | Things in a stage: ends the hanging lanterns
+
+= 0x1AFB88 | Things in a stage: one frame of a model whose pictures change
+Its steps: puts the next picture on, draws its parts, makes it weaker when the camera looks from the side, turns it to the camera. Only when it has to be there now (0x1AAAC8).
+
+= 0x1AFCF0 | Things in a stage: ends a model whose pictures change
+
+= 0x1AFEF0 | Things in a stage: one frame of the ring of clouds, way 1 of 2
+Its steps: works out its bones. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B00F0 | Things in a stage: one frame of the ring of clouds, way 2 of 2
+Its steps: works out its bones. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B02F0 | Things in a stage: ends the ring of clouds
+
+= 0x1B0498 | Things in a stage: gets ready, a second step: the green light that floats around
+Its steps: uses random numbers.
+
+= 0x1B0658 | Things in a stage: one frame of the green light that floats around
+Its steps: 0x1B0898. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B0868 | Things in a stage: ends the green light that floats around
+
+= 0x1B0AC8 | Things in a stage: one frame of the wooden boards with a moving shine
+Its steps: draws its parts, makes it weaker when the camera looks from the side, 0x1B0C80. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B0C08 | Things in a stage: ends the wooden boards with a moving shine
+
+= 0x1B0E88 | Things in a stage: one frame of the model 0401 with its sound
+Its steps: draws it, uses random numbers, plays its sound, 0x1B1008. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B0FD8 | Things in a stage: ends the model 0401 with its sound
+
+= 0x1B10F0 | Things in a stage: one frame of thing 11
+It only waits: as soon as something changes the other way takes over. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B1170 | Things in a stage: ends thing 11
+
+= 0x1B1418 | Things in a stage: one frame of the foam that drifts
+Its steps: works out its bones, 0x1B1570, 0x1B1740. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B1510 | Things in a stage: ends the foam that drifts
+
+= 0x1B1C20 | Things in a stage: one frame of thing 16
+Its steps: works out its bones, moves it along its animation, 0x1B1E58, 0x1B2028. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B1DF0 | Things in a stage: ends thing 16
+
+= 0x1B2288 | Things in a stage: one frame of the road barriers with blinking lamps, way 1 of 3
+Its steps: draws it. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B2338 | Things in a stage: one frame of the road barriers with blinking lamps, way 2 of 3
+Its steps: draws the glow, makes it weaker when the camera looks from the side, 0x1A3D40, 0x1B2898. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B24D8 | Things in a stage: one frame of the road barriers with blinking lamps, way 3 of 3
+Its steps: draws its parts, 0x1B25D8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B2598 | Things in a stage: ends the road barriers with blinking lamps
+
+= 0x1B2C58 | Things in a stage: one frame of cars that drive by
+Its steps: works out its bones, moves it along its animation, makes it weaker when the camera looks from the side, 0x1B2E60, 0x1B2F98, 0x1B3298, 0x1B3368, 0x1B33C8, 0x1B3450. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B2E00 | Things in a stage: ends cars that drive by
+
+= 0x1B3630 | Things in a stage: one frame of the street lights
+Its steps: draws it with mixed colours. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B36B8 | Things in a stage: ends the street lights
+
+= 0x1B3848 | Things in a stage: one frame of the light of a patrol car
+Its steps: 0x1B3978, 0x1B39D8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B3940 | Things in a stage: ends the light of a patrol car
+
+= 0x1B3B58 | Things in a stage: one frame of the model 0406
+Its steps: turns it to the camera, 0x1B3C30, 0x1B3C90. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B3C00 | Things in a stage: ends the model 0406
+
+= 0x1B3F88 | Things in a stage: one frame of the model 0401, way 1 of 2
+Its steps: 0x1B40C8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B4010 | Things in a stage: one frame of the model 0401, way 2 of 2
+Its steps: 0x1B40C8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B4098 | Things in a stage: ends the model 0401
+
+= 0x1B4270 | Things in a stage: one frame of the model 0402, way 1 of 2
+Its steps: draws it, 0x1B43B0. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B4308 | Things in a stage: one frame of the model 0402, way 2 of 2
+It only waits: as soon as something changes the other way takes over. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B4380 | Things in a stage: ends the model 0402
+
+= 0x1B4630 | Things in a stage: one frame of the lamps with their shadows
+Its steps: makes it weaker when the camera looks from the side, turns it to the camera, 0x1B47C8, 0x1B4978. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B4788 | Things in a stage: ends the lamps with their shadows
+
+= 0x1B4C78 | Things in a stage: one frame of the model 0405
+Its steps: works out its bones, makes it weaker when the camera looks from the side, 0x1B4EF0. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B4EB0 | Things in a stage: ends the model 0405
+
+= 0x1B5168 | Things in a stage: one frame of the light beams
+Its steps: draws its parts, 0x1B5320, 0x1B54A0. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B52A8 | Things in a stage: ends the light beams
+
+= 0x1B59B8 | Things in a stage: one frame of a model with an animation
+Its steps: works out its bones, draws it, only from one side. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B5B18 | Things in a stage: ends a model with an animation
+
+= 0x1B5D28 | Things in a stage: one frame of thing 5, way 1 of 2
+Its steps: works out its bones, draws it, 0x1A4820. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B5E80 | Things in a stage: one frame of thing 5, way 2 of 2
+It only waits: as soon as something changes the other way takes over. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B5EF8 | Things in a stage: ends thing 5
+
+= 0x1B6118 | Things in a stage: one frame of a light whose picture changes, way 1 of 2
+Its steps: puts the next picture on, 0x1B6268, 0x1B63D8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B61B8 | Things in a stage: one frame of a light whose picture changes, way 2 of 2
+It only waits: as soon as something changes the other way takes over. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B6230 | Things in a stage: ends a light whose picture changes
+
+= 0x1B6758 | Things in a stage: one frame of a huge fish
+Its steps: works out its bones, draws it. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B68C8 | Things in a stage: ends a huge fish
+
+= 0x1B6A40 | Things in a stage: gets ready, a second step: the bubbles
+Only gets numbers ready.
+
+= 0x1B6B20 | Things in a stage: one frame of the bubbles
+Its steps: puts the next picture on, uses random numbers, 0x1B6D60, 0x1B6DD0, 0x1B6EC0. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B6CE8 | Things in a stage: ends the bubbles
+
+= 0x1B7160 | Things in a stage: gets ready, a second step: the schools of fish
+Only gets numbers ready.
+
+= 0x1B71D0 | Things in a stage: one frame of the schools of fish
+Its steps: works out its bones, puts the next picture on, draws it, only from one side. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B7340 | Things in a stage: ends the schools of fish
+
+= 0x1B75B8 | Things in a stage: one frame of thing 23, way 1 of 2
+Its steps: works out its bones, draws its parts, 0x1B7748. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B7668 | Things in a stage: one frame of thing 23, way 2 of 2
+It only waits: as soon as something changes the other way takes over. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B76E0 | Things in a stage: ends thing 23
+
+= 0x1B7B30 | Things in a stage: one frame of a model whose pictures change
+Its steps: works out its bones, puts the next picture on, 0x1B7D20, 0x1B7E30. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B7CA8 | Things in a stage: ends a model whose pictures change
+
+= 0x1B80F8 | Things in a stage: one frame of the train, with its light and sound
+Its steps: 0x1B85E0, 0x1B86B8, 0x1B88B0, 0x1B8930, 0x1B89E0. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B85B0 | Things in a stage: ends the train, with its light and sound
+
+= 0x1B8BB8 | Things in a stage: gets ready, a second step: the sheets of paper that fly up
+Its steps: uses random numbers, 0x1A4820, 0x1B8E40.
+
+= 0x1B8C98 | Things in a stage: gets ready, a second step: the sheets of paper that fly up
+Its steps: 0x1AB440, 0x1B8F70.
+
+= 0x1B8D48 | Things in a stage: one frame of the sheets of paper that fly up
+Its steps: works out its bones, draws its parts, 0x1B8F70. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B8E00 | Things in a stage: ends the sheets of paper that fly up
+
+= 0x1B9460 | Things in a stage: one frame of a train car
+Its steps: 0x1B9578, 0x1B95D8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B9540 | Things in a stage: ends a train car
+
+= 0x1B97D8 | Things in a stage: one frame of the dark shapes that pass by
+Its steps: 0x1B9938, 0x1B99C0. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B98F8 | Things in a stage: ends the dark shapes that pass by
+
+= 0x1B9C18 | Things in a stage: one frame of the car lights that pass by
+Its steps: 0x1B9D70, 0x1B9F20. Only when it has to be there now (0x1AAAC8).
+
+= 0x1B9CE8 | Things in a stage: ends the car lights that pass by
+
+= 0x1BA2E0 | Things in a stage: one frame of the background that changes its pictures, way 1 of 2
+Its steps: works out its bones, puts the next picture on, moves it along its animation, draws it, draws it with mixed colours, uses random numbers. Only when it has to be there now (0x1AAAC8).
+
+= 0x1BA488 | Things in a stage: one frame of the background that changes its pictures, way 2 of 2
+It only waits: as soon as something changes the other way takes over. Only when it has to be there now (0x1AAAC8).
+
+= 0x1BA500 | Things in a stage: ends the background that changes its pictures
+
+= 0x1BA668 | Things in a stage: gets ready, a second step: the blue flames
+Its steps: uses random numbers.
+
+= 0x1BA7E8 | Things in a stage: one frame of the blue flames
+Its steps: puts the next picture on, 0x1BA9D8. Only when it has to be there now (0x1AAAC8).
+
+= 0x1BA9A0 | Things in a stage: ends the blue flames
+
+= 0x1BAAA0 | Things in a stage: gets ready, a second step: the blur
+Only gets numbers ready.
+
+= 0x1BABB8 | Things in a stage: one frame of the blur
+Its steps: 0x1BAC80. Only when it has to be there now (0x1AAAC8).
+
+= 0x1BAC60 | Things in a stage: ends the blur
+
+= 0x1BAE78 | Things in a stage: one frame of a sound that comes again and again, way 1 of 2
+Its steps: uses random numbers, plays its sound. Only when it has to be there now (0x1AAAC8).
+
+= 0x1BAF78 | Things in a stage: one frame of a sound that comes again and again, way 2 of 2
+Its steps: plays its sound. Only when it has to be there now (0x1AAAC8).
+
+= 0x1BB018 | Things in a stage: ends a sound that comes again and again
+
+= 0x1A3000 | Does nothing
+
+= 0x1BB770 | Does nothing

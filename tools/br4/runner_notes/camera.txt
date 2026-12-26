@@ -1,0 +1,167 @@
+# The camera: the fight camera, camera moves out of scripts, and the camera below them.
+
+= 0x2033F0 | Scripts: commands for the camera (group 0x32)
+0: makes the fight camera (0x1460A8)
+1: frees it
+2: sets the mode (0x148A70)
+3: looks for the fighters to watch (0x146200)
+4: one step (0x148AB0)
+5: hands place and target over to the real camera (0x148C38)
+6: draws lines, for the developers
+7: writes the numbers of the camera, for the developers
+12: sets the bones that a camera move follows
+13: sets the end of a move for the place: two angles and a distance in centimeters
+14: sets the end of a move for the target, same numbers
+15: sets when the move of the place starts and ends, in frames, and its curve
+16: sets the same for the target
+17: waits until the move is done
+18: sets the start of a move for the place
+19: sets the start of a move for the target
+21: gets a recorded path out of the script (0x1470D8)
+22: starts the recorded path (0x1471B0)
+23: waits until the recorded path is done
+
+= 0x1460A8 | Fight camera: makes it
+a0 = the fight camera, a1 = the real camera, kept at 0x3FFEFC.
+The numbers of the fight camera: +0x04 mode, +0x30 distance (1 = normal), +0x38 height (1 = normal), +0x40 tilt,
++0x48 turned to the side, +0x4C turn per frame, +0x54 speed, +0x84 +0x88 the fighters it watches, +0x9C opening angle,
++0xC0 place, +0xD0 target, +0x100 shake. Angles: 65536 is once around. Lengths are meters.
+
+= 0x1461D8 | Fight camera: frees it
+
+= 0x146200 | Fight camera: looks for the fighters to watch, keeps them at +0x84 and +0x88
+
+= 0x1427E0 | Fighters: counts them, without a0
+
+= 0x1426D8 | Fighters: gets number a1, without a0
+
+= 0x148A70 | Fight camera: sets the mode
+0 = moved with the controller, for the developers; 1 = stands still; 2 = move between two points; 3 = normal; 4 = recorded path.
+Distance, height, tilt and turn go back to normal.
+
+= 0x148AB0 | Fight camera: one step in the mode it is in
+
+= 0x146270 | Fight camera, mode 0: lets the controller move it (0x115858)
+
+= 0x1462A0 | Fight camera, mode 1: does nothing
+
+= 0x1466B8 | Fight camera, mode 2: moves from one point to another
+The points are turned with the bones of a fighter, so the move fits wherever the fighter stands.
+Place and target move on their own, each with its own times.
+
+= 0x1462A8 | Fight camera, mode 2: works out a point between start and end
+t1 = curve: 0 = even, -1 to -3 = starts fast and ends slow, -4 to -6 = other curves,
+above 0 = starts slow, then even, then ends slow, with that many frames to get up to speed.
+
+= 0x147FB8 | Fight camera, mode 3: the normal camera of a fight
+The target is the middle between both fighters. The camera stands to the side of the line between them, and goes back as
+they move apart.
+@0x14808C: how far the target is moved to one of the fighters: 0.5 = the middle
+@0x148264: too near to each other to know the side: takes the side of the last frame
+@0x1485B0: turns around the fighters if that was asked for (+0x4C)
+@0x1485D8: at least 1.9 meters away, more if one of them is high up
+@0x14870C: goes up when the fighters are far apart
+@0x1487F4: height
+
+= 0x147B18 | Fight camera, mode 3: picks a special view for throws, when one fighter has THROW and the other TDOWN
+Height and side are left to chance: lower or higher, 30 or 60 degrees to the left or right. Goes back to normal after it.
+
+= 0x147DA0 | Fight camera, mode 3: gets the point of a fighter that the camera looks at
+
+= 0x147F48 | Fight camera, mode 3: gets the height of the floor below the fighters
+
+= 0x148850 | Fight camera, mode 3: picks the side the camera stands on
+
+= 0x1470D8 | Fight camera, mode 4: gets a recorded path
+a0 = speed, start and end, a1 = places, a2 = targets, a3 = opening angles, t0 = tilts (0 = none).
+
+= 0x1471B0 | Fight camera, mode 4: goes to the start of the path
+
+= 0x147388 | Fight camera, mode 4: tells if the path still runs
+
+= 0x147398 | Fight camera, mode 4: one step on the path
+
+= 0x147AB8 | Fight camera, mode 4: works out one number on a curve between two points of the path
+
+= 0x148C38 | Fight camera: hands place, target, opening angle and tilt over to the real camera
+@0x148DF4: shake: every few frames it goes to the other side and gets a fifth weaker
+
+= 0x148E80 | Fight camera: draws lines, for the developers
+
+= 0x146AF0 | Fight camera, mode 2: draws the points and writes their numbers, for the developers
+
+= 0x148F18 | Fight camera: writes its numbers, for the developers
+
+= 0x149080 | Shakes the camera
+a0 = strength, at most 800 for up and down. a1 = below 0 up and down, for a hard fall; otherwise to the side, for a hit.
+Only tells all tasks about it (message 1024); the script camera00.seq gives it to the camera.
+
+= 0x149150 | Works out place and direction from the bones of both fighters, for camera moves that follow them
+a0 = where to, a1 = fighter, a2 = bone of the fighter, a3 = bone of the opponent, t0 = 1 the other way around. -1 = no bone.
+
+= 0x149960 | Gets the direction the camera looks in
+
+= 0x149980 | Tells which of the two fighters is nearer to the camera
+The parts behind it only set numbers to their start.
+
+= 0x1156D8 | Camera: makes one
+a0 = the camera, kept at 0x2FD970. a1 = not 0: the controller moves it, for the developers.
++0x20 wanted place, +0x30 wanted target, +0x40 wanted opening angle, +0x44 wanted tilt, +0x4C how fast it gets there (0 to 1),
++0x50 place now, +0x60 target now, +0x70 opening angle now, +0x74 tilt now, +0x78 color of the background.
+Things nearer than 0.1 or farther than 200 meters are not drawn.
+
+= 0x115830 | Camera: frees one
+
+= 0x115858 | Camera: one step
+Moves it with the controller if that is on, then goes toward the wanted place (0x116830, 0x116910 or 0x1167B0),
+then hands it over to the graphics (0x117090).
+
+= 0x115B60 | Camera: draws a cross at the target, for the developers
+
+= 0x115BB0 | Camera: gets the one in use
+
+= 0x115BC0 | Camera: gets the wanted distance to the target
+
+= 0x115BF8 | Camera: gets the distance to the target now
+
+= 0x115C30 | Camera: gets the direction to the target
+
+= 0x115C80 | Camera: gets the direction that is up
+
+= 0x115F20 | Camera: gets the direction to the right
+
+= 0x115FB8 | Camera with the controller: turns around the target
+
+= 0x116520 | Camera with the controller: nearer or farther
+
+= 0x1165C0 | Camera with the controller: opening angle, from 3 to 160 degrees
+
+= 0x116628 | Camera with the controller: slides to the side, up and down
+
+= 0x116778 | Camera with the controller: tilt
+
+= 0x116830 | Camera: goes toward the wanted place, a part of the way each frame
+
+= 0x116910 | Camera: goes toward the wanted place and picks the opening angle by the distance
+
+= 0x1167B0 | Camera: goes to the wanted place at once
+
+= 0x116A80 | Camera: gets its place and direction, for the graphics
+
+= 0x116A98 | Camera: gets what turns places in the world into places in the picture
+
+= 0x116AB0 | Camera: gets the direction it looks in
+
+= 0x116AE8 | Camera: writes its numbers, for the developers
+
+= 0x117090 | Camera: hands place, target, tilt, opening angle and background color over to the graphics
+
+= 0x1177B0 | Camera: sets the opening angle and the shape of the picture (4:3)
+
+= 0x117580 | Camera: gets the cross at the target ready
+
+= 0x117680 | Camera: draws the cross at the target
+
+= 0x15D4B8 | Developer viewers: the camera task
+
+= 0x1BD970 | A task with a camera that stands still

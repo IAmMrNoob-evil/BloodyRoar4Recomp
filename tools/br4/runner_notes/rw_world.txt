@@ -1,0 +1,681 @@
+# RenderWare: models, shapes, materials, lights, lists of triangles, worlds, and the lists for the graphics chip.
+
+= 0x262B90 | World, files (RpWorld): writes one part of a world
+
+= 0x262E78 | World, files (RpWorld): reads one part of a world
+
+= 0x263490 | World, files (RpWorld): how many bytes the parts below a cut take
+
+= 0x263618 | World, files (RpWorld): writes a cut and both its halves
+
+= 0x263788 | World, files (RpWorld): reads a cut and both its halves
+A world is cut in two again and again. At the end are the parts with the triangles.
+
+= 0x263AB8 | World, files: how many bytes a world takes (RpWorldStreamGetSize)
+
+= 0x263BC0 | World, files: writes a world (RpWorldStreamWrite)
+
+= 0x263E00 | World, files: reads a world (RpWorldStreamRead)
+
+= 0x264610 | World: start of an addition, counts it
+
+= 0x264628 | World: end of an addition, counts it
+
+= 0x264640 | Part of a world, files: reads the number of its way of drawing
+
+= 0x2646B0 | Part of a world, files: writes the number of its way of drawing
+
+= 0x264718 | Part of a world, files: tells if it has a way of drawing with a number
+
+= 0x264740 | Part of a world, files: reads the number of the way of drawing for its materials
+
+= 0x2647B0 | Part of a world, files: writes the number of the way of drawing for its materials
+
+= 0x264818 | Part of a world, files: tells if there is such a number; behind it: reads a part of an older kind
+
+= 0x264990 | Model, files (RpClump): reads the list of its shapes
+
+= 0x264C58 | Model, files (RpAtomic): writes one piece
+
+= 0x264E68 | Model, files (RpAtomic): reads one piece
+
+= 0x265118 | Model, piece (RpAtomic): works out the ball around it when its shape changes
+
+= 0x265288 | Model, piece: gets the ball around it in the world (RpAtomicGetWorldBoundingSphere)
+
+= 0x2653C0 | Model, piece: makes an empty one (RpAtomicCreate)
+A model (clump) has pieces (atomics). A piece is a bone and a shape (geometry).
+
+= 0x2654D0 | Model: frees one with all its pieces, lights and cameras (RpClumpDestroy)
+
+= 0x265608 | Model, files: how many bytes it takes (RpClumpStreamGetSize)
+
+= 0x2659B8 | Model, files: writes one (RpClumpStreamWrite)
+
+= 0x265F48 | Model, files: reads one, the inside of a .dff file (RpClumpStreamRead)
+
+= 0x2666F0 | Model (RpClump): start: gets the stores for models and pieces
+
+= 0x2667B0 | Model (RpClump): end: frees all that are left
+
+= 0x266858 | Model, piece, files: reads the number of its way of drawing
+
+= 0x2668C8 | Model, piece, files: writes the number of its way of drawing
+
+= 0x266930 | Model, piece, files: tells if it has a way of drawing with a number
+
+= 0x266958 | Model (RpClump): adds a place for "belongs to this model" to cameras and lights
+
+= 0x2669E8 | Model, piece (RpAtomic): draws it in the usual way
+
+= 0x266A38 | Model: calls a function for each piece (RpClumpForAllAtomics)
+
+= 0x266AB0 | Model: calls a function for each light (RpClumpForAllLights)
+
+= 0x266B30 | Model: calls a function for each camera (RpClumpForAllCameras)
+
+= 0x266BB0 | Model, piece: ties it to a bone (RpAtomicSetFrame); behind it: makes a model with one empty piece
+
+= 0x266CE8 | Model: draws all pieces that are turned on (RpClumpRender)
+
+= 0x266D98 | Model: adds a piece (RpClumpAddAtomic)
+
+= 0x266DC8 | Model (RpClump): takes a light out; behind it: adds one
+
+= 0x266E38 | Model (RpClump): takes a camera out; behind it: adds one
+
+= 0x266EA8 | Model: makes an empty one (RpClumpCreate)
+
+= 0x266F58 | Model: copies one, both use the same shapes (RpClumpClone)
+
+= 0x267048 | Model, piece: frees one (RpAtomicDestroy)
+
+= 0x2670F8 | Model, piece: copies one (RpAtomicClone)
+
+= 0x267268 | Model, piece: gives it a shape (RpAtomicSetGeometry)
+
+= 0x267330 | Model: sets the function that says if a model is drawn (RpClumpSetCallBack); behind it: gets it
+
+= 0x267368 | Model: how many pieces (RpClumpGetNumAtomics)
+
+= 0x267398 | Model: how many lights; behind it: how many cameras
+
+= 0x267418 | Model, piece, files: size, read and write for one piece alone
+
+= 0x267568 | Model, piece: adds room for something new to all pieces (RpAtomicRegisterPlugin)
+
+= 0x2675B0 | Model: adds room for something new to all models (RpClumpRegisterPlugin)
+
+= 0x2675F8 | Model, piece: sets how that is read and written (RpAtomicRegisterPluginStream)
+
+= 0x267630 | Model, piece: sets a function that always runs after reading
+
+= 0x267658 | Model: the same for numbers of ways of drawing, and for whole models
+
+= 0x2676E0 | Model, piece: where the added room is (RpAtomicGetPluginOffset)
+
+= 0x267740 | Model, piece: makes the list for the graphics chip and throws the original points away (RpAtomicInstance)
+
+= 0x2677D8 | Model (RpClump): frees one at the end of the program
+
+= 0x2677F8 | Model, piece (RpAtomic): frees one at the end of the program
+
+= 0x267818 | Model (RpClump): counts one piece
+
+= 0x267830 | Model (RpClump): counts one light
+
+= 0x267848 | Model (RpClump): counts one camera
+
+= 0x267860 | Model, piece (RpAtomic): its bone moved: the ball around it is old now
+
+= 0x2678A8 | Model (RpClump): copies one piece into the new model
+
+= 0x267948 | Model (RpClump): a new light belongs to no model
+
+= 0x267968 | Model (RpClump): copies a camera or light: nothing to do
+
+= 0x267970 | Model (RpClump): a new camera belongs to no model
+
+= 0x267990 | Model (RpClump): copies a camera or light: nothing to do
+
+= 0x267998 | Model (RpClump): frees a light of a model
+
+= 0x2679D8 | Model (RpClump): frees a camera of a model
+
+= 0x267A18 | Model, files (RpClump): writes a light of the model
+
+= 0x267AB0 | Model, files (RpClump): writes a camera of the model
+
+= 0x267B48 | Model, files (RpClump): how many bytes a light takes
+
+= 0x267B98 | Model, files (RpClump): how many bytes a camera takes
+
+= 0x267BE8 | Model (RpClump): the usual function: always draw it
+
+= 0x267BF0 | Model (RpClump): frees one piece
+
+= 0x267C18 | Model, files (RpClump): how many bytes one piece takes
+
+= 0x267C78 | Shape: works out the ball around its points (RpMorphTargetCalcBoundingSphere)
+
+= 0x267DD0 | Shape (RpGeometry): gets memory for more forms of the same shape
+
+= 0x2685C0 | Shape: ends a change: sorts triangles by material and makes strips (RpGeometryUnlock)
+
+= 0x268878 | Shape: makes one with a number of points and triangles (RpGeometryCreate)
+
+= 0x268C08 | Shape, files: how many bytes it takes (RpGeometryStreamGetSize)
+
+= 0x268DF0 | Shape, files: writes one (RpGeometryStreamWrite)
+
+= 0x269278 | Shape, files: reads one (RpGeometryStreamRead)
+
+= 0x269D58 | Shape (RpGeometry): end
+
+= 0x269D70 | Shape (RpGeometry): start
+
+= 0x269D88 | Shape (RpGeometry): how many bytes the first part takes
+
+= 0x269D98 | Shape: moves and turns all points with a matrix (RpGeometryTransform)
+
+= 0x269EB8 | Shape: makes an empty one with only a ball around it (RpGeometryCreateSpace)
+
+= 0x269F30 | Shape: adds a form (RpGeometryAddMorphTarget)
+
+= 0x269F50 | Shape: sets the three points of a triangle (RpGeometryTriangleSetVertexIndices)
+
+= 0x269F68 | Shape: sets the material of a triangle (RpGeometryTriangleSetMaterial)
+
+= 0x269FF0 | Shape: gets the three points of a triangle (RpGeometryTriangleGetVertexIndices)
+
+= 0x26A028 | Shape: gets the material of a triangle (RpGeometryTriangleGetMaterial)
+
+= 0x26A050 | Shape: calls a function for each material (RpGeometryForAllMaterials)
+
+= 0x26A1B0 | Shape: starts a change (RpGeometryLock)
+
+= 0x26A200 | Shape: calls a function for each list of triangles (RpGeometryForAllMeshes)
+
+= 0x26A248 | Shape: frees one when nobody uses it any more (RpGeometryDestroy)
+
+= 0x26A308 | Shape: counts one more who uses it (RpGeometryAddRef)
+
+= 0x26A320 | Shape: adds room for something new to all shapes (RpGeometryRegisterPlugin)
+
+= 0x26A368 | Shape: sets how that is read and written; behind it: the same for materials, and small readers
+
+= 0x26A748 | Lights, files: reads one (RpLightStreamRead)
+
+= 0x26A8C0 | Lights (RpLight): start
+
+= 0x26A938 | Lights (RpLight): end
+
+= 0x26A9C0 | Lights: makes one of a kind: one direction, from all sides, point, cone (RpLightCreate)
+
+= 0x26AAA0 | Lights: frees one (RpLightDestroy); behind it: sets how far it shines
+
+= 0x26AB40 | Lights: sets the color (RpLightSetColor); behind it: how wide a cone is
+
+= 0x26ABF8 | Lights, files: how many bytes one takes (RpLightStreamGetSize)
+
+= 0x26AC20 | Lights, files: writes one (RpLightStreamWrite)
+
+= 0x26ADC0 | Lights: adds room for something new to all lights (RpLightRegisterPlugin)
+
+= 0x26AE08 | Lights: sets how that is read and written
+
+= 0x26AE98 | Lights (RpLight): frees one at the end of the program
+
+= 0x26AEB8 | Lights (RpLight): its bone moved: nothing to do
+
+= 0x26AEC0 | Material: copies one (RpMaterialClone)
+A material is the colour, the picture and how light looks on it.
+
+= 0x26B128 | Material, files: reads one (RpMaterialStreamRead)
+
+= 0x26B4E8 | Material, files: writes one (RpMaterialStreamWrite)
+
+= 0x26B628 | Material (RpMaterial): end
+
+= 0x26B690 | Material (RpMaterial): start
+
+= 0x26B708 | Material, files: reads the number of its way of drawing
+
+= 0x26B778 | Material, files: writes the number of its way of drawing
+
+= 0x26B7E0 | Material, files: tells if it has a way of drawing with a number
+
+= 0x26B808 | Material (RpMaterial): sets how light looks on new ones
+
+= 0x26B860 | Material: makes a white one (RpMaterialCreate)
+
+= 0x26B910 | Material: frees one when nobody uses it any more (RpMaterialDestroy)
+
+= 0x26B990 | Material: gives it a picture (RpMaterialSetTexture)
+
+= 0x26B9E8 | Material: adds room for something new to all materials (RpMaterialRegisterPlugin)
+
+= 0x26BA30 | Material: sets how that is read and written (RpMaterialRegisterPluginStream)
+
+= 0x26BA90 | Material: the same for the number of the way of drawing; behind it: where the added room is
+
+= 0x26BAE8 | Material, files: how many bytes one takes (RpMaterialStreamGetSize)
+
+= 0x26BC10 | List of materials: copies one
+
+= 0x26BE48 | List of materials: adds one, tells its number
+
+= 0x26BF60 | List of materials: writes it to a file; the same material is only written once
+
+= 0x26C1A8 | List of materials: reads it from a file
+
+= 0x26C840 | List of materials: makes an empty one
+
+= 0x26C858 | List of materials: frees one
+
+= 0x26C998 | List of materials: gets one by its number; behind it: makes room for more
+
+= 0x26CA68 | List of materials: which number a material has, -1 if it is not there
+
+= 0x26CAA8 | List of materials: how many bytes it takes in a file
+
+= 0x26CB70 | Lists of triangles (RpMesh): start
+For drawing, the triangles of a shape are sorted by material. Each material gets one list.
+
+= 0x26CC48 | Lists of triangles (RpMesh): writes them to a file
+
+= 0x26CEA8 | Lists of triangles (RpMesh): reads them from a file
+
+= 0x26D118 | Lists of triangles (RpMesh): end
+
+= 0x26D168 | Lists of triangles (RpMesh): gets a new number, so that old lists for the graphics chip get noticed
+
+= 0x26D190 | Lists of triangles (RpMesh): starts to collect triangles
+
+= 0x26D288 | Lists of triangles (RpMesh): frees the collected ones
+
+= 0x26D2E8 | Lists of triangles (RpMesh): frees the lists of a shape
+
+= 0x26D340 | Lists of triangles (RpMesh): adds a triangle with its material
+
+= 0x26D498 | Lists of triangles (RpMesh): calls a function for each one
+
+= 0x26D528 | Lists of triangles (RpMesh): how many bytes they take in a file
+
+= 0x26D5C0 | Lists of triangles (RpMesh): gets memory for them
+
+= 0x26D5E8 | Lists of triangles (RpMesh): compares two triangles for sorting: way of drawing, picture, material
+
+= 0x26D740 | Lists of triangles (RpMesh): turns lists of single triangles into strips, the simple way
+
+= 0x26DA78 | Strips: gets memory for edges and triangles
+Strips: triangles in a row share two points with the one before. That is faster to draw.
+
+= 0x26DDD8 | Strips: takes a triangle out and changes the order of its neighbours
+
+= 0x26DF70 | Strips: goes on from a triangle as far as possible
+
+= 0x26E380 | Strips: makes strips out of the triangles of a material
+
+= 0x26F1D0 | Strips: makes strips out of the triangles of a material, tries more
+
+= 0x26FDA0 | Strips: adds an edge to the list, or finds the same one again
+
+= 0x270128 | Strips: makes the lists for all materials, first way
+
+= 0x270AD8 | Strips: turns the edges along a way around
+
+= 0x270C80 | Strips: looks for a way that joins two strips
+
+= 0x270F70 | Strips: looks for the next triangle at the end of a strip
+
+= 0x271198 | Strips: tests if turning a way around makes fewer strips
+
+= 0x2716E8 | Strips: follows a strip to its end
+
+= 0x271B78 | Strips: writes the finished strips, one after the other
+
+= 0x272A28 | Strips: makes the lists for all materials, second way: joins strips again and again
+
+= 0x275050 | Lists of triangles (RpMesh): makes plain lists, without strips
+
+= 0x275478 | Strips: gets the next edge or the next piece of memory
+
+= 0x2758D0 | Strips: tries different ways and takes the one with the fewest points
+
+= 0x2759F0 | Lists of triangles (RpMesh): makes the lists out of all collected triangles
+
+= 0x275A90 | Part of a world (RpWorldSector): start
+
+= 0x275AA8 | Part of a world (RpWorldSector): end
+
+= 0x275AC0 | Part of a world: how many triangles
+
+= 0x275AC8 | Part of a world: how many points
+
+= 0x275AD0 | Part of a world: draws it (RpWorldSectorRender); behind it: calls a function for each list of triangles
+
+= 0x275B40 | Part of a world: adds room for something new (RpWorldSectorRegisterPlugin)
+
+= 0x275B88 | Part of a world: sets how that is read and written
+
+= 0x275BC0 | Part of a world: sets a function that always runs after reading
+
+= 0x275BE8 | Part of a world: the same for the number of the way of drawing; behind it: where the added room is
+
+= 0x275C40 | World: draws the pieces of models in one part
+
+= 0x275D78 | World: makes the lists of triangles for the parts
+
+= 0x276018 | World: frees the parts below a cut
+
+= 0x2762C8 | World: frees one (RpWorldDestroy)
+
+= 0x276518 | World: makes an empty one of some size (RpWorldCreate)
+
+= 0x2768A8 | World: adds everything about worlds and models to RenderWare (RpWorldPluginAttach)
+
+= 0x2769F8 | World: works out the box around all parts
+
+= 0x276AB8 | World: works out the box of each part from the cuts
+
+= 0x276C00 | World: calls a function for each light that shines on everything
+
+= 0x276C80 | World: calls a function for each light that is near a part
+
+= 0x276D00 | World: draws one part in the usual way; behind it: small helpers
+
+= 0x276E10 | World: makes the lists of triangles for all parts after reading
+
+= 0x276EE8 | World: puts it into the list of all worlds
+
+= 0x276F70 | World: looks for it in the list of all worlds
+
+= 0x2771E0 | World: calls a function for each model (RpWorldForAllClumps)
+
+= 0x2772A0 | World: calls a function for each part (RpWorldForAllWorldSectors)
+
+= 0x277340 | World: draws all parts that the camera sees (RpWorldRender)
+
+= 0x277380 | World: makes the lists for the graphics chip and throws the original points away (RpWorldInstance)
+
+= 0x2773F8 | World: sets the function that draws a part (RpWorldSetSectorRenderCallBack)
+
+= 0x277418 | World: gets that function
+
+= 0x277420 | World: which world a part belongs to
+
+= 0x2774F0 | World: adds room for something new to all worlds (RpWorldRegisterPlugin)
+
+= 0x277538 | World: sets how that is read and written; behind it: where the added room is
+
+= 0x2775F0 | World: stops at the part that is looked for
+
+= 0x277610 | World: draws one part, then the pieces of models in it
+
+= 0x277648 | World: frees the lights and pieces of models of the parts below a cut
+
+= 0x277748 | World: end: frees the store
+
+= 0x2777B8 | World: start: ways of drawing and the store
+
+= 0x277840 | World: makes the lists for the graphics chip of one part
+
+= 0x277870 | World and models: finds the parts of the world a piece touches
+
+= 0x277AA8 | World and lights: a light moved: finds the parts of the world it reaches
+
+= 0x277D80 | World and camera: finds the parts of the world the camera sees
+
+= 0x278150 | World: adds "belongs to this world" to cameras, models, pieces and lights
+
+= 0x278450 | World and camera: calls a function for each model the camera sees (RwCameraForAllClumpsInFrustum)
+
+= 0x278680 | World and camera: takes a camera out (RpWorldRemoveCamera)
+
+= 0x2786F0 | World and camera: puts a camera in (RpWorldAddCamera); behind it: gets the world of a camera
+
+= 0x278748 | World and models: takes a piece out (RpWorldRemoveAtomic)
+
+= 0x278830 | World and models: puts a piece in (RpWorldAddAtomic)
+
+= 0x278878 | World and models: gets the world of a piece (RpAtomicGetWorld)
+
+= 0x278888 | World and models: puts a model in, with its lights and cameras (RpWorldAddClump)
+
+= 0x278970 | World and models: takes a model out (RpWorldRemoveClump)
+
+= 0x278A58 | World and models: gets the world of a model (RpClumpGetWorld)
+
+= 0x278A68 | World and lights: puts a light in (RpWorldAddLight)
+
+= 0x278B08 | World and lights: takes a light out (RpWorldRemoveLight)
+
+= 0x278BE0 | World and lights: gets the world of a light (RpLightGetWorld)
+
+= 0x278BF0 | World and camera: calls a function for each part the camera sees
+
+= 0x278DD8 | World and models: calls a function for each part of the world a piece is in
+
+= 0x278F78 | World and models: calls a function for each piece of a model in one part, each only once
+
+= 0x279170 | World and models: unties a piece from a part
+
+= 0x2791F0 | World and lights: unties a light from a part
+
+= 0x279260 | World: gets the stores for "piece is in this part" and "light reaches this part"
+
+= 0x279330 | World: frees those stores
+
+= 0x2793C0 | World and camera: a new camera: puts its own steps in front of the old ones
+
+= 0x279420 | World and camera: a camera is copied: puts it into the same world
+
+= 0x279470 | World and camera: a camera is freed: gives the old steps back
+
+= 0x2794E0 | World and models: a new piece is in no part
+
+= 0x279518 | World and models: a piece is copied: nothing to do
+
+= 0x279520 | World and models: a piece is freed: unties it from all parts
+
+= 0x2795F0 | World and models: a new model is in no world
+
+= 0x279620 | World and models: a model is copied: puts it into the same world
+
+= 0x279660 | World and models: a model is freed: nothing to do
+
+= 0x279668 | World and lights: a new light is in no world
+
+= 0x279690 | World and lights: a light is copied: puts it into the same world
+
+= 0x2796D0 | World and lights: a light is freed: unties it from all parts
+
+= 0x279780 | World and models: puts one piece of a model in
+
+= 0x2797B0 | World and models: takes one piece of a model out
+
+= 0x2797F8 | World and lights: puts one light of a model in
+
+= 0x279828 | World and lights: takes one light of a model out
+
+= 0x279870 | World and camera: puts one camera of a model in
+
+= 0x2798A0 | World and camera: takes one camera of a model out
+
+= 0x2798E8 | Shape, files: writes its lists of triangles
+
+= 0x279918 | Shape, files: reads its lists of triangles
+
+= 0x279960 | Shape, files: how many bytes its lists of triangles take
+
+= 0x279980 | Shape, files: writes the finished lists for the graphics chip
+
+= 0x2799A0 | Shape, files: reads the finished lists for the graphics chip
+
+= 0x2799D0 | Shape, files: how many bytes the finished lists take
+
+= 0x2799F0 | Part of a world, files: writes the finished lists for the graphics chip
+
+= 0x279A10 | Part of a world, files: reads the finished lists for the graphics chip
+
+= 0x279A40 | Part of a world, files: how many bytes the finished lists take
+
+= 0x279A60 | Part of a world, files: writes its lists of triangles
+
+= 0x279AA8 | Part of a world, files: reads its lists of triangles
+
+= 0x279B00 | Part of a world, files: how many bytes its lists of triangles take
+
+= 0x279B30 | World and camera: drawing begins: remembers the world and counts the frame
+
+= 0x279B70 | World and camera: drawing ends: no world any more
+
+= 0x279BA8 | World and camera: a camera moved: finds the parts it sees again
+
+= 0x279C30 | World and models: a piece moved: finds its parts again; behind it: copies a shape
+
+= 0x27ABD8 | Ways of drawing, PlayStation 2: always yes
+
+= 0x27ABE0 | Ways of drawing, PlayStation 2: makes all usual ones: material, piece, part of a world, loose shapes
+
+= 0x27AC58 | Ways of drawing, PlayStation 2: frees them
+
+= 0x27AC90 | Ways of drawing: sets the usual one for parts of a world
+
+= 0x27ACC0 | Ways of drawing: sets the usual one for pieces of a model
+
+= 0x27ACF0 | Ways of drawing: sets the usual one for materials
+
+= 0x27AD20 | Ways of drawing: compares two for sorting
+
+= 0x27AD70 | Ways of drawing, loose shapes: makes the one for shapes straight out of memory
+
+= 0x27AEE0 | Ways of drawing, loose shapes: frees it
+
+= 0x27B058 | Lists for the chip: works out where place, picture, colour and light direction go
+A list for the chip holds the points in the order the second math unit wants, with its commands in between. It is made once and used again each frame.
+
+= 0x27B820 | Lists for the chip: works out how large the list for one material gets
+
+= 0x27BE60 | Lists for the chip: writes the commands around the points of one material
+
+= 0x27C6B0 | Lists for the chip: waits until the chip does not read a list any more
+
+= 0x27C6E0 | Lists for the chip: gets the table with one list for each material, frees one that does not fit
+
+= 0x27C7F8 | Lists for the chip: frees the table and its lists
+
+= 0x27C8B8 | Lists for the chip, files: writes those of a shape
+
+= 0x27CC70 | Lists for the chip, files: reads those of a shape
+
+= 0x27CF38 | Lists for the chip, files: writes those of a part of a world
+
+= 0x27D2F8 | Lists for the chip, files: reads those of a part of a world
+
+= 0x27D5C8 | Lists for the chip, files: how many bytes those of a shape take
+
+= 0x27D720 | Lists for the chip: keeps those of a shape for ever, so its points can go
+
+= 0x27D888 | Lists for the chip, files: how many bytes those of a part of a world take
+
+= 0x27DA08 | Lists for the chip: keeps those of a part of a world for ever, so its points can go
+
+= 0x27DEE8 | Lists for the chip: copies one list into its own memory
+
+= 0x27E238 | Ways of drawing, whole piece (PS2All): gets this step
+
+= 0x27E248 | Ways of drawing, whole piece (PS2All): sets one of its functions
+
+= 0x27E2A0 | Ways of drawing, whole piece (PS2All): sets one more function; behind it: where its settings lie in the second math unit
+
+= 0x27E350 | Ways of drawing, whole piece (PS2All): start: puts in the usual functions
+
+= 0x27E408 | Lights for the second math unit: adds one light to the list
+
+= 0x27E810 | Lists for the chip: tests if a shape changed since its list was made
+
+= 0x27E928 | Lights for the second math unit: collects all lights that shine on a piece
+
+= 0x27EC98 | Ways of drawing: before a piece is drawn: matrix, lights, distance to the edges of the picture
+
+= 0x27EF88 | Lists for the chip: gets memory for a new list
+
+= 0x27F070 | Ways of drawing: writes the commands for picture, colour and program of a material
+
+= 0x27F710 | Lists for the chip: writes the points of a piece into the list
+
+= 0x280738 | Lists for the chip: tests if one material's list must be made again
+
+= 0x2807C8 | Lists for the chip: writes the points: of a piece of a model or a part of a world
+
+= 0x280818 | Lights for the second math unit: adds one light; behind it: matrix and lights of a piece
+
+= 0x280CB0 | Loose shapes: before one is drawn
+
+= 0x280E48 | Loose shapes: writes the commands for picture, colour and program
+
+= 0x281280 | Loose shapes: writes the points into the list
+
+= 0x281748 | Loose shapes: gets memory in the list of this frame
+
+= 0x2817C8 | Loose shapes: writes the points into the list, always
+
+= 0x2817E8 | Loose shapes: always yes; behind it: another way before one is drawn
+
+= 0x281980 | Ways of drawing, material (PS2AllMat): start: gets the numbers of a point ready: place, colour, picture
+
+= 0x281DE8 | Ways of drawing, material (PS2AllMat): adds one kind of number of a point
+
+= 0x282068 | Ways of drawing, material (PS2AllMat): gets this step
+
+= 0x282078 | Ways of drawing, material (PS2AllMat): how many triangles fit into the second math unit at once
+
+= 0x2821A8 | Ways of drawing, material (PS2AllMat): how many lines fit into the second math unit at once
+
+= 0x2822D0 | Ways of drawing, material (PS2AllMat): how many points fit into the second math unit at once
+
+= 0x2823F0 | Ways of drawing, material (PS2AllMat): sets where the numbers begin in the second math unit
+
+= 0x282420 | Ways of drawing, material (PS2AllMat): sets the programs for the second math unit
+
+= 0x2824A0 | Ways of drawing, material (PS2AllMat): sets one of its functions
+
+= 0x282530 | Ways of drawing, material (PS2AllMat): start, with room for its settings
+
+= 0x2825A0 | Ways of drawing, material (PS2AllMat): returns 0
+
+= 0x2825A8 | Ways of drawing: before a part of a world is drawn: matrix and lights
+
+= 0x282928 | Lists for the chip: writes the points of a part of a world into the list
+
+= 0x283340 | Lights for the second math unit: adds one that shines on parts of a world; behind it: before a part is drawn
+
+= 0x283778 | Lists for the chip: adds room for the table to shapes, pieces and parts of a world
+
+= 0x2838A0 | Ways of drawing, PlayStation 2: makes the usual one for materials
+
+= 0x283920 | Ways of drawing, PlayStation 2: makes the usual one for parts of a world
+
+= 0x2839A0 | Ways of drawing, PlayStation 2: makes the usual one for pieces of a model
+
+= 0x283A20 | Ways of drawing, PlayStation 2: takes back the one for materials
+
+= 0x283A40 | Ways of drawing, PlayStation 2: takes back the one for pieces of a model
+
+= 0x283A60 | Ways of drawing, PlayStation 2: takes back the one for parts of a world
+
+= 0x283A80 | Lists for the chip: a new object has no table
+
+= 0x283A90 | Lists for the chip: an object is freed: its table too
+
+= 0x283AD0 | Lists for the chip: a shape is copied: gets an empty table
+
+= 0x283B58 | Lists for the chip: a piece is copied: gets an empty table
+
+= 0x283BF0 | Lists for the chip: a part of a world is copied: gets an empty table
+
+= 0x283C78 | Lists for the chip: a piece was read from a file: gets its table
+
+= 0x283D48 | Lists for the chip: a part of a world was read from a file: gets its table

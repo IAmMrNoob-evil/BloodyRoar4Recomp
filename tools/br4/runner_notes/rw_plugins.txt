@@ -1,0 +1,872 @@
+# RenderWare: the parts that were added to it: particles, notes on models, ways of drawing, animation, hidden parts, collision, skeletons, material effects, morphing, skin.
+
+= 0x220870 | Particles (RpPTank): start: gets memory and makes the three ways of drawing
+
+= 0x220908 | Particles (RpPTank): end: frees the ways of drawing
+
+= 0x2209D8 | Particles (RpPTank): sets if the picture repeats at its edges
+
+= 0x220A80 | Particles (RpPTank): brings the picture into the picture memory and sets how it mixes
+
+= 0x220C28 | Particles (RpPTank): waits until the graphics chip does not need the data any more
+
+= 0x220CB8 | Particles (RpPTank): sets how particles mix with what is behind them
+
+= 0x220DB8 | Particles (RpPTank): drawing, points: gets the numbers of all particles ready
+
+= 0x221008 | Particles (RpPTank): drawing, points: writes the commands for picture and mixing
+
+= 0x221560 | Particles (RpPTank): drawing, points: describes the numbers of one particle
+
+= 0x2217E8 | Particles (RpPTank): drawing, points: looks at the shape before it is drawn
+
+= 0x2219E0 | Particles (RpPTank): makes the empty shape and material for points
+
+= 0x221B80 | Particles (RpPTank): makes the way of drawing for points
+
+= 0x221CA0 | Particles (RpPTank), points: copies the places
+
+= 0x221DF0 | Particles (RpPTank), points: the same colour for all
+
+= 0x221EF8 | Particles (RpPTank), points: copies the colours
+
+= 0x222020 | Particles (RpPTank), points: the same part of the picture for all
+
+= 0x2221C0 | Particles (RpPTank), points: copies the parts of the picture
+
+= 0x222360 | Particles (RpPTank), points: the same size for all
+
+= 0x222480 | Particles (RpPTank), points: copies the sizes
+
+= 0x2225A8 | Particles (RpPTank): starts to fill in the numbers for points
+
+= 0x222650 | Particles (RpPTank): writes how the numbers of points lie in memory
+
+= 0x222760 | Particles (RpPTank): drawing, points turned with sine and cosine: gets the numbers ready
+
+= 0x222B20 | Particles (RpPTank): writes size and turning for the second math unit
+
+= 0x222DA0 | Particles (RpPTank): drawing, four corners: writes the commands for picture and mixing
+
+= 0x2232F8 | Particles (RpPTank): drawing, four corners: describes the numbers of one particle
+
+= 0x223528 | Particles (RpPTank): drawing, four corners: looks at the shape before it is drawn
+
+= 0x223720 | Particles (RpPTank): makes the empty shape and material for the second way
+
+= 0x2238C0 | Particles (RpPTank): makes the second way of drawing
+
+= 0x2239E0 | Particles (RpPTank): starts to fill in the numbers for the second way
+
+= 0x223A80 | Particles (RpPTank): sends the whole list of drawing commands at once
+
+= 0x224140 | Particles (RpPTank): takes the next of the copies of the numbers, so the chip can still read the last one
+
+= 0x2241F8 | Particles (RpPTank): makes a way of drawing out of one part
+
+= 0x224268 | Particles (RpPTank): drawing with light: gets lights, matrix and place ready
+
+= 0x2247F8 | Particles (RpPTank): makes the third way of drawing
+
+= 0x2248D0 | Particles (RpPTank): draws all of them in pieces, places next to each other
+
+= 0x224CB0 | Particles (RpPTank): draws all of them in pieces, in the other layout
+
+= 0x2250A8 | Particles (RpPTank): gets memory for the numbers and makes the list of pieces
+
+= 0x225570 | Particles (RpPTank): makes the empty shape and material for the third way
+
+= 0x225650 | Particles (RpPTank): draws a shape in the third way: sets the mixing, then all pieces
+
+= 0x225760 | Particles (RpPTank): sets how many of them are drawn
+
+= 0x225770 | Particles (RpPTank): chooses the functions that work out the corners, with fast memory
+
+= 0x225960 | Particles (RpPTank), four corners through the fast memory: same size for all
+Particles look at the camera. The ten versions from here to 0x235E10 are for what is different from one to the next.
+
+= 0x226758 | Particles (RpPTank), four corners through the fast memory: same size, moved off the middle
+
+= 0x2277C8 | Particles (RpPTank), four corners through the fast memory: each turned
+
+= 0x2296B0 | Particles (RpPTank), four corners through the fast memory: each with its size
+
+= 0x22B1D0 | Particles (RpPTank), four corners through the fast memory: each with size and turning
+
+= 0x22DC88 | Particles (RpPTank), four corners through the fast memory: each turned, moved off the middle
+
+= 0x230540 | Particles (RpPTank), four corners through the fast memory: each with its size, moved off the middle
+
+= 0x232178 | Particles (RpPTank), four corners through the fast memory: each with size and turning, moved off the middle
+
+= 0x234E70 | Particles (RpPTank), four corners through the fast memory: each with a matrix
+
+= 0x235E10 | Particles (RpPTank), four corners through the fast memory: each with a matrix, moved off the middle
+
+= 0x236DF0 | Particles (RpPTank), four corners: copies the colour of each one to its corners
+
+= 0x237C60 | Particles (RpPTank), four corners: copies the part of the picture, given by two corners
+
+= 0x238690 | Particles (RpPTank), four corners: copies a colour for each corner
+
+= 0x238860 | Particles (RpPTank), four corners: the same direction for the light for all
+
+= 0x238A28 | Particles (RpPTank), four corners: the same colour for all
+
+= 0x238BC8 | Particles (RpPTank), four corners: copies the part of the picture, given by four corners
+
+= 0x238D38 | Particles (RpPTank), four corners: the same part of the picture for all
+
+= 0x238EC8 | Particles (RpPTank), four corners: the same part of the picture for all, another layout
+
+= 0x239070 | Particles (RpPTank), four corners: copies the direction for the light
+
+= 0x239208 | Particles (RpPTank): makes the shape for four corners: 4 points and 2 triangles each
+
+= 0x239620 | Particles (RpPTank): chooses the functions that work out the corners, without fast memory
+
+= 0x239818 | Particles (RpPTank), four corners: same size for all
+The ten versions from here to 0x23AF08 do the same as the ten above, without the fast memory.
+
+= 0x2399F8 | Particles (RpPTank), four corners: same size, moved off the middle
+
+= 0x239C38 | Particles (RpPTank), four corners: each turned
+
+= 0x239EF0 | Particles (RpPTank), four corners: each with its size
+
+= 0x23A0E0 | Particles (RpPTank), four corners: each with size and turning
+
+= 0x23A3E0 | Particles (RpPTank), four corners: each turned, moved off the middle
+
+= 0x23A738 | Particles (RpPTank), four corners: each with its size, moved off the middle
+
+= 0x23A9D8 | Particles (RpPTank), four corners: each with size and turning, moved off the middle
+
+= 0x23AD78 | Particles (RpPTank), four corners: each with a matrix
+
+= 0x23AF08 | Particles (RpPTank), four corners: each with a matrix, moved off the middle
+
+= 0x23B0F0 | Particles (RpPTank): works out everything that has changed for four corners
+
+= 0x23B710 | Particles (RpPTank): works out everything that has changed for points
+
+= 0x23BEE0 | Particles (RpPTank): the same direction for the light for all, packed
+
+= 0x23C080 | Particles (RpPTank): the same colour for all, in the shape itself
+
+= 0x23C7F8 | Particles (RpPTank): makes the shape ready again after a change
+
+= 0x23C818 | Particles (RpPTank): draws a shape: sets the mixing, draws, puts the old mixing back
+
+= 0x23C8B8 | Notes on models (RpUserData): copies one list
+User data: a program that makes models can write own numbers and words into them. This keeps them.
+
+= 0x23CA48 | Notes on models (RpUserData): reads one list from a file
+
+= 0x23CCB8 | Notes on models (RpUserData): writes one list to a file
+
+= 0x23CEE8 | Notes on models (RpUserData): copies all lists
+
+= 0x23D088 | Notes on models (RpUserData): how many bytes all lists take in a file
+
+= 0x23D200 | Notes on models (RpUserData): adds an empty list with a name
+
+= 0x23D458 | Notes on models: adds this part to RenderWare (RpUserDataPluginAttach)
+
+= 0x23D748 | Notes on models: gets a list of a shape (RpGeometryGetUserDataArray)
+
+= 0x23D778 | Notes on models: adds a list to a shape (RpGeometryAddUserDataArray)
+
+= 0x23DA78 | Notes on models: gets a list of a bone (RwFrameGetUserDataArray)
+
+= 0x23DAA8 | Notes on models: adds a list to a bone (RwFrameAddUserDataArray)
+
+= 0x23DF40 | Notes on models: gets a list of a material (RpMaterialGetUserDataArray)
+
+= 0x23DF70 | Notes on models: adds a list to a material (RpMaterialAddUserDataArray)
+
+= 0x23E1D0 | Notes on models: name of a list
+
+= 0x23E1D8 | Notes on models: what is in a list: whole numbers, numbers with a point, or words
+
+= 0x23E1E0 | Notes on models: how long a list is
+
+= 0x23E1E8 | Notes on models: gets a whole number
+
+= 0x23E200 | Notes on models: gets a number with a point
+
+= 0x23E218 | Notes on models: gets a word; behind it the functions that set all three
+
+= 0x23E308 | Notes on models: how many bytes one entry takes
+
+= 0x23E348 | Notes on models: start
+
+= 0x23E360 | Notes on models: end
+
+= 0x23E378 | Notes on models: a new object has none
+
+= 0x23E390 | Notes on models: frees the lists of an object
+
+= 0x23E4E0 | Notes on models: copies the lists of an object
+
+= 0x23E510 | Notes on models: reads the lists of an object from a file
+
+= 0x23E5C8 | Notes on models: writes the lists of an object to a file
+
+= 0x23E670 | Notes on models: how many bytes the lists of an object take in a file
+
+= 0x23E690 | Ways of drawing (RpPDS): adds this part to RenderWare (RpPDSPluginAttach)
+PDS: a list of ways of drawing with numbers. A model file can name the number it wants.
+
+= 0x23E770 | Ways of drawing (RpPDS): adds ways to the list (RpPDSRegister)
+
+= 0x23E7C0 | Ways of drawing (RpPDS): gets one by its number (RpPDSGetPipe)
+
+= 0x23E7F8 | Ways of drawing (RpPDS): start: makes all in the list
+
+= 0x23E848 | Ways of drawing (RpPDS): end
+
+= 0x23E890 | Ways of drawing (RpPDS): gives a material the one with the number in the file
+
+= 0x23E8C0 | Ways of drawing (RpPDS): gives a piece of a model the one with the number in the file
+
+= 0x23E8F0 | Ways of drawing (RpPDS): gives a part of a world the one with the number in the file
+
+= 0x23E920 | Ways of drawing (RpPDS): puts new ones into the list
+
+= 0x23EB20 | Ways of drawing (RpPDS): makes all in the list
+
+= 0x23EC78 | Ways of drawing (RpPDS): makes an empty list
+
+= 0x23ECD8 | Ways of drawing (RpPDS): frees all in the list
+
+= 0x23ED70 | Ways of drawing (RpPDS): looks for a number in the list
+
+= 0x23EE58 | Ways of drawing (RpPDS): makes one for a material
+
+= 0x23F078 | Ways of drawing (RpPDS): makes one for a whole piece
+
+= 0x23F140 | Ways of drawing: sends matrix and lights to the second math unit, 10 lines
+
+= 0x23F360 | Ways of drawing: sends matrix and light to the second math unit, 4 lines
+
+= 0x23F568 | Ways of drawing: writes the commands for picture and colour of a material
+
+= 0x23FBF0 | Ways of drawing: looks at a piece before it is drawn, without lights
+
+= 0x23FEF8 | Ways of drawing: writes how the numbers of the points lie in memory and sends them
+
+= 0x2400C0 | Ways of drawing, material effects: leaves room for the effect in the list
+
+= 0x240140 | Ways of drawing: always yes
+
+= 0x240148 | Ways of drawing, skin: before a piece is drawn: matrix, lights, bones
+
+= 0x240970 | Ways of drawing, skin: makes the list of points, with how strong each bone pulls
+
+= 0x2409F0 | Ways of drawing, skin and material effects: before a piece is drawn: matrix, lights, bones
+
+= 0x241238 | Ways of drawing, skin: sends the bones, then the plain material
+
+= 0x241278 | Ways of drawing, skin: sends the bones, then a material that looks bumpy
+
+= 0x2412B8 | Ways of drawing, skin: sends the bones, then a material that mirrors
+
+= 0x2412F8 | Ways of drawing, skin: sends the bones, then a material that is bumpy and mirrors
+
+= 0x241338 | Ways of drawing, skin: sends the bones, then a material with two pictures
+
+= 0x241378 | Ways of drawing: writes the commands for picture and colour of a material, another version
+
+= 0x241978 | Ways of drawing: before a piece is drawn: matrix and distance to the edges of the picture
+
+= 0x241E10 | Ways of drawing, material effects: two pictures: writes the commands
+
+= 0x2426A8 | Ways of drawing, material effects: mirror and bumps: writes the commands
+
+= 0x243A70 | Ways of drawing: sends matrix and mixing to the second math unit
+
+= 0x243B70 | Ways of drawing, material effects: makes the matrix for the mirror picture
+
+= 0x243CA0 | Ways of drawing, skin: works out the matrix of each bone, from how it was when the skin was made
+
+= 0x2447F0 | Ways of drawing, skin: writes for each point which bones pull and how strong
+
+= 0x244950 | Ways of drawing, skin: sends the matrices of the bones to the second math unit
+
+= 0x244C70 | Ways of drawing, skin and material effects: bumps: writes the commands
+
+= 0x2454E8 | Ways of drawing, skin and material effects: mirror: writes the commands
+
+= 0x245E70 | Ways of drawing, skin and material effects: bumps and mirror: writes the commands
+
+= 0x246938 | Ways of drawing, skin and material effects: two pictures: writes the commands
+
+= 0x247270 | Ways of drawing, material effects: a picture that moves: writes the commands
+
+= 0x247A00 | Ways of drawing, material effects: two pictures that move: writes the commands
+
+= 0x2483E8 | Animation: reads one from a file (RtAnimAnimationStreamRead)
+
+= 0x248770 | Animation: starts one from the beginning (RtAnimInterpolatorSetCurrentAnim)
+
+= 0x248940 | Animation: goes back by some time (RtAnimInterpolatorSubAnimTime)
+
+= 0x248B30 | Animation: goes on by some time and works out all bones (RtAnimInterpolatorAddAnimTime)
+
+= 0x249368 | Animation: adds this part to RenderWare (RtAnimInitialize)
+
+= 0x2493A0 | Animation: adds a kind of keys with its functions (RtAnimRegisterInterpolationScheme)
+
+= 0x2496E8 | Animation: makes an empty one (RtAnimAnimationCreate)
+
+= 0x2498A0 | Animation: frees one (RtAnimAnimationDestroy)
+
+= 0x2498D0 | Animation: loads one by its file name (RtAnimAnimationRead)
+
+= 0x2499B8 | Animation: writes one to a file (RtAnimAnimationStreamWrite)
+
+= 0x249A90 | Animation: how many bytes it takes in a file; behind it for how many bones it is
+
+= 0x249B00 | Animation: makes a player (RtAnimInterpolatorCreate)
+
+= 0x249BA0 | Animation: frees a player; behind it: gets a kind of keys by its number
+
+= 0x249D20 | Animation: sets what happens when the time comes to a point
+
+= 0x249D78 | Animation: goes to a time (RtAnimInterpolatorSetCurrentTime)
+
+= 0x249F10 | Animation: makes a player for a part of the bones (RtAnimInterpolatorCreateSubInterpolator)
+
+= 0x24A0A0 | Animation: start
+
+= 0x24A0F0 | Animation: end
+
+= 0x24A130 | Skin, cutting into parts: changes the numbers of the points of a triangle list
+The second math unit only has room for some bones at once. A model with more gets cut into parts, up to 0x24C720.
+
+= 0x24A360 | Skin, cutting into parts: puts the new parts into the shape
+
+= 0x24A618 | Skin, cutting into parts: cuts a piece of a model so that each part needs few bones
+
+= 0x24A9A0 | Skin, cutting into parts: goes over one list of triangles
+
+= 0x24AAF0 | Skin, cutting into parts: which bones a triangle needs
+
+= 0x24AD48 | Skin, cutting into parts: which bones each triangle needs
+
+= 0x24B008 | Skin, cutting into parts: puts triangles into parts and copies materials
+
+= 0x24B350 | Skin, cutting into parts: joins parts that fit together
+
+= 0x24B518 | Skin, cutting into parts: sorts the bones by part
+
+= 0x24BB08 | Skin, cutting into parts: writes the new bone numbers for all points
+
+= 0x24C0C0 | Skin, cutting into parts: looks for the best part for a triangle
+
+= 0x24C5E0 | Skin, cutting into parts: keeps a list
+
+= 0x24C5F0 | Skin, cutting into parts: takes the first of a list
+
+= 0x24C610 | Skin, cutting into parts: gets its memory
+
+= 0x24C6D8 | Skin, cutting into parts: frees its memory
+
+= 0x24C720 | Skin, cutting into parts: makes a new part
+
+= 0x24C9D8 | Hidden parts (RpPVS), working out: the walls of a beam from its corners
+PVS: for each part of a world it keeps which other parts can be seen from there. The game never makes one here.
+
+= 0x24CB48 | Hidden parts (RpPVS), working out: cuts a beam with a flat shape
+
+= 0x24D268 | Hidden parts (RpPVS), working out: on which side of a wall a ball is
+
+= 0x24D380 | Hidden parts (RpPVS), working out: takes away corners that are not needed
+
+= 0x24D658 | Hidden parts (RpPVS), working out: cuts a beam wall by wall
+
+= 0x24D9D8 | Hidden parts (RpPVS), working out: tests if a part is seen through a beam
+
+= 0x24DD60 | Hidden parts (RpPVS), working out: on which side of a wall a point is
+
+= 0x24DED8 | Hidden parts (RpPVS), working out: goes through all parts with a beam
+
+= 0x24E318 | Hidden parts (RpPVS), working out: takes the nearest beam
+
+= 0x24E4A8 | Hidden parts (RpPVS), working out: joins beams
+
+= 0x24E5C8 | Hidden parts (RpPVS), working out: makes a beam clean
+
+= 0x24E878 | Hidden parts (RpPVS), working out: cuts a beam with a triangle
+
+= 0x24F268 | Hidden parts (RpPVS), working out: cuts all beams with the triangles of a part
+
+= 0x24FEA8 | Hidden parts (RpPVS): writes the box of each part, from the top down
+
+= 0x250028 | Hidden parts (RpPVS), working out: middle and size of a part
+
+= 0x250200 | Hidden parts (RpPVS), working out: makes a beam a little wider, so that nothing at its edge is missed
+
+= 0x2504C0 | Hidden parts (RpPVS), working out: does one round over all beams
+
+= 0x2506E8 | Hidden parts (RpPVS), working out: all that is seen from one place
+
+= 0x250AF8 | Hidden parts (RpPVS), working out: chooses places in a part and does them all
+
+= 0x252ED8 | Hidden parts (RpPVS): works out what is seen from one place (RpPVSSamplePOV)
+
+= 0x253160 | Hidden parts (RpPVS): a new world has none
+
+= 0x253268 | Hidden parts (RpPVS): adds this part to RenderWare (RpPVSPluginAttach)
+
+= 0x2533B8 | Hidden parts (RpPVS): starts to work them out for a world
+
+= 0x253510 | Hidden parts (RpPVS): forgets what was worked out (RpPVSDestroy)
+
+= 0x2535C8 | Hidden parts (RpPVS): tells if a part can be seen; behind it: sets the place, asks for a world, counts triangles
+
+= 0x253700 | Hidden parts (RpPVS): turns it off for a world (RpPVSUnhook)
+
+= 0x253848 | Hidden parts (RpPVS): draws a part only when it can be seen
+
+= 0x253910 | Hidden parts (RpPVS), working out: does one part of the world
+
+= 0x253A48 | Hidden parts (RpPVS), working out: tests a line against the triangles, with smaller and smaller steps
+
+= 0x253B28 | Hidden parts (RpPVS), working out: something was hit
+
+= 0x253B38 | Hidden parts (RpPVS): finds the part a place is in
+
+= 0x253C10 | Hidden parts (RpPVS): gets memory for one part
+
+= 0x253CB0 | Hidden parts (RpPVS), working out: runs the wanted function for one part
+
+= 0x253D10 | Hidden parts (RpPVS): frees the memory of one part
+
+= 0x253D70 | Hidden parts (RpPVS): frees those of a world
+
+= 0x253E08 | Hidden parts (RpPVS): a new part has none
+
+= 0x253E40 | Hidden parts (RpPVS): frees those of a part
+
+= 0x253EA8 | Hidden parts (RpPVS): how many bytes a part takes in a file
+
+= 0x253ED8 | Hidden parts (RpPVS): writes a part to a file
+
+= 0x253F58 | Hidden parts (RpPVS): reads a part from a file
+
+= 0x253FF0 | Hidden parts (RpPVS): how many bytes a world takes in a file
+
+= 0x254010 | Hidden parts (RpPVS): writes a world to a file
+
+= 0x254070 | Hidden parts (RpPVS): reads a world from a file
+
+= 0x254170 | Hidden parts (RpPVS): counts the triangles that are seen and those that are not
+
+= 0x2542D8 | Hidden parts (RpPVS), lists: frees one
+
+= 0x254330 | Hidden parts (RpPVS), lists: how many beams
+
+= 0x254360 | Hidden parts (RpPVS), lists: how many corners
+
+= 0x254390 | Hidden parts (RpPVS), lists: copies a beam
+
+= 0x2544B8 | Hidden parts (RpPVS), lists: copies a wall
+
+= 0x2545C0 | Hidden parts (RpPVS), lists: adds a corner
+
+= 0x254638 | Hidden parts (RpPVS), lists: frees all beams
+
+= 0x254690 | Hidden parts (RpPVS): gives every part its number
+
+= 0x2546F0 | Hidden parts (RpPVS): counts one part
+
+= 0x254750 | Collision (RpCollision): a line against the triangles of a part of the world
+
+= 0x254F90 | Collision (RpCollision): a ball against the triangles of a part of the world
+
+= 0x2551F8 | Collision (RpCollision): a line against some triangles of a shape
+
+= 0x255680 | Collision (RpCollision): a box against some triangles of a shape
+
+= 0x2558F0 | Collision (RpCollision): a line against the pieces of models in a part of the world
+
+= 0x255A78 | Collision (RpCollision): a ball against the pieces of models in a part of the world
+
+= 0x255B98 | Collision (RpCollision): a box against the pieces of models in a part of the world
+
+= 0x256090 | Collision: finds everything in a world that a line, point, ball or box touches (RpCollisionWorldForAllIntersections)
+
+= 0x256A48 | Collision: makes the search tree for a part of the world (RpCollisionWorldSectorBuildData)
+
+= 0x256D80 | Collision: makes the search trees for a whole world (RpCollisionWorldBuildData)
+
+= 0x256DC8 | Collision: frees the search trees of a world (RpCollisionWorldDestroyData)
+
+= 0x256E00 | Collision: tells if a world has them (RpCollisionWorldQueryData); behind it: a line against a ball
+
+= 0x256EB8 | Collision (RpCollision): a ball against triangles, with the exact test
+
+= 0x257030 | Collision (RpCollision): sends a line through the search tree of a part
+
+= 0x257090 | Collision (RpCollision): sends a box through the search tree of a part
+
+= 0x2570E8 | Collision (RpCollision): goes over the pieces of models in a part
+
+= 0x257120 | Collision (RpCollision): goes over all triangles that the tree finds
+
+= 0x257160 | Collision (RpCollision): calls the function of the program for one hit
+
+= 0x257190 | Collision (RpCollision): frees the tree of one part
+
+= 0x2571E8 | Collision (RpCollision): tells if one part has a tree
+
+= 0x257218 | Collision (RpCollision), search tree: writes it to a file
+
+= 0x257650 | Collision (RpCollision), search tree: reads it from a file
+
+= 0x257AA8 | Collision (RpCollision), search tree: a line goes through it
+
+= 0x258000 | Collision (RpCollision), search tree: a line goes through it, second part
+
+= 0x258328 | Collision (RpCollision), search tree: frees it
+
+= 0x258350 | Collision (RpCollision), search tree: gets memory for it
+
+= 0x2583D8 | Collision (RpCollision), search tree: sets where its parts are
+
+= 0x258410 | Collision (RpCollision), search tree: how much memory it needs
+
+= 0x258428 | Collision (RpCollision), search tree: how many bytes it takes in a file
+
+= 0x258440 | Collision (RpCollision), search tree: moves its limits after a change
+
+= 0x258498 | Collision (RpCollision), search tree: a box goes through it
+
+= 0x2585F8 | Collision (RpCollision): reads tree and list of triangles from a file
+
+= 0x2587A8 | Collision: adds this part to RenderWare (RpCollisionPluginAttach)
+
+= 0x2588C8 | Collision (RpCollision): frees tree and list
+
+= 0x258918 | Collision (RpCollision): makes tree and list
+
+= 0x258A10 | Collision (RpCollision): start
+
+= 0x258A38 | Collision (RpCollision): end
+
+= 0x258A50 | Collision (RpCollision): an object is freed: its tree too
+
+= 0x258AC0 | Collision (RpCollision): a new object has no tree
+
+= 0x258AD0 | Collision (RpCollision): a new part of a world has no tree
+
+= 0x258AE8 | Collision (RpCollision): writes tree and list to a file
+
+= 0x258BB8 | Collision (RpCollision): how many bytes tree and list take
+
+= 0x258C00 | Collision (RpCollision), making the tree: the box around some triangles
+
+= 0x258E50 | Collision (RpCollision), making the tree: looks for the best place to cut
+
+= 0x259740 | Collision (RpCollision), making the tree: cuts, then does both halves the same way
+
+= 0x259E08 | Collision (RpCollision), making the tree: lists of all triangles and their boxes
+
+= 0x25A148 | Collision (RpCollision), making the tree: the whole way, from triangles to the tree
+
+= 0x25A4A0 | Collision (RpCollision), making the tree: compares two for sorting
+
+= 0x25A4C8 | Collision (RpCollision), making the tree: frees the help lists
+
+= 0x25A530 | Skeleton (RpHAnim): writes it to a file
+
+= 0x25A6B8 | Skeleton (RpHAnim): reads it from a file
+
+= 0x25AE10 | Skeleton (RpHAnim): works out the matrices, for one without own places of the bones
+
+= 0x25B290 | Skeleton: works out the matrices of all bones (RpHAnimHierarchyUpdateMatrices)
+
+= 0x25B818 | Skeleton: makes one (RpHAnimHierarchyCreate)
+
+= 0x25BAF8 | Skeleton: frees one (RpHAnimHierarchyDestroy)
+
+= 0x25BBA8 | Skeleton: ties it to the bones of a model (RpHAnimHierarchyAttach)
+
+= 0x25BE60 | Skeleton: gets the one at a bone (RpHAnimFrameGetHierarchy)
+
+= 0x25BE70 | Skeleton: gets the matrices of its bones (RpHAnimHierarchyGetMatrixArray)
+
+= 0x25BE78 | Skeleton: looks for a bone by its number (RpHAnimIDGetIndex)
+
+= 0x25BED0 | Skeleton: adds this part to RenderWare (RpHAnimPluginAttach)
+
+= 0x25BF88 | Skeleton: number of a bone (RpHAnimFrameGetID)
+
+= 0x25BF98 | Skeleton (RpHAnim): looks which bone belongs to which number
+
+= 0x25C038 | Skeleton (RpHAnim): looks for the bone with one number
+
+= 0x25C168 | Skeleton (RpHAnim): start; also adds the usual kind of keys
+
+= 0x25C230 | Skeleton (RpHAnim): end
+
+= 0x25C268 | Skeleton (RpHAnim): a new bone has no number
+
+= 0x25C288 | Skeleton (RpHAnim): a bone is freed: its skeleton too
+
+= 0x25C370 | Skeleton (RpHAnim): copies number and skeleton of a bone
+
+= 0x25C440 | Skeleton (RpHAnim): how many bytes it takes in a file
+
+= 0x25C4B0 | Skeleton, keys: makes a matrix out of a key: turning and place
+
+= 0x25C5C0 | Skeleton, keys: works out what is between two keys
+
+= 0x25CA90 | Skeleton, keys: mixes two poses
+
+= 0x25CF50 | Skeleton, keys: the way back of a key, times another one
+
+= 0x25D0B8 | Skeleton, keys: one key after another
+
+= 0x25D208 | Skeleton, keys: reads them from a file, 36 bytes each
+
+= 0x25D2E8 | Skeleton, keys: writes them to a file
+
+= 0x25D3A8 | Skeleton, keys: how many bytes they take
+
+= 0x25D3B8 | Material effects (RpMatFX): gives the pictures of an effect back
+The effects are: bumps, mirror, both, two pictures, a picture that moves, and two pictures that move.
+
+= 0x25D4A0 | Material effects (RpMatFX): copies those of a material
+
+= 0x25D730 | Material effects (RpMatFX): writes those of a material to a file
+
+= 0x25D9C8 | Material effects (RpMatFX): reads those of a material from a file
+
+= 0x25DE90 | Material effects (RpMatFX): how many bytes they take in a file
+
+= 0x25DFA0 | Material effects (RpMatFX), bumps: makes the picture for the bumps out of a height picture
+
+= 0x25E410 | Material effects: adds this part to RenderWare (RpMatFXPluginAttach)
+
+= 0x25E540 | Material effects: sets which one a material has (RpMatFXMaterialSetEffects)
+
+= 0x25E6A0 | Material effects, bumps: sets the picture (RpMatFXMaterialSetBumpMapTexture)
+
+= 0x25E908 | Material effects: turns them on for a piece of a model (RpMatFXAtomicEnableEffects)
+
+= 0x25E978 | Material effects: turns them on for a part of a world (RpMatFXWorldSectorEnableEffects)
+
+= 0x25EA58 | Material effects, mirror: sets everything (RpMatFXMaterialSetupEnvMap)
+
+= 0x25EAE0 | Material effects, two pictures: sets everything (RpMatFXMaterialSetupDualTexture)
+
+= 0x25EB40 | Material effects: which one a material has (RpMatFXMaterialGetEffects)
+
+= 0x25EB60 | Material effects, bumps: sets the bone they are seen from
+
+= 0x25EBB0 | Material effects, bumps: sets how strong
+
+= 0x25EC08 | Material effects, bumps: gets the picture
+
+= 0x25EC98 | Material effects, bumps: gets the bone
+
+= 0x25ECE0 | Material effects, bumps: gets how strong
+
+= 0x25ED30 | Material effects, mirror: sets the picture
+
+= 0x25EDD8 | Material effects, mirror: sets the bone it is seen from
+
+= 0x25EE28 | Material effects, mirror: sets if the picture on the screen says where it mirrors
+
+= 0x25EE98 | Material effects, mirror: sets how strong
+
+= 0x25EEE8 | Material effects, mirror: gets the picture
+
+= 0x25EF30 | Material effects, mirror: gets the bone
+
+= 0x25EF78 | Material effects, mirror: gets if the picture on the screen says where
+
+= 0x25EFC0 | Material effects, mirror: gets how strong
+
+= 0x25F008 | Material effects, two pictures: sets the second one
+
+= 0x25F0C8 | Material effects, two pictures: sets how they mix
+
+= 0x25F168 | Material effects, two pictures: gets the second one
+
+= 0x25F1B0 | Material effects, two pictures: gets how they mix
+
+= 0x25F218 | Material effects, picture that moves: sets the matrices (RpMatFXMaterialSetUVTransformMatrices)
+
+= 0x25F270 | Material effects, picture that moves: gets the matrices; behind it: writes and reads pictures
+
+= 0x25F428 | Material effects (RpMatFX): end
+
+= 0x25F490 | Material effects (RpMatFX): start
+
+= 0x25F528 | Material effects (RpMatFX): a new material has none
+
+= 0x25F540 | Material effects (RpMatFX): a material is freed: its effects too
+
+= 0x25F5B0 | Material effects (RpMatFX): a new piece has them off
+
+= 0x25F5C8 | Material effects (RpMatFX): a piece is freed
+
+= 0x25F5E0 | Material effects (RpMatFX): copies the switch of a piece
+
+= 0x25F608 | Material effects (RpMatFX): writes the switch of a piece
+
+= 0x25F638 | Material effects (RpMatFX): reads the switch of a piece
+
+= 0x25F698 | Material effects (RpMatFX): how many bytes the switch takes
+
+= 0x25F6B0 | Material effects (RpMatFX): a new part of a world has them off
+
+= 0x25F6C8 | Material effects (RpMatFX): a part of a world is freed
+
+= 0x25F6E0 | Material effects (RpMatFX): copies the switch of a part of a world
+
+= 0x25F708 | Material effects (RpMatFX): writes the switch of a part of a world
+
+= 0x25F738 | Material effects (RpMatFX): reads the switch of a part of a world
+
+= 0x25F798 | Material effects (RpMatFX): how many bytes the switch takes
+
+= 0x25F7B0 | Material effects (RpMatFX), two pictures: turns the mixing into a number for the graphics chip
+
+= 0x25F8C0 | Material effects (RpMatFX): the usual settings for the graphics chip, by effect
+
+= 0x25F958 | Material effects (RpMatFX), mirror: sets the mixing for the graphics chip
+
+= 0x25F9B0 | Material effects (RpMatFX): gets the way of drawing for an effect
+
+= 0x25F9E8 | Material effects (RpMatFX): gets the number for the graphics chip
+
+= 0x25FB88 | Material effects (RpMatFX): start for the PlayStation 2, nothing to do
+
+= 0x25FB90 | Material effects (RpMatFX): end for the PlayStation 2, nothing to do
+
+= 0x25FB98 | Material effects (RpMatFX): gives a piece the way of drawing with effects
+
+= 0x25FBF0 | Material effects (RpMatFX): gives a part of a world the way of drawing with effects
+
+= 0x25FC48 | Material effects, bumps: makes the picture; behind it morphing (RpMorph): sets the time of a piece
+
+= 0x25FF48 | Morphing (RpMorph): starts the first change of shape of a piece
+Morphing: a shape that turns into another one.
+
+= 0x260108 | Morphing: adds this part to RenderWare (RpMorphPluginAttach)
+
+= 0x2601C0 | Morphing: makes the list of changes for a shape (RpMorphGeometryCreateInterpolators)
+
+= 0x2604D0 | Morphing (RpMorph): start
+
+= 0x2604E8 | Morphing (RpMorph): end
+
+= 0x260500 | Morphing (RpMorph): a new piece has no change
+
+= 0x260520 | Morphing (RpMorph): copies the change of a piece
+
+= 0x260678 | Morphing (RpMorph): a shape is freed: its list too
+
+= 0x2606D0 | Morphing (RpMorph): copies the list of a shape
+
+= 0x260760 | Morphing (RpMorph): writes the list to a file
+
+= 0x260848 | Morphing (RpMorph): reads the list from a file
+
+= 0x260958 | Morphing (RpMorph): how many bytes the list takes
+
+= 0x260980 | Morphing (RpMorph): a new shape has no list
+
+= 0x2609A8 | Morphing (RpMorph): goes on to the next change when one is done
+
+= 0x2609E0 | Skin (RpSkin): reads how it is cut into parts
+
+= 0x260B60 | Skin (RpSkin): how many bones a part can have
+
+= 0x260B68 | Skin (RpSkin): how many parts
+
+= 0x260B70 | Skin (RpSkin): how many lists of bones
+
+= 0x260B78 | Skin (RpSkin): gets memory for how it is cut
+
+= 0x260C50 | Skin (RpSkin): frees that memory
+
+= 0x260CB0 | Skin (RpSkin): writes how it is cut into parts
+
+= 0x260D68 | Skin (RpSkin): how many bytes that takes
+
+= 0x260DA0 | Skin: makes one: bones, strengths, matrices (RpSkinCreate)
+For each point it says which bones pull it and how strong, up to four.
+
+= 0x261388 | Skin (RpSkin): writes it to a file
+
+= 0x2614B8 | Skin (RpSkin): reads it from a file
+
+= 0x261928 | Skin (RpSkin): reads it from an older kind of file
+
+= 0x261D08 | Skin: adds this part to RenderWare (RpSkinPluginAttach)
+
+= 0x261E10 | Skin: ties a piece to a skeleton (RpSkinAtomicSetHAnimHierarchy)
+
+= 0x261E28 | Skin: gets the skeleton of a piece (RpSkinAtomicGetHAnimHierarchy)
+
+= 0x261E40 | Skin: gives a shape a skin (RpSkinGeometrySetSkin)
+
+= 0x261EC8 | Skin: gets the skin of a shape (RpSkinGeometryGetSkin); behind it: makes one without cutting
+
+= 0x261F10 | Skin: frees one (RpSkinDestroy)
+
+= 0x261F78 | Skin: how many bones (RpSkinGetNumBones)
+
+= 0x261F80 | Skin: how strong each bone pulls (RpSkinGetVertexBoneWeights)
+
+= 0x261F88 | Skin: which bones pull (RpSkinGetVertexBoneIndices)
+
+= 0x261F90 | Skin: gets the matrices of the bones; behind it: is it cut, and sets the kind of drawing
+
+= 0x262060 | Skin (RpSkin): start
+
+= 0x262140 | Skin (RpSkin): end
+
+= 0x2621B0 | Skin (RpSkin): a new shape has none
+
+= 0x2621C8 | Skin (RpSkin): a shape is freed: its skin too
+
+= 0x262238 | Skin (RpSkin): a shape is copied: nothing to do
+
+= 0x262240 | Skin (RpSkin): a new piece has no skeleton
+
+= 0x262258 | Skin (RpSkin): a piece is freed
+
+= 0x262278 | Skin (RpSkin): copies the skeleton of a piece
+
+= 0x262298 | Skin (RpSkin): after loading: chooses plain skin or skin with effects
+
+= 0x262368 | Skin (RpSkin): gets which kind of drawing a piece has
+
+= 0x262408 | Skin (RpSkin): how many bytes it takes in a file
+
+= 0x262498 | Skin (RpSkin): nothing to write for a piece
+
+= 0x2624A0 | Skin (RpSkin): a piece takes no bytes
+
+= 0x2624A8 | Skin (RpSkin), PlayStation 2: packs strengths and bone numbers for the second math unit
+
+= 0x262738 | Skin (RpSkin), PlayStation 2: writes it to a file made for this console
+
+= 0x262890 | Skin (RpSkin), PlayStation 2: reads it from a file made for this console
+
+= 0x262A58 | Skin (RpSkin), PlayStation 2: nothing to free
+
+= 0x262A60 | Skin (RpSkin), PlayStation 2: how many bytes it takes in such a file
+
+= 0x262AB0 | Skin (RpSkin), PlayStation 2: start, nothing to do
+
+= 0x262AB8 | Skin (RpSkin), PlayStation 2: end, nothing to do
+
+= 0x262AC0 | Skin (RpSkin), PlayStation 2: gives a piece its way of drawing: plain, or with effects

@@ -1,0 +1,828 @@
+# The functions behind the menus. tools/br4/annotate.py writes these into the runner files as comments.
+# Names used here:
+#   piece     one picture or text of a menu, 440 bytes
+#   variable  one number of a menu script
+#   result    the number a command leaves for the next "jump if" (thread +0x54)
+
+= 0x100228 | The main program: starts everything, then goes from screen to screen
+Runs the function for the screen number at 0x3EE764, again and again, until the number is 13 (exit).
+0 developer menu, 1 start, 2 intro video, 3 title, 4 demo, 5 story, 6 demo view, 7 career, 8 game session,
+9 arcade, 10 action test, 11 watch, 12 test, 13 exit. These are the names in the game's own developer menu.
+
+= 0x100628 | Loads what all menus share, and runs the developers' START MENU
+The first part opens the packs with the menu scripts (fpack/seq0000.fpk) and the shared pictures (cmn/1000.txd).
+The second part is a small loop of its own that shows the START MENU until something is chosen.
+
+= 0x1007D0 | START MENU of the developers: remembers the choice
+Fills the lines with the numbers in use now, lets 0x106F88 move through them, and stores them on START:
+screen number to 0x3EE764, second number to 0x3EE768.
+
+= 0x100950 | START MENU of the developers: writes and changes each line
+Called for one line at a time. Line numbers from 256 up write the text, the small numbers change the value.
+Lines: SYS MODE, SUB MODE, COUNTRY, LANGUAGE, FILEMODE, DEBUG and memory numbers.
+@0x100B28: SYS MODE: the names of the 14 screens
+@0x100CB0: SUB MODE: the 14 tests under TEST
+@0x100E58: COUNTRY, kept at 0x3EFC84: 0 Japan, 1 USA, 2 Europe, 3 Asia
+@0x100F04: LANGUAGE, kept at 0x3EFC88: 0 Japanese, 1 English, 2 French, 3 Spanish, 4 German, 5 Italian, 6 Dutch, 7 Portuguese
+@0x101024: FILEMODE: read from PC, DVD, ROM or network
+
+= 0x13B620 | GAME MENU of the developers: copies the match settings in and out
+At the start it copies the settings into its lines, on START it copies them back and applies them (0x130010).
+Has two pages (+0x20): players and computer strength, or difficulty, round time, sound, walls, blood and escape.
+
+= 0x13BAD8 | GAME MENU 0 of the developers: writes and changes each line (life and computer of 4 players)
+
+= 0x13BFD0 | GAME MENU 1 of the developers: writes and changes each line (difficulty, time, rounds, sound, walls, blood, escape)
+
+= 0x14C088 | Makes the developers' pause menu
+Takes 40 bytes of memory for it and puts 0x14C0D0 in place as the function that runs during a pause (0x3EFDE8).
+Only called when the debug number at 0x3EFCA0 is not 0.
+
+= 0x14C0D0 | DEBUG PAUSE menu of the developers
+START pauses the game: sound 2, the music held. START again plays on. One line steps a single frame.
+@0x14C1A0: START was pressed: pause
+@0x14C2BC: START and SELECT together: end the pause at once
+@0x14C310: START was pressed again: play on after a few frames
+@0x14C35C: let one frame through
+@0x14C3B4: GAME
+@0x14C3C4: CAMERA
+@0x14C3D4: LIGHT
+@0x14C3E4: ETC
+
+= 0x14C548 | DEBUG PAUSE menu of the developers: writes each line
+GAME, CAMERA, LIGHT, ETC, MEMORY, TASK, OBJECT and so on.
+
+= 0x106F50 | Developer menus: starts one
+a0 = the menu, a1 = the function that writes its lines, a2 = number of lines.
+
+= 0x106F88 | Developer menus: moves the cursor and writes all lines
+
+= 0x1072F0 | Developer menus: changes one number with left and right
+a0 = the number (2 bytes), a1 = lowest, a2 = highest, a3 = options. It goes around at both ends and plays sound 9.
+Returns 1 if the number changed.
+
+= 0x106078 | Developer text: writes on the screen like printf
+
+= 0x107990 | Turns the pause off and forgets everything about it
+a0 = 1 also makes the developers' pause menu, if the debug number at 0x3EFCA0 is not 0.
+The pause is the number at 0x3EFDE0: 0 = the game runs.
+
+= 0x104B38 | Tells every running task something
+a0 = the message: 1 end yourself, 2 a player quit, 64 draw yourself. Goes through the list at 0x3EDEE8
+and calls each task with it. Menus get their messages here too.
+
+= 0x104580 | Starts a task at the front of its list
+a0 = list number, a1 = function, a2 = bytes of memory for it. Returns the memory, or 0 if there is none left.
+
+= 0x104600 | Starts a task at the end of its list
+Same numbers as 0x104580.
+
+= 0x104F08 | Ends one task: takes it out of the list and gives its memory back
+
+= 0x104F60 | Ends all tasks of all lists
+
+= 0x101D38 | The game session: character select, fights and what comes between them
+Sets everything up, then runs one round of all tasks per frame until the session ends.
+@0x101DE8: one frame: tasks, buttons, files, then the message 64 (draw)
+
+= 0x211558 | Runs one menu script: every menu of the game is a task with this function
+a0 = the menu: +0 state, +4 frames to add, +8 the script, +0x2C its variables and pieces. a1 = message.
+@0x211588: a message came in
+@0x2115A8: messages 8 to 128 go to the script, if it wants them
+@0x21160C: message 64: draw the menu
+@0x211628: no message: run the script for one frame
+@0x211644: the script is over: free its variables, its pieces and the task
+
+= 0x20C9F8 | Frees the variables and pieces of a menu
+
+= 0x20CA58 | Makes a menu the one that all menu commands work on (0x407668)
+
+= 0x20C938 | Starts another menu script as its own task, at the end of the list
+
+= 0x20C968 | Starts another menu script as its own task, at the front of the list
+
+= 0x20DB68 | Makes the task for a menu script, at the end of the list
+Uses 60 bytes and the function 0x211558.
+
+= 0x20DBF0 | Makes the task for a menu script, at the front of the list
+Uses 60 bytes and the function 0x211558.
+
+= 0x20DA38 | Connects a menu task to its script file
+Reads the numbers at the start of the script (threads, registers, stack) and gets memory for them.
+
+= 0x20CA78 | Moves and draws every piece of a menu, once per frame
+A piece is 440 bytes:
+  +0x00 drawing setting, +0x04 flags (kind of picture or text), +0x08 picture (-1 = piece not in use)
+  +0x0C font, +0x10 depth, +0x14 number of a loaded letter set, +0x20 parent piece (-1 = none)
+  +0x34 shadow on or off, +0x38 +0x3C shadow place, +0x40 shadow colour, +0x44 to +0x50 cut-out u, v, w, h
+  +0x54 kind of movement, +0x58 effects that run, +0x5C shown or hidden, +0x60 frames until it goes away
+  +0x64 +0x68 frame of the movement and its length, +0x70 +0x74 place next to the parent, +0x78 +0x7C place on the screen
+  +0x80 to +0x9C numbers of the movement, +0xA0 +0xA4 angle and turning speed, +0xA8 to +0xC4 numbers of the scaling
+  +0xC8 +0xCC width and height in percent, +0xD0 text or number, +0xDC room for its own text
+  +0x11C to +0x134 fade, +0x138 colour, +0x13C to +0x178 colours of the 4 corners, +0x17C to +0x1B4 wobble and picture animation
+@0x20CAC8: next piece
+@0x20CB18: fade: mixes the start colour and the end colour
+@0x20CC5C: movement: straight, same speed all the way
+@0x20CCC4: movement: starts slow, gets faster
+@0x20CD38: movement: starts fast, gets slower
+@0x20CDD8: movement: goes on forever and comes back in on the other side of a box
+@0x20CE8C: movement: on a circle
+@0x20CF38: movement: goes a part of the way that is left each frame, at least a quarter pixel
+@0x20D028: effect: width and height change to another size
+@0x20D08C: effect: only the width changes
+@0x20D0EC: effect: only the height changes
+@0x20D154: effect: turns
+@0x20D170: effect: place or size wobbles and calms down
+@0x20D210: effect: picture animation, next cut-out from the list when its time is up
+@0x20D27C: effect: the angle swings and calms down
+@0x20D2D8: effect: takes the piece away when its time is up
+@0x20D348: place on the screen = own place + place of the parent
+@0x20D488: draws a picture
+@0x20D524: draws a picture that is turned
+@0x20D57C: draws a text that stands in the script
+@0x20D634: draws a text from memory
+@0x20D6F0: draws a number with the letters given for it
+@0x20D7D0: draws a number
+@0x20D88C: draws a text with a loaded letter set (Japanese)
+@0x20D8CC: draws a picture with 0x1A0770
+@0x20D964: draws a picture with its own colour in each corner
+
+= 0x20DDA8 | Menu commands: reads one number from the script
+A value from 0x7FFFFF00 up means "take variable N". Any other value is the number itself.
+
+= 0x20DDE0 | Menu commands: reads the number of a variable to write to
+
+= 0x20DE10 | Menu script commands, group 0x1D: variables, pieces and picture files
+0: makes N variables (at most 64)
+1: makes N pieces
+2: frees the variables
+3: frees the pieces
+4: clears all pieces
+5: loads a picture file (.txd) into place N; the name stands in the script
+7: finds a picture in a loaded file by its name and gives it a number
+8: gets the pictures ready that show the screen behind the menu (0x19FEA0)
+9: sets font N: its picture, and the width and height of a letter
+10: loads a Japanese letter set
+11: frees the letter sets
+12: frees only the letter files, the finished letters stay
+13: makes the letters that a text needs
+14: starts another menu script, at the end of the list
+15: starts another menu script, at the front of the list
+16: keeps a copy of a variable
+17: gets the kept copy back
+18: works on the numbers that all menus share (0x308830); the 10 kinds are below
+@0x20E458: shared numbers: make room for N
+@0x20E49C: shared numbers: free them
+@0x20E4BC: shared numbers: set
+@0x20E4F0: shared numbers: get
+@0x20E52C: shared numbers: add
+@0x20E568: shared numbers: subtract
+@0x20E5A4: shared numbers: set, place + offset
+@0x20E5E8: shared numbers: get, place + offset
+@0x20E634: shared numbers: add, place + offset
+@0x20E67C: shared numbers: subtract, place + offset
+19: forgets all pictures without freeing them
+20: frees all picture files and pictures
+21: frees the picture files and pictures from number N on
+22: loads a picture file straight from the disc; the name stands in the script
+25: copies the options and the save data, one way or the other
+
+= 0x20E830 | Menu script commands, group 0x1E: the pieces (pictures, texts and numbers)
+0: puts a picture into a piece; the second form looks for a free piece and gives back its number
+1: changes the picture
+2: sets +0x14, the letter set or extra number of the picture
+3: sets the depth
+4: sets the place, x and y
+5: sets x
+6: sets y
+7: moves by x and y
+8: sets the parent piece; the piece then moves with it
+9: clears a piece
+10: sets +0x18
+11: sets the cut-out of the picture: u, v, width, height
+12: sets how it is drawn (+0x00)
+13: shows or hides it
+14: gets the place on the screen
+15: gets the place it moves to
+16: gets the picture
+17: gets the number of pieces
+18: texts and numbers; the 16 kinds are below
+@0x20F19C: text: sets the font
+@0x20F1D4: text: a text that stands in the script
+@0x20F290: text: a text from memory
+@0x20F2F4: text: shows the piece's own room for text
+@0x20F4C8: text: a number, written with the letters given for it
+@0x20F554: text: a number, with N digits
+@0x20F5D0: text: shadow on or off
+@0x20F608: text: colour of the shadow
+@0x20F638: text: place of the shadow
+@0x20F698: text: gets the width of the text
+@0x20F754: text: gets the width and height of the text
+@0x20F85C: text: sets +0x24, the direction: 0 normal, 1 up, 2 down, 3 with a box behind each letter
+@0x20F894: text: sets +0x28, space between letters
+19: a text for the loaded letter set (Japanese); used on the memory card screens
+20: kind of picture: 0 with 0x1A0770, 1 a colour in each corner, 2 not used, 3 draw again, 4 do not draw
+21: texts and numbers of the records and save data; the kinds are below
+@0x20FA50: records: name of a record, time attack or survival
+@0x20FAE0: records: time as minutes, seconds and hundredths, or number of wins
+@0x20FBFC: records: fighter of a record, into variable 16
+@0x20FC7C: records: a whole line; the 5 kinds are below
+@0x20FCFC: records: a line of time attack: rank, name, fighter, time
+@0x20FDD8: records: a line of survival: rank, name, fighter, wins
+@0x20FE3C: records: wins in percent of one fighter, first pair of numbers
+@0x20FEE8: records: wins in percent of one fighter, second pair of numbers
+@0x20FF94: records: wins in percent of one fighter, both pairs together
+22: plays a video
+
+= 0x210130 | Menu script commands, group 0x1F: movement of a piece
+Each command only stores the numbers. 0x20CA78 moves the piece, frame by frame.
+0: goes to x, y in N frames, same speed all the way
+1: goes to x, y in N frames, starts slow
+2: goes to x, y in N frames, starts fast
+3: moves on forever: speed x, y and the box it stays in
+4: moves on a circle: size x, y, start angles, end angles, frames
+5: goes to x, y, each frame a part (in percent) of the way that is left
+
+= 0x210710 | Menu script commands, group 0x20: size, turning and other effects of a piece
+Each command only stores the numbers. 0x20CA78 does the effect, frame by frame.
+0: width and height from A to B percent in N frames
+1: only the width; -1 = from the size it has now
+2: only the height; -1 = from the size it has now
+3: turning: angle and speed
+4: sets +0x1C; nothing in the drawing uses it
+5: turning: only the speed
+6: wobbles the place: size x, y, how much stays each frame, start angles, speeds
+7: wobbles the width and height, same numbers
+8: swings the angle: size, how much stays each frame, start, speed
+9: picture animation: number of pictures and the list (time, u, v, width, height)
+10: takes the piece away after N frames
+
+= 0x210F88 | Menu script commands, group 0x22: jumps
+Compares two numbers (A and B) and jumps to the place given in the script.
+0: always
+1: A = B
+2: A is not B
+3: A is smaller than B
+4: A is smaller than B or the same
+5: A is bigger than B
+6: A is bigger than B or the same
+7: A and B have a bit in common
+8: A and B have no bit in common
+
+= 0x211100 | Menu script commands, group 0x23: sums with variables
+0: set
+1: add
+2: subtract
+3: keep only the bits of
+4: add the bits of
+5: multiply
+6: divide
+7: rest of a division
+8: set variable A + B (a list)
+9: get variable A + B (a list)
+10: random number from 0 to N - 1
+
+= 0x211370 | Menu script commands, group 0x21: colours of a piece
+@0x2113C8: 0: fades to a colour in N frames, from A to B (256 = the whole way)
+@0x211468: 1: sets the colour at once and ends the fade
+@0x2114A4: 2: sets the colour of corner N
+
+= 0x201280 | Script commands, group 0x2D: the session and the players
+0: clears the whole session
+1: runs one step of the session
+2: gets the fighter of side N
+3: a player quit
+4: puts two computer fighters into the fight (0x1314A0)
+5: builds the fighter of side N (0x131298)
+6: always gives 0
+7: does nothing in the finished game
+8: always gives 0
+9: gets the countdown of a player who can continue
+10: tells if a player wants to skip the countdown
+20: old fighter select in the program itself: start; no menu uses it
+21: old fighter select in the program itself: one frame; no menu uses it
+22: old fighter select in the program itself: draw; no menu uses it
+
+= 0x2015A8 | Script commands, group 0x2E: sides, opponents and career data
+0: clears the data of a side
+1: tells a side that START or X was pressed; starts the chosen mode
+2: puts the opponents of arcade mode in order
+3: loads the start data of a career fighter
+4: clears the career fighter of side N
+5: gets the place of the career fighter of side N (572 bytes)
+6: loads or copies a career fighter
+7: the saved career fighters, 2296 bytes each; the 15 kinds are below
+@0x2017F8: saved fighters: makes all places empty
+@0x201914: saved fighters: gets the place of number N
+@0x201940: saved fighters: copies number N into the career that is played
+@0x201A28: saved fighters: copies the career that is played back into its place
+@0x201AB4: saved fighters: makes number N empty
+@0x201BA4: saved fighters: gets a number from the list of 50 x 5
+@0x201BF0: saved fighters: sets a number in the list of 50 x 5
+@0x201C98: saved fighters: gets a number from the list of 50 x 12
+@0x201CEC: saved fighters: sets a number in the list of 50 x 12
+@0x201D3C: saved fighters: looks a number up in the list of 50 x 12, by direction or button
+@0x201FA4: saved fighters: finds the place of a fighter by its number
+@0x2020A4: saved fighters: takes a lock, gives 0 if somebody else has it
+@0x2020F4: saved fighters: gives the lock back
+@0x202114: saved fighters: copies a fighter of the other memory card
+
+= 0x2116A8 | Script commands, group 0x43: memory card
+The sceMc functions are the PlayStation 2's own. They only start the work; command 1 asks if it is done.
+0: starts the memory card system
+1: asks if the last work is done, result to 0x3EE77C
+2: asks which card is in, without details
+3: asks which card is in: kind, free space, formatted (0x3EE780, 0x3EE784, 0x3EE788)
+4: the same, with a choice of the details
+5: opens a file; the name stands in the script
+6: closes a file
+7: writes the save data with a sum over all numbers in front, to check it later
+8: finishes writing a file
+9: formats the card
+10: gets the data for the save icon ready (icon.sys); title in the script
+11: gets the data for the save icon ready (icon.sys); title in the chosen language
+12: writes icon.sys
+13: makes a folder
+14: goes into a folder
+15: loads a file from the disc, to write it to the card (the picture of the icon)
+16: writes that file to the card
+17: frees that file
+18: lists a folder and adds up the sizes of its files
+19: reads the save data
+20: gets the size of the save data in bytes
+21: gets the space the save data needs, in KB
+22: checks the sum of the save data; 1 = the save is broken
+23: sets the date of a file
+24: deletes a file
+25: gets the number at 0x3088C0
+26: sets the number at 0x3088C0
+27: puts the language into a number, as one bit
+28: sets the number at 0x3088C4
+29: gets the number at 0x3088C4
+30: sets the number at 0x3088C8
+31: gets the number at 0x3088C8
+32: sets the number at 0x3088BC
+33: gets the number at 0x3088BC
+98: stops the memory card system
+99: stops the memory card system and all tasks
+
+= 0x1F4270 | Scripts: finds the memory that a register number stands for
+48 the main numbers (0x3EE710), 50 buttons of player 1 (0x3EE140), 51 buttons of all (0x3EE270), 57 options (0x3EFD10),
+58 debug settings (0x3EFCA0), 59 pause (0x3EFDE0), 60 session (0x3FEED0), 61 save data (0x3FE328),
+62 variables of the menu, 63 the number that comes next in the script.
+
+= 0x1F4340 | Scripts: works out one value of a command
+Below 24: a number of the thread. 24 to 47: a number of the script. From 48: see 0x1F4270.
++64 adds an offset that comes next in the script, +128 adds another register and an offset.
+
+= 0x1F4500 | Scripts: works out two values of a command
+Same rules as 0x1F4340.
+
+= 0x1F4940 | Scripts: runs one script for one frame
+Goes through all threads of the script. A thread whose waiting time is not over is left out.
+Each command starts with its group number; the table at 0x308460 gives the function of the group.
+The function returns the place of the next command, or 0 to wait until the next frame.
+@0x1F4AC8: next thread
+@0x1F4AE0: the game is paused: scripts that stop in a pause are left out
+@0x1F4B7C: runs one command
+
+= 0x1F4C60 | Scripts: gives a message to a script
+
+= 0x1F4D30 | Scripts: gives one of the messages 8 to 128 to a script
+
+= 0x1F4E38 | Scripts: tells a script that it ends, so it can clean up
+
+= 0x1F41B8 | Scripts: frees the memory of a script
+
+= 0x1F4128 | Scripts: gets memory for the threads (96 bytes each), registers and stacks of a script
+
+= 0x1F4ED8 | Script commands, group 0x00: end, stop and print
+0: waits for the next frame
+1: ends this thread
+2: ends all other threads and waits
+3: stops for the developers (sys_bp)
+4: prints a text for the developers
+8: sets all registers of the script to 0
+9: gets the language
+
+= 0x1F50F8 | Script commands, group 0x01: waiting, threads, jumps, calls and loops
+A script can do several things at once. Each of them is a thread.
+0: waits N frames
+1: waits as many frames as a register says
+2: starts thread N at a place in the script
+3: starts a thread, number from a register
+4: ends thread N
+5: ends a thread, number from a register
+6: waits until thread N is over
+7: waits until a thread is over, number from a register
+8: starts a thread at a place from a register
+9: gets the place where thread N is
+10: gets the place where a thread is, number from a register
+50: jumps
+51: jumps if the result is 0
+52: jumps if the result is not 0
+53: jumps if the result is bigger than 0
+54: jumps if the result is 0 or bigger
+55: jumps if the result is smaller than 0
+56: jumps if the result is 0 or smaller
+57: jumps if the result is smaller than 0
+58: jumps if the result is 0 or bigger
+59: end of a loop: counts down and jumps back until 0
+60: calls a part of the script
+61: calls if the result is 0
+62: calls if the result is not 0
+63: calls if the result is bigger than 0
+64: calls if the result is 0 or bigger
+65: calls if the result is smaller than 0
+66: calls if the result is 0 or smaller
+67: calls if the result is smaller than 0
+68: calls if the result is 0 or bigger
+69: goes back from a call
+70: goes back if the result is 0
+71: goes back if the result is not 0
+72: goes back if the result is bigger than 0
+73,77: goes back if the result is 0 or bigger
+74,76: goes back if the result is smaller than 0
+75: goes back if the result is 0 or smaller
+78: starts a loop, N times
+79: end of that loop
+80: jumps to entry N of a list
+81: calls entry N of a list
+
+= 0x1F6078 | Script commands, group 0x03: copies numbers of 4 bytes
+0: copies B to A
+1: copies A to B
+2: swaps A and B
+3: puts a number on the stack
+4: takes a number from the stack
+
+= 0x1F61F0 | Script commands, group 0x04: sums with whole numbers of 4 bytes
+Most of them also leave the new number as the result.
+0: prints a number for the developers
+1: makes a whole number out of a number with a point
+2: set
+3: tests bits
+4: takes bits away
+5: plus 1
+6: minus 1
+7: add
+8: subtract
+9: multiply
+10: divide
+11: move the bits left
+12: move the bits right
+13: keep only the bits of
+14: add the bits of
+15: turn bits around
+16: all bits turned around
+17: compares two numbers
+18: changes the sign
+19: from 2 bytes
+20: keeps a number between two others
+21: random number between two others
+22: rest of a division
+
+= 0x1F6DD8 | Script commands, group 0x06: sums with whole numbers of 2 bytes
+The same commands as group 0x04 (0x1F61F0), up to 21.
+22: to 4 bytes
+23: rest of a division
+
+= 0x1F7920 | Script commands, group 0x09: addresses
+0: prints an address for the developers
+1: copies an address
+2: plus 4
+3: minus 4
+4: adds
+5: subtracts
+6: compares two addresses
+7: takes the address of a register
+8: turns a place in the script into an address
+9: turns an address into a place in the script
+10: puts an address on the stack
+11: takes an address from the stack
+12: gets entry N of a list in the script
+20: jumps to a place from a register
+29: calls a place from a register
+38: starts a thread at a place from a register
+39: reads the number that an address points to
+
+= 0x1F97F0 | Script commands, group 0x0F: files
+The menus use 13, 14 and 16. Results are the place of the file in memory.
+0: loads a file to a place that is given
+1: writes a file, for the developers
+2: loads a file; the game's store gives the memory
+3: loads a file, memory from the store in another way (0x108FA8)
+5: loads a file to a place that is given, name from a register
+6: writes a file, for the developers, name from a register
+7: loads a file, name from a register
+8: loads a file, memory in another way, name from a register
+11: opens a file as a pack
+12: opens a file as a pack, name from a register
+13: sets a number for the next packs (0x3EFEB0) and gives the old one
+14: opens a pack (.fpk) by the name in the script
+15: opens a pack, name from a register
+16: closes a pack
+
+= 0x1FC440 | Script commands, group 0x15: pause and controllers
+0: turns the pause off and forgets everything about it (0x107990)
+1: frees the developers' pause menu
+2: runs the pause for one frame and gives its number (0x107A40)
+3: holds the game for N frames
+4: 1 = a menu is open, START does not end the pause; 0 = START ends it again
+5,6,7,8,9,10: does nothing in the finished game
+11: does nothing in the finished game
+12: vibration of controller N: 0 off, 1 on, 2 stop, 3 shake for 30 frames as a test
+
+= 0x107A00 | Pause: frees the developers' pause menu
+
+= 0x107A40 | Pause: one frame; START begins and ends it
+a0 = the buttons. Plays sound 2 at the start and sound 4 at the end, and holds the music in between.
+
+= 0x107928 | Pause: tells it that a menu is open, so START does not end it (0x3EFDF4)
+
+= 0x107938 | Pause: holds the game for N frames, 0 = play on
+It stands still for N - 1 frames, the last one lets it go on.
+
+= 0x1FCB18 | Script commands, group 0x18: colour of the screen and fades
+9: sets the colour behind everything
+10: fades in (0x124FD8)
+11: fades out (0x125068)
+12: sets the colour of the fade
+13: turns on bits of the fade settings (0x3FE0F0) and gets them
+14: gets bit 4 of the fade settings
+15: ends all fades at once
+16: flashes the screen, if no fade runs (0x125180)
+17: sets the colour of the flash
+18: draws the last picture over the new one, weaker and weaker (0x1251F8)
+19: draws the last picture over the new one, for a number of frames (0x1251D0)
+20: sets the colour of that last picture
+21: sets the number 0x3FE124 for that last picture
+
+= 0x125068 | Fades the screen out
+a0 = 0, a1 = frames.
+
+= 0x19F6C8 | Pictures: forgets all pictures and picture files (at the start)
+There is room for 512 pictures (0x403080, 28 bytes each) and 16 files (0x403040).
+Remembers isshiki/image/ as the folder of the picture files.
+
+= 0x19F778 | Pictures: frees picture N
+
+= 0x19F870 | Pictures: frees all pictures and picture files
+
+= 0x19F8E0 | Pictures: frees the picture files and pictures from number N on
+
+= 0x19F960 | Pictures: gets the PlayStation 2 ready to draw flat pictures
+
+= 0x19FB90 | Pictures: loads a picture file straight from the disc
+
+= 0x19FC70 | Pictures: loads a picture file (.txd)
+a0 = place for the file (0 to 15), a1 = name.
+
+= 0x19FD00 | Pictures: finds a picture in a loaded file and gives it a number
+a0 = place of the file, a1 = number to give, a2 = name in the file. Keeps its width and height too.
+
+= 0x19FDF0 | Pictures: makes an empty picture
+a0 = number, a1 = width, a2 = height. The Japanese letters are painted into these.
+
+= 0x19FEA0 | Pictures: makes pictures out of the screen
+The first part makes one picture out of the whole screen, the second part cuts a piece out of another picture.
+
+= 0x1A0D60 | Pictures: gets ready to draw one picture
+a0 = number of the picture; then x, y, depth and the cut-out u, v, width, height. Full size, white, not turned.
+Nothing is drawn if x or y is further away than 1024.
+The settings stay at the address in 0x306150 until the next picture.
+
+= 0x1A0E60 | Pictures: sets how the next picture is drawn (+0x00)
+
+= 0x1A0E70 | Pictures: sets the size of the next picture, 1.0 = full size
+
+= 0x1A0E88 | Pictures: sets the colour of the next picture: red, green, blue, how solid
+
+= 0x1A0F00 | Pictures: sets the angle of the next picture
+
+= 0x1A0F10 | Pictures: shows or hides the next picture
+
+= 0x1A0F20 | Pictures: gets the picture behind a number
+
+= 0x1A0120 | Pictures: draws the picture
+
+= 0x1A0438 | Pictures: draws the picture, turned
+
+= 0x1A0770 | Pictures: draws the picture, for pieces with flag 128
+
+= 0x1A0A38 | Pictures: draws the picture with its own colour in each corner
+
+= 0x1A0F70 | Text: sets up font N (0 to 3): its picture, and the width and height of a letter
+
+= 0x1A0FD0 | Text: draws a text with a font, one picture per letter
+
+= 0x1A1378 | Text: draws a number with N digits
+
+= 0x1A1760 | Text: draws a text with its own list of letters (numbers of the HUD)
+
+= 0x1A1B00 | Text: shows or hides the next text
+
+= 0x1A1B10 | Text: sets the direction of the next text: 0 normal, 1 up, 2 down, 3 with a box behind each letter
+
+= 0x1A1B20 | Text: sets the space between the letters of the next text; between lines it counts four times
+
+= 0x1A1B30 | Text: gets the width of a text; with several lines, the longest one counts
+
+= 0x1A1BE8 | Text: gets the width and height of a letter
+
+= 0x1A1C48 | Text: finds the picture of a letter
+Without a list of letters it is the letter's number minus 32. -1 = new line.
+
+= 0x1A1CD8 | Japanese text: loads the letters and makes empty pictures for them
+a0 = size: 0 cmn/sce20i22.gf, 1 cmn/sce24i26.gf. a1 = first picture number, a2 = how many letters.
+
+= 0x1A1F58 | Japanese text: frees everything
+
+= 0x1A2018 | Japanese text: frees the letter files, the finished letters stay
+
+= 0x1A2078 | Japanese text: paints the letters that a text needs into pictures
+Each letter is made only once.
+
+= 0x1A2338 | Japanese text: draws a text
+
+= 0x12E8B0 | Options and save data: copies the ones in use into the copy that gets saved
+
+= 0x12EB68 | Options and save data: puts loaded save data into use
+
+= 0x12EA80 | Save data: turns the debug number on for a save made by the developers
+Such a save starts with the tag BRC20020226V000J, every letter with its bits turned around (0x3FE328).
+If it is there, the debug number at 0x3EFCA0 becomes 1. The tag is cleared afterwards.
+The second part writes the tag into the save data.
+
+= 0x130010 | Session: takes over the options for the fights
+Rounds, time, difficulty and so on, from the options (0x3EFD10) to the session (0x3FEED0). Also sets the sound group.
+
+= 0x130150 | Session: clears everything
+Computer strength, sides (4 of them, 940 bytes each) and lists. 9 opponents.
+
+= 0x131280 | Session: gets the fighter of side N
+
+= 0x131298 | Session: builds the fighter of a side for the fight
+
+= 0x1314A0 | Session: puts two fighters into a fight that is not in the normal order of opponents
+
+= 0x1322E8 | Session: a player quit
+Keeps the reason and sends the message 2 to all tasks.
+
+= 0x132AE0 | Session: one step per frame; goes on to the next phase when the old one is over
+Phase at 0x3FEEDC: 0 menus, 3 fight, 7 character and stage select.
+Mode at 0x3FEEE0: 2 arcade, 3 versus, 4 training, 5 sparring, 6 survival, 7 time attack, 8 COM battle, 13 career.
+
+= 0x132808 | Session: picks the next phase
+Waits until all tasks of the old phase are gone, then chooses by phase and mode.
+
+= 0x131B08 | Session: back to the main menu
+Takes all sides out of the game and sets phase and mode to 0. Career (13) goes back to the career menus.
+
+= 0x131BB0 | Session: takes all sides out of the game
+
+= 0x131848 | Session: starts the next fight
+
+= 0x131E08 | Session: counts the sides that are in the countdown to continue
+
+= 0x131E50 | Session: gets the countdown to continue, or -1 if nobody is in it
+
+= 0x1321B8 | Session: tells if a player pressed START or X in the countdown
+
+= 0x131D58 | Session: counts the sides that play
+
+= 0x13F978 | Side: clears the data of one side
+a0 = the side (940 bytes), a1 = its number.
+
+= 0x13FA48 | Side: clears what the side has chosen
+
+= 0x13FBA0 | Side: starts a new game for it, all wins and times to 0
+
+= 0x13FC18 | Side: the player continues; counts it and sets the wins and times to 0
+The second part prints the numbers of a side for the developers.
+
+= 0x140B10 | Side: joining, continuing and dropping out
+Runs once per frame for each side. This is also what starts the mode chosen in the main menu.
+0: not in the game: START or X joins
+1: joined
+2: plays
+3: countdown to continue: START goes on, X makes it faster, a sound every 90 frames
+4: drops out when its time is up
+
+= 0x1406E8 | Side: joins the game, sound 6
+
+= 0x1407D0 | Side: goes on after losing, sound 6
+
+= 0x1409B8 | Side: drops out of the game
+
+= 0x143150 | Arcade: makes the list of opponents for the chosen fighter
+Mixes the list, then puts fixed opponents at fixed places (the rivals and the last fights).
+@0x143314: fixed opponents for each fighter, by fighter number - 1
+
+= 0x143A78 | Arcade: puts one opponent and stage at a place in the list, the ones that were there change places
+
+= 0x143B48 | Arcade: fills the list with mixed opponents, stages and strengths
+
+= 0x1444B0 | Mixes a list of numbers
+
+= 0x1446B0 | Arcade: makes the next one in the list the opponent
+
+= 0x14F4D0 | Old fighter select in the program itself: start
+No menu script uses it. The finished game uses the script g_select.
+
+= 0x1505A0 | Old fighter select in the program itself: one frame
+
+= 0x150D70 | Old fighter select in the program itself: draws it with developer text (Z BUTTON:QUIT)
+
+= 0x14FCE0 | Old fighter select in the program itself: a player chose a fighter
+Finds a free colour if somebody else has the same one, or takes a random fighter.
+
+= 0x1F59A8 | Script commands, group 0x02: starts scripts and sends messages
+A script can start others. Menus use 6, 7, 8 and 53.
+0: starts a script that stands in this file, at the front of the list
+1: starts a script that stands in this file, at the end of the list
+2: starts a script from a file, at the front of the list
+3: starts a script from a file, at the end of the list
+4: starts a script from a file, at the front of the list, name from a register
+5: starts a script from a file, at the end of the list, name from a register
+6: tells every running task something; 0x10000 ends the moving background of the main menu
+7: runs another task for one frame, right now
+8: gets the threads and registers of another script, to read or change them
+9: gets the pieces of another menu
+10: gets the task of this script
+11: gets the threads and registers of this script
+12: tells the tasks something, but stops after N of them have answered
+13: counts one answer to such a message
+14: tells one task something
+50: starts a menu script that stands in this file, at the front of the list
+51: starts a menu script that stands in this file, at the end of the list
+52: starts a menu script from a file, at the front of the list
+53: starts a menu script from a file, at the end of the list
+54: starts a menu script from a file, at the front of the list, name from a register
+55: starts a menu script from a file, at the end of the list, name from a register
+
+= 0x104AF8 | Runs one task for one frame, right now
+
+= 0x104DC8 | Tells one task something
+
+= 0x1F7420 | Script commands, group 0x08: sums with numbers with a point
+0: prints a number for the developers
+1: makes a whole number out of it
+2: set
+3: add
+4: subtract
+5: multiply
+6: divide
+7: compares two numbers, almost the same counts as the same
+8: changes the sign
+9: square root
+10: 1 divided by the square root
+11: sine of an angle, 65536 = a full turn
+12: cosine of an angle
+13: tangent of an angle
+15: keeps a number between two others
+16: random number between two others
+
+= 0x1FA390 | Script commands, group 0x12: models and animations
+0,1: makes a model
+2,3: frees a model file
+4: frees a model
+5: works out where the bones are (0x113020)
+6: draws a model, one of five ways
+8: copies place and pose from another model
+9: puts a model at a place
+10: sets the direction it looks in
+11: gets its place
+12: gets the direction it looks in
+13: moves it by a distance
+14: turns it further
+15: finds a bone by its number
+16: gets the place of a bone
+17: hangs a model on a bone of another one
+18: takes it off again
+19: copies the place of one bone from another model
+20,32: sets a ball around the model, to tell if the camera sees it: bone and size
+21: puts it into the world
+22: takes it out of the world
+23: gives a model another one as a piece
+24: finds a piece by its number
+25: sets the bits of all bones
+26: turns bits on for all bones
+27: turns bits off for all bones
+28: turns bits of all bones around
+29: makes several copies as one group
+30: gets a free copy out of a group
+31: turns on a special way to draw all materials
+40: paints all materials of a model in one colour (0x1FA348)
+50,51: loads textures and makes them the ones in use
+52,53: loads textures
+
+= 0x1BDAB8 | Moving background of the title and the main menu: starts it
+a0 = place of the picture file, a1 = name of the picture. Uses 482992 bytes.
+
+= 0x1BDBC8 | Moving background of the title and the main menu: the task
+Message 0x20000 hides it, 0x40000 shows it, 0x10000 ends it. It stands still in a pause.
+
+= 0x125240 | Fades: sets them up at the start, and makes the picture that keeps a copy of the screen
+
+= 0x1FA348 | Models: paints all materials of one piece of a model in one colour (with 0x1FA330)

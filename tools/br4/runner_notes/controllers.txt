@@ -1,0 +1,98 @@
+# The functions behind the controllers. tools/br4/annotate.py writes these into the runner files as comments.
+
+= 0x1069D0 | Controllers: starts them
+Opens controllers 1 and 2. The game has room for 4 (0x3EE140, 76 bytes each), but 3 and 4 are marked as not there.
+Turns the vibration off for all of them.
+
+= 0x106A98 | Controllers: closes them when the program ends
+
+= 0x106B08 | Controllers: sets all numbers of all controllers to 0
+
+= 0x106CB8 | Controllers: reads all of them, once per frame
+Calls 0x106850 with the controllers (0x3EE140) and the sum of all controllers (0x3EE270).
+
+= 0x106850 | Controllers: works out what is held, pressed and let go
+One controller is 76 bytes:
+  +0x00 state, -1 = not there, 99 = ready; +0x02 kind of controller; +0x04 answer of the PlayStation 2
+  +0x08 buttons held in the last frame, +0x0C held now, +0x10 pressed in this frame, +0x14 let go in this frame
+  +0x18 pressed, and again and again while held (for menus), +0x1C frames until the next time
+  +0x1E +0x20 left stick x and y, +0x22 +0x24 right stick x and y, 0 = in the middle
+  +0x26 small motor, 0 or 1; +0x27 big motor, 0 to 255; +0x32 how hard 12 buttons are pressed
+  +0x3E +0x40 frames until the motors stop, +0x44 -1 = was just pulled out, 1 = still out, 0 = fine
+Buttons: 1 L2, 2 R2, 4 L1, 8 R1, 16 triangle, 32 circle, 64 X, 128 square, 256 SELECT, 512 L3, 1024 R3, 2048 START,
+  4096 up, 8192 right, 16384 down, 32768 left; from 65536 up the sticks: left stick up, down, left, right, then the right one.
+The last block adds everything up into one controller, so a menu can listen to both players at once.
+
+= 0x1061F8 | Controllers: reads one controller
+Goes step by step after a controller was plugged in: analog mode, motors, how hard buttons are pressed.
+Needs a moment for that; the state is 99 when it is ready.
+@0x106240: just pulled out
+@0x1064F4: ready: read the buttons
+@0x106584: the sticks: the middle part from 64 to 192 counts as 0
+@0x106660: the sticks also count as buttons, once they are pushed more than 80 of 126
+@0x106754: how hard the buttons are pressed
+@0x1067A4: counts the time of the motors down
+
+= 0x106CE0 | Controllers: writes the numbers of one controller for the developers
+
+= 0x106DC0 | Controllers: vibration
+a0 = controller (0 to 3), a1 = 0 off, 1 on, 2 stop, 3 shake for 30 frames as a test. On or off is kept at 0x3EE708.
+
+= 0x106E78 | Controllers: stops all motors
+
+= 0x106EB0 | Controllers: runs one motor
+a0 = controller, a1 = motor (0 small, 1 big), a2 = frames, a3 = strength. Does nothing if the vibration is off.
+
+= 0x106F08 | Controllers: runs both motors
+a0 = controller, a1 = frames and a2 = strength of the small one, a3 = frames and the next one = strength of the big one.
+
+= 0x106B00 | Controllers: empty in the finished game
+
+= 0x1069C8 | Controllers: empty in the finished game
+
+= 0x125A80 | Fighter: runs one motor of its player's controller
+Not for computer fighters.
+
+= 0x125B18 | Fighter: runs both motors of its player's controller
+Not for computer fighters.
+
+= 0x101460 | Options: puts them all into use
+Match settings, vibration of both players, the two volumes, stereo or mono.
+
+= 0x1416B0 | Fighter: the step that takes the buttons, once per frame
+Gets the buttons from the player or the computer (0x12FDD8), gives them to the fighter (0x13F3D8), then keeps the times
+(0x13F0B8) and the list of the last inputs (0x13F280).
+
+= 0x12FDD8 | Fighter: gets the buttons, from the controller or from the computer
+@0x12FDE4: a player without the computer's help: buttons held on the controller
+@0x12FE0C: the buttons that the computer player chose
+
+= 0x13EDA8 | Fighter: turns controller buttons into fight buttons, with the button setup
+a0 = the setup of the player, 8 numbers of 2 bytes: square, X, circle, triangle, L1, L2, R1, R2.
+Fight buttons: 1 right, 2 left, 4 up, 8 down, 16 punch, 32 kick, 64 beast, 128 + 512 guard, 2048 S step, 4096 B step.
+A button of the setup can stand for several: 48 is punch + kick.
+
+= 0x13F3D8 | Fighter: takes the buttons of this frame
+The setups are at 0x3FEE8C, 16 bytes for each player. Left and right change places when the fighter looks the other way,
+so for moves 1 is always the same direction from the fighter's view.
+Fighter +0x5F8 held in the last frame, +0x5FA held now, +0x5FC pressed in this frame, +0x5FE the same again,
++0x600 let go in this frame.
+@0x13F47C: a player: through the button setup
+@0x13F4A0: the fighter looks the other way: change left and right
+
+= 0x13F0B8 | Fighter: keeps how long each button was held or not
+Fighter +0x602 pressed in the last 5 frames, +0x604 pressed twice within 12 frames, +0x606 held for 3 frames or more.
+A button that was held for 10 frames or more does not count as let go in +0x600.
+@0x13F118: next button, 16 in all
+
+= 0x13F280 | Fighter: keeps the last 16 inputs, for moves with several directions
+The list is at fighter +0x5D0. It is cleared after 60 frames without a new button.
+@0x13F354: something new was pressed: one more entry
+
+= 0x13EEF0 | Fighter: clears the list of the last 16 inputs
+
+= 0x13EE80 | Fighter: clears the times of the buttons
+
+= 0x2078B8 | Plays back a list of buttons
+Each entry of the list is a number of frames and the buttons for them. It can start again from a place in the middle.
+The last part sends controller buttons through the setup of a player, like 0x13F3D8.

@@ -1,0 +1,457 @@
+# Fights: hits and damage, rounds, the match, the session around it, things that fighters fire, play counts.
+
+= 0x2021B0 | Script commands, group 0x2F: rules of a fight
+0: gets the match ready
+1: tells if the round is over
+2: tells if the match is over, and for whom
+3: gets the next round ready
+4: a draw: counts the round as lost for both
+5: counts the won round
+6: gets the rules of the match ready
+7: ends the match
+8: tells how the last hit of a round was made
+9: takes away the time that was counted for the losers
+
+= 0x1373F0 | Hits: tests two fighters against each other, once per frame
+Both can hit in the same frame.
+
+= 0x135568 | Hits: moves the boxes of a fighter to the bones they belong to
+Once per frame. A box also covers the way from its place in the last frame.
+
+= 0x134F20 | Hits: tells if an attack can hit this opponent now
+Not twice with the same hit. Some attacks do not hit everyone, for example someone who crouches.
+
+= 0x135838 | Hits: tests the boxes and finds the place of the hit
+
+= 0x135790 | Hits: the middle of all boxes that touch
+
+= 0x134C68 | Hits: finds the side it comes from: front or back
+
+= 0x134DB8 | Hits: finds how much stronger it is, 128 is normal
+1.2 times (153) if it does not come from the front, 1.2 times into an attack of the opponent.
+
+= 0x135AE0 | Hits: does everything of one hit
+a0 = who hits, a1 = who is hit.
+@0x135C08: damage (+0x4F0) and strength of the hit (+0x4F8), times 128 = normal
+@0x135D74: guard: some attacks need a standing guard, some a crouching one
+@0x135F00: abilities that break a guard
+@0x1360CC: abilities: more damage on the ground, in the air, by punch, kick, beast
+@0x136264: counts the hits of the combo (+0x378)
+@0x1362B0: from the second hit on: damage and strength x (100 - n) / 100; n (+0x4FC) counts up to 80
+@0x136310: the first hit sets n to its damage, each later one adds its strength
+@0x136314: times the strength of the attacker (+0xB00), 256 is normal
+@0x136370: times the defense of the other one (+0xB04)
+@0x1363C4: lies on the floor: 3/4 of the damage, but not for attacks made for that (bit OIUCHI)
+@0x136434: takes the health away
+@0x136498: length of the hit reaction (+0x51C): strength of the hit + 6 frames, at least 16
+@0x136608: time until it can recover in the air or get up (+0x520): 5 frames less
+@0x1365FC: small, middle or big hit reaction: big from strength 21 on, middle from 16 on
+@0x136668: how it falls: sideways, up, away, down
+@0x136AAC: light and sound of the hit
+@0x136CEC: guarded: a scratch, and less time that it can not move
+@0x137028: pushes the opponent away
+
+= 0x1346D0 | Hits: throws the opponent up
+Heavy fighters fly less: x 4800 / (weight + 4000). Each hit of a combo makes it less, too.
+
+= 0x134810 | Hits: throws the opponent straight up
+
+= 0x1348C8 | Hits: throws the opponent far away
+
+= 0x1349B8 | Hits: throws the opponent away, low
+
+= 0x134A78 | Hits: throws the opponent up, always the same way
+
+= 0x134B70 | Hits: throws the opponent far away, always the same way
+
+= 0x135020 | Boxes: makes one that hits, on a bone
+
+= 0x1351E8 | Boxes: makes one that hits, between two bones or at a place next to one
+
+= 0x135520 | Boxes: tells if there is one that hits on bone N
+
+= 0x137368 | Boxes: takes away all that hit
+
+= 0x137388 | Boxes: clears everything about hits of a fighter
+
+= 0x1377C8 | Boxes: turns the ones of the body (fighter +0x384) on, but the first 5 off
+
+= 0x137858 | Boxes: tells if two bodies touch, for pushing them apart
+
+= 0x1373E8 | Does nothing
+
+= 0x132E78 | Match: gets ready: time, number of rounds, no round played
+In training there is no end of rounds (99).
+
+= 0x132B78 | Match: works out its rules from the mode, the round and who plays
+Also marks the last round, and if a side is the computer.
+
+= 0x133138 | Round: tells if it is over
+
+= 0x133810 | Round: tells if it is over: knocked out, or no time left
+Time over: the one with more health and beast gauge together wins, compared to what it can have. Even: a draw.
+Marks at +0 of the match: 256 to 1024 who is out, 2048 time over.
+
+= 0x133330 | Taken out: a round with an order of its own
+It asks 0x143130, which always says -1, so nothing happens.
+
+= 0x1330F8 | Round: counts the time down
+
+= 0x1330D0 | Round: tells if the fighters may not move yet, or not any more
+
+= 0x1331C8 | Round: works out how the last hit was made, for something that was taken out
+
+= 0x133BF8 | Round: a draw, counts it as lost for both
+In the last round only one side loses, by who has won before, or by chance.
+
+= 0x133EB8 | Round: counts it for the winner (fighter +0x24 is the rounds LOST), and marks a perfect
+Perfect: no damage at all.
+
+= 0x133FA0 | Round: takes away the time counted for a side that is the computer
+
+= 0x134020 | Round: goes on to the next one
+
+= 0x133DB8 | Match: keeps health, beast gauge and form for the next fight
+Only in survival and team battle. The next fight starts with health and beast gauge added together as health.
+
+= 0x1343A0 | Match: tells if it is over, and gives the win to a side
+
+= 0x1340B8 | Match: a side won: counts wins, wins in a row and the longest row, goes on in the list
+
+= 0x1342B8 | Match: a side lost: ends its row of wins, counts down to continue
+
+= 0x134580 | Match: ends it, the mode decides what comes next
+
+= 0x130318 | Session: gets everything ready for a mode
+
+= 0x1300F8 | Session: takes the options over: strength, time, rounds
+
+= 0x1302B0 | Session: clears the wins of all sides
+
+= 0x130A00 | Session: works out fighters, costumes and stage of the next fight
+
+= 0x130D00 | Session: builds the match and both fighters
+
+= 0x140FE8 | Session: builds the fighter of a side
+
+= 0x141130 | Session: builds a fighter from numbers: who, costume, strength, health
+
+= 0x1412C8 | Session: builds the second fighter of a pair
+
+= 0x140EC0 | Session: fills in the first values of a fighter
+
+= 0x130FB0 | Career: tells if the next opponent has to be loaded, and loads it
+
+= 0x131378 | Records: puts the names into the list of the mode
+
+= 0x131638 | Session: a game is over: end pictures, names or the menu
+
+= 0x1315E8 | Session: starts the list of the people who made the game (game/g_staff)
+
+= 0x1316F8 | Session: a player joined: starts choosing a fighter
+
+= 0x1317C0 | Session: starts choosing fighters
+
+= 0x1318F0 | Session: starts the countdown to continue
+
+= 0x131968 | Session: nobody continues: game over
+
+= 0x131A28 | Session: after a won fight: next opponent, or the end of the mode
+
+= 0x132F88 | Session: loads the scripts of a fight (game/game00)
+
+= 0x132FC8 | Session: loads the scripts of a fight, second way (game/game00)
+
+= 0x133008 | Session: tells all tasks that a new part begins (message 16384)
+
+= 0x132B50 | Session: tells all tasks to end the fight (message 2048, number 1001)
+
+= 0x132310 | Session: its task, runs as long as a game runs
+
+= 0x132638 | Session: joins the buttons of all players who count down to continue
+
+= 0x132770 | Session: looks if a player quits
+
+= 0x131C58 | Session: tells if the last fight of the mode is over
+Survival ends after 1000 won fights.
+
+= 0x131CA8 | Session: tells if the place in the list has mark 64
+The lists of arcade, survival and time attack never set it.
+
+= 0x131CD8 | Session: tells if the mode was finished
+
+= 0x131D20 | Session: tells if the next opponent is one of the last (mark 2)
+
+= 0x131DB8 | Session: counts the sides that nobody plays
+
+= 0x131EB8 | Session: gives all losers the time to continue
+
+= 0x131F68 | Session: writes play counts of all sides and clears them
+
+= 0x131FF8 | Session: counts the sides that still play, and the longest time
+
+= 0x132108 | Session: counts the sides that won, or forgets it
+
+= 0x132290 | Session: counts the sides that have not chosen yet
+
+= 0x144578 | Arcade: makes the list of opponents of the mode
+
+= 0x144558 | Arcade: clears one place of the list
+
+= 0x143CA0 | Survival: fills the list with mixed opponents and stages
+
+= 0x143DA8 | Time attack: fills the list, mixed, but the last two are always the same
+
+= 0x144008 | Team battle: fills the list
+
+= 0x144150 | Other modes: fill the list
+
+= 0x143F20 | Team battle: picks the fighters of the computer's team
+
+= 0x144780 | Arcade: goes on to the next opponent
+
+= 0x144878 | Computer opponent: strength of the next one, in survival 12 more for each win
+
+= 0x13F7E8 | Side: writes a text with a black shadow
+
+= 0x13F8B0 | Side: writes a text with a black shadow, the same code as 0x13F7E8
+
+= 0x1403A0 | Side: writes its texts at the top: wins, stage, press start
+
+= 0x13FCE8 | Side: text PRESS START BUTTON
+
+= 0x13FD18 | Side: text CHALLENGER or CHAMPION 1 WIN
+
+= 0x13FDF8 | Side: text STAGE and number
+
+= 0x13FF68 | Side: text with wins and losses
+
+= 0x140110 | Side: text with the time to continue
+
+= 0x140298 | Side: text with a number
+
+= 0x140310 | Side: text PLEASE WAIT
+
+= 0x140340 | Side: text AWAITING CHALLENGER
+
+= 0x140890 | Side: starts writing its name for the records
+
+= 0x140A50 | Side: draws its texts, if it is not chosen or loading
+
+= 0x13FB88 | Side: another fight, for the row of wins
+
+= 0x13FB80 | Does nothing
+
+= 0x1429B0 | Records: finds the place of a new record, -1 if it is none
+
+= 0x142B98 | Records: puts a new record at its place, the others move down
+
+= 0x142E18 | Developer text: a list of records
+
+= 0x12E310 | Play counts: tells if there are some for this mode
+
+= 0x12E330 | Play counts: a side stops playing: counts time and continues
+
+= 0x12E4C8 | Play counts: a won fight, for the fighter and against whom
+
+= 0x12E5A8 | Play counts: a lost fight
+
+= 0x12E620 | Play counts: how often a fighter was chosen
+
+= 0x12E7D0 | Play counts: time of each part, clears them at the start
+
+= 0x12EE18 | Developer text: PLAY DATA
+
+= 0x13B4D8 | GAME MENU of the developers: first values of the options
+
+= 0x13C618 | VIEWER MENU of the developers: first values
+
+= 0x13C640 | VIEWER MENU of the developers: runs until it ends
+
+= 0x13C6E8 | VIEWER MENU of the developers: buttons
+
+= 0x200ED0 | Script commands, group 0x3D: things that a fighter fires
+0: makes one, five kinds; its first values come from a table in the script
+1,2,3,4: changes one of its numbers
+5: direction it pushes to
+6: when it starts to hit, how long, size
+7: starts at a bone
+8: starts at a bone, turned with it
+9: how it throws the opponent
+10: speed, and how much faster it gets
+11: slowest and fastest speed
+12: a time or a number, by its kind
+13: a number of kinds 2 and 3
+14: kind 3: how it bounces
+15,16: kind 4: which effect, at which bones
+17: kind 4: starts
+20: gets memory for 200 of them
+21: gives the memory back
+
+= 0x151AF8 | Fired things: gets memory, 200 at most
+
+= 0x151B50 | Fired things: gives the memory back
+
+= 0x151AE0 | Fired things: forgets the memory
+
+= 0x151BB0 | Fired things: makes one
+Its values are in a table of the script. Commands after this one change it (0x4007CC is the newest).
+
+= 0x151E50 | Fired things: makes kind 0
+
+= 0x152128 | Fired things: makes kind 1
+
+= 0x1523D0 | Fired things: makes kind 2
+
+= 0x152658 | Fired things: makes kind 3, one that falls
+
+= 0x1528F0 | Fired things: makes kind 4, one that is only an effect of the fighter
+
+= 0x152A10 | Fired things: sets the direction it pushes to
+
+= 0x152A40 | Fired things: sets when it starts to hit, how long, and its size
+
+= 0x152A80 | Fired things: starts it at a bone
+
+= 0x152B28 | Fired things: starts it at a bone, turned with it
+
+= 0x152BD0 | Fired things: sets how it throws the opponent
+
+= 0x152C38 | Fired things: sets speed and how much faster it gets
+
+= 0x152C98 | Fired things: sets the slowest and fastest speed
+
+= 0x152D28 | Fired things: sets a time or a number, by its kind
+
+= 0x152D80 | Fired things, kinds 2 and 3: sets a number of their own
+
+= 0x152DC8 | Fired things, kind 3: sets what happens on the floor
+
+= 0x152E48 | Fired things, kind 4: sets its effect
+
+= 0x152E78 | Fired things, kind 4: sets two bones and a direction
+
+= 0x152F70 | Fired things, kind 4: starts its effect
+
+= 0x153188 | Fired things: one step for all of a fighter, once per frame
+Counts how long each lives, then calls the function of its kind (table 0x2FEC38).
+
+= 0x154438 | Fired things: draws all of a fighter
+
+= 0x153290 | Fired things, kind 0: one step
+
+= 0x153630 | Fired things, kind 1: one step
+
+= 0x153978 | Fired things, kind 2: one step
+
+= 0x153D40 | Fired things, kind 3: one step
+
+= 0x154000 | Fired things, kind 3: flies, falls and bounces
+
+= 0x154290 | Fired things, kind 4: one step
+
+= 0x1544B0 | Fired things, kind 0 and 1: takes it away
+
+= 0x154510 | Fired things, kind 2: takes it away
+
+= 0x154568 | Fired things, kind 3: takes it away
+
+= 0x1545E0 | Fired things: takes it away
+
+= 0x154628 | Fired things, kind 4: takes it away
+
+= 0x154698 | Fired things: tests the ones of both fighters against the other one
+
+= 0x154860 | Fired things: moves their boxes
+
+= 0x1548F8 | Fired things: tests the boxes
+
+= 0x156550 | Fired things: tests against walls and the floor
+
+= 0x154830 | Fired things: finds the side it comes from
+
+= 0x154B68 | Fired things: finds how much stronger the hit is, like 0x134DB8
+
+= 0x154C90 | Fired things: does everything of one hit, like 0x135AE0
+
+= 0x156130 | Fired things: throws the opponent up
+
+= 0x156260 | Fired things: throws the opponent straight up
+
+= 0x156350 | Fired things: throws the opponent far away
+
+= 0x156450 | Fired things: throws the opponent away, low
+
+= 0x1442C0 | Career: fills the list for the next fight
+
+= 0x131498 | Taken out: always says 0
+
+= 0x1315D8 | Taken out: always says 0
+
+= 0x1315E0 | Taken out: always says 0
+
+= 0x132628 | Taken out: always says 0
+
+= 0x132630 | Taken out: always says 0
+
+= 0x142FF8 | Taken out: always says 0
+
+= 0x1430D0 | Taken out: always says 0
+
+= 0x143138 | Taken out: always says 0
+
+= 0x143148 | Taken out: always says 0
+
+= 0x1529A0 | Fired things: nothing to do for this kind
+
+= 0x1529A8 | Fired things: nothing to do for this kind
+
+= 0x154428 | Fired things: nothing to do for this kind
+
+= 0x154430 | Fired things: nothing to do for this kind
+
+= 0x143128 | Taken out: always says -1
+
+= 0x143130 | Taken out: always says -1
+
+= 0x132620 | Taken out: does nothing
+
+= 0x142FF0 | Taken out: does nothing
+
+= 0x1430D8 | Taken out: does nothing
+
+= 0x1430E8 | Taken out: does nothing
+
+= 0x1430F0 | Taken out: does nothing
+
+= 0x1430F8 | Taken out: does nothing
+
+= 0x143100 | Taken out: does nothing
+
+= 0x143108 | Taken out: does nothing
+
+= 0x143110 | Taken out: does nothing
+
+= 0x143118 | Taken out: does nothing
+
+= 0x143120 | Taken out: does nothing
+
+= 0x143140 | Taken out: does nothing
+
+= 0x154508 | Fired things: nothing to draw for this kind
+
+= 0x154688 | Fired things: nothing to draw for this kind
+
+= 0x154690 | Fired things: nothing to draw for this kind
+
+= 0x1430E0 | Taken out: gives the buttons back as they are
+
+= 0x154270 | Fired things, kind 3: one step, only takes it away
+
+= 0x1529B0 | Fired things: sets its marks
+
+= 0x1529C8 | Fired things: sets the marks of its hit, like +0x124 of a fighter
+
+= 0x1529E0 | Fired things: sets a second number of its hit
+
+= 0x1529F8 | Fired things: sets its strength or damage

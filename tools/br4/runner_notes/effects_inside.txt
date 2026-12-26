@@ -1,0 +1,680 @@
+# The insides of the effects: script groups, the 32 effects, particles, shapes, and the developers' viewers.
+
+= 0x158028 | Models: draws one with a look (0x157F38) and with its lights
+
+= 0x158178 | MODEL MENU: gets one of the four numbers of a model: place, turning or size
+
+= 0x158200 | MODEL MENU: sets one of the four numbers of a model and marks it as changed
+
+= 0x158378 | MODEL MENU: writes the switches, the direction and the place of a model
+
+= 0x159D60 | Viewers: makes an empty menu, 36 bytes for each line
+
+= 0x159DB0 | Viewers: draws the bones of a model as thin shapes, with their directions
+
+= 0x15A0C0 | Viewers: works out the box around a part, also for one that changes its shape
+
+= 0x15A268 | Viewers: draws the box around a part (BBOX)
+
+= 0x15A2A0 | Viewers: draws the ball around a part (BSPHERE)
+
+= 0x15A350 | Viewers: counts parts until the wanted number is reached
+
+= 0x15A380 | Viewers: gets part number a1 of a model
+
+= 0x15A3C8 | Viewers: counts the materials of a part
+
+= 0x15A400 | Viewers: gets material number a2 of a part
+
+= 0x15A470 | Viewers: draws only the bones of a model
+
+= 0x15A4C8 | Viewers: copies the corners of a shape into another one
+
+= 0x15A558 | Viewers: makes a new shape that has only the triangles of one bone
+
+= 0x15A700 | Viewers: does 0x15A558 for one part of a model
+
+= 0x15A980 | Viewers: shows only what hangs on one bone
+
+= 0x15A9E8 | Viewers: draws a ball out of lines
+
+= 0x15B9D8 | Developer text: writes the children of a bone, four in a row (FrameChildren)
+
+= 0x15BA60 | Developer text: writes what kind of object of the graphics library something is
+Camera, frame (bone), pictures, atomic (part), clump (model), light, geometry (shape) and world.
+
+= 0x15BE00 | Developer text: writes the animation that runs on a skeleton and its time
+
+= 0x15BFB0 | Developer text: writes the table of bone numbers of a model (BoneTable)
+
+= 0x15C100 | Viewers: draws a bone and its children as shapes between two joints
+
+= 0x15C6A8 | Viewers: does 0x15C100 for one bone
+
+= 0x15D328 | Viewers: draws a box out of lines
+
+= 0x15D470 | Viewers: starts the camera task
+
+= 0x15D640 | Viewers, camera: works out its place from the turning and the distance
+
+= 0x15D728 | Viewers, camera: draws the cross at the point it looks at
+
+= 0x15D7D0 | Viewers: chooses which one runs (0x2FED5C)
+
+= 0x15D7E0 | Viewers: starts MAKE TXD
+
+= 0x15DC80 | Viewers: starts the one that shows a stage
+
+= 0x15DFD8 | Viewers: starts the one that shows a model
+
+= 0x15E3A0 | Viewers: starts the one that shows a model with an animation
+
+= 0x15ED98 | Viewers: the task that shows a picture file: frees, moves and draws it
+
+= 0x15EEE8 | Viewers, picture: puts the corners in place, big or one to one
+
+= 0x15F2D0 | Viewers, picture: draws it as one flat shape in one color
+
+= 0x15F4F8 | Viewers, picture: draws the background, or the picture with one color left out
+
+= 0x15F558 | Viewers, picture: makes a picture out of the one that is on the disc
+
+= 0x15F610 | Viewers, picture: frees it
+
+= 0x15F650 | Viewers, small copy: sets the four corners of the flat shape
+
+= 0x15F848 | Viewers, small copy: draws the picture into another one
+
+= 0x15F930 | Viewers, small copy: fetches the result back from the drawing chip
+
+= 0x15FAA8 | Viewers, small copy: makes a camera that draws into a picture
+
+= 0x15FBB0 | Viewers, small copy: makes the picture and the camera for it
+
+= 0x15FC00 | Viewers, small copy: frees the picture
+
+= 0x15FC38 | Viewers, small copy: frees the camera
+
+= 0x15FCA8 | Viewers, small copy: draws a picture smaller, to make a small copy of it
+
+= 0x15FDC0 | Viewers: starts the task for the lights (0x15FE10)
+
+= 0x160070 | Viewers: starts the task for the fog (0x1600B8)
+
+= 0x160190 | Particles: empties all lists and counts
+
+= 0x1602F0 | Particles: makes one for a source, with the place of the source
+
+= 0x1608C8 | Particles: frees the drawing part and empties all lists
+
+= 0x160960 | Particles: one of a file is gone: when it was the last one the file can go too
+
+= 0x160E58 | Particles: puts a file into place a0 and frees the one that was there
+
+= 0x160F20 | Particles: takes all files out of their places
+
+= 0x1618C0 | Particles: gets an empty source out of the list of free ones
+
+= 0x161980 | Particles: frees the memory of the sources
+
+= 0x161AD8 | Particles: throws away all particles that came out of one source
+
+= 0x161D00 | Particles: gives the next number to a source, from 256 up
+
+= 0x161EA0 | Particles: how a source makes its particles: from a point, a line, a circle, a ball, a box or a model
+Works out how many come in this frame, where each one starts, in which direction it goes and how fast,
+with the random part of each number. The numbers of the file say all of that.
+
+= 0x163398 | Particles: gets memory for 208 groups of particles that move together
+
+= 0x163468 | Particles: frees the memory of the groups
+
+= 0x163498 | Particles: gets an empty group
+
+= 0x163538 | Particles: gives a group back, with the function that it wants called at the end
+
+= 0x1635F0 | Particles: puts a particle into a group and counts it
+
+= 0x163660 | Particles: takes a particle out of its group, the last one gives the group back
+
+= 0x1636C0 | Particles: takes a source out of its group, the last one gives the group back
+
+= 0x163728 | Particles: makes the 1280 empty particles and the 16 layers
+
+= 0x1638C0 | Particles: empties the layers
+
+= 0x163938 | Particles: gets the first one of a layer
+
+= 0x163950 | Particles: gets an empty one out of the list of free ones
+
+= 0x1639E8 | Particles: gives one back to the list of free ones
+
+= 0x163AB0 | Particles: makes the shape that draws all particles of one look together
+Sizes are counted first, so that all fit into one shape for the drawing chip.
+
+= 0x164020 | Particles: frees the shapes of 0x163AB0
+
+= 0x1640B8 | Particle script: reads a number of 4 bytes, one after the other
+
+= 0x164100 | Particle script: reads a number of 1 or 2 bytes: with the top bit on it goes on in the next byte
+
+= 0x164138 | Particles: turns the way of one towards a direction, with a random part
+
+= 0x1643E0 | Particles: gives one a new direction, a little beside the one it has
+
+= 0x164670 | Particles: pulls one to a point or pushes it away
+
+= 0x164708 | Particles: pulls one to a point when it is close enough
+
+= 0x1647C0 | Particles: pulls one to a line when it is close enough
+
+= 0x1649B0 | Particles: moves the ones of 16 layers, one step
+
+= 0x164AA8 | Particles: one step for one: reads its script, moves it, changes color, size and picture
+Each particle has a small script of its own. It waits, sets or changes numbers over time, repeats a piece,
+makes other particles or sources, changes the picture, and ends the particle.
+
+= 0x167430 | Particles: works out the color of one with the light around it
+
+= 0x167488 | Particles: sets the camera that they are drawn for
+
+= 0x1674B8 | Particles: draws all layers, the bits of a1 say which
+
+= 0x167620 | Particles: draws one that always looks at the camera, or lies flat
+
+= 0x1681B8 | Particles: draws one with a tail: a band through the places where it was
+
+= 0x168F18 | Particles: how long the tail of one is, from its speed
+
+= 0x169100 | Particles: the color of one now, on the way from one color to the next
+
+= 0x169C88 | Effects: counts the pictures in a file
+
+= 0x169FB0 | Effects: gets the name of a bank of pictures
+
+= 0x16A558 | Effect trees: makes one and puts it into the row
+A tree is an effect made of models, with a script. It can have up to 9 models.
+
+= 0x16A788 | Effect trees: puts a model into place a1, with its bones and numbers
+
+= 0x16AB40 | Effect trees: puts a bank of pictures, a place or a second script into it
+
+= 0x16ACF8 | Effect trees: copies the numbers of this frame for the next one
+
+= 0x16AD98 | Effect trees: ends one and frees its models
+
+= 0x16B808 | Effect trees: gets the address of a value that is not in the tree: random, camera, buttons, fighter
+
+= 0x16BC68 | Effect script, group 0x00: waiting, jumps, calls, loops and conditions
+
+= 0x16C148 | Effect script, group 0x00: writes the tree, for the developers
+
+= 0x16C178 | Effect script, group 0x01: ends it, sends messages, starts others
+
+= 0x16C490 | Effect script, group 0x02: makes other effect trees and gives them models
+
+= 0x16C738 | Effect script, group 0x03: sums with whole numbers of 4 bytes
+
+= 0x16CC50 | Effect script, group 0x04: sums with whole numbers of 2 bytes
+
+= 0x16D150 | Effect script, group 0x05: sums with whole numbers of 1 byte
+
+= 0x16D3C0 | Effect script, group 0x06: sums with numbers with a point, also random and the direction of x and y
+
+= 0x16D8A0 | Effect script, group 0x07: addresses
+
+= 0x16D990 | Effect script, group 0x08: directions and places
+14: a random direction, 15: mirrors a direction, 13: gets the angles of a direction
+
+= 0x16E020 | Effect script, group 0x09: matrices: turning, moving, sizing
+
+= 0x16E488 | Script words: counts pieces and keeps the one with the wanted number
+
+= 0x16E4B0 | Effect script, group 0x0A: how the models of a tree are drawn
+4: one of the ways to mix the colour with what is there
+
+= 0x16E960 | Effect script, group 0x0B: bones of the models, and following a bone of a fighter
+3: finds a bone by its number, 7,8: gets the bone of a fighter that the effect belongs to
+
+= 0x16F098 | Effect script, group 0x0C: places the models of a tree: turns, moves and sizes them
+
+= 0x16F7A0 | Effect script, group 0x0D: colour and strength of the models over time, also random
+
+= 0x1706E8 | Effect script, group 0x0E: puts the models of a tree somewhere: on a bone, in a circle, random
+
+= 0x1716F0 | Effect script, group 0x0F: numbers of the models that change over time
+The biggest one, 25 commands. Each is for one model or for all: set a number, change it by so much per frame,
+go to a value in so many frames, or swing. For place, turning, size, colour and moving pictures.
+
+= 0x175278 | Effect script, group 0x11: tests a tree against walls and fighters
+4: draws the boxes, for the developers
+
+= 0x175CF8 | Effect script, group 0x12: starts the trail with a picture (0x18FDB0)
+
+= 0x1767D8 | Particles: tells if a place is in front of the camera and close enough
+
+= 0x1768B8 | Particles: throws away all that belong to a fighter or an effect
+
+= 0x176978 | Particles: ends their task and lets go of the models they use
+
+= 0x176A30 | Particles, functions a file can ask for, 0: the floor holds it up; also makes one with a tail
+
+= 0x176C18 | Particles, functions a file can ask for: makes the tail of 0x1773E0, with a random length
+
+= 0x176E28 | Particles, functions a file can ask for: moves with the function 0x1773E0
+
+= 0x176E50 | Particles, functions a file can ask for: moves with the wind (0x177530)
+
+= 0x176E78 | Particles, functions a file can ask for: ends on the floor (0x1775D0)
+
+= 0x176EA0 | Particles, functions a file can ask for: falls slowly and swings, like a leaf
+
+= 0x176FB8 | Particles, functions a file can ask for: makes a fired thing out of it (kind 5)
+
+= 0x177090 | Sources, functions a file can ask for: follows a bone of a fighter
+
+= 0x177158 | Sources, functions a file can ask for: gives back what it held
+
+= 0x177178 | Sources, functions a file can ask for: ends when the fired thing is gone, else follows its bone
+
+= 0x1772A8 | Sources, functions a file can ask for: ends when the fired thing is gone, else follows its place
+
+= 0x177330 | Particles, each frame: jumps back from the floor under a fighter
+
+= 0x177368 | Particles, each frame: writes down its place, for the tail
+
+= 0x1773E0 | Particles, each frame: writes down its place and is thrown back by walls
+
+= 0x177530 | Particles, each frame: is blown by the wind
+
+= 0x1775D0 | Particles, each frame: under the floor it goes, in 70 of 100 cases a splash comes in its place
+
+= 0x177998 | Effects: draws the flash in one colour over the picture
+
+= 0x178080 | Effects: draws the band, in each way that its switches ask for
+
+= 0x178338 | Effects, band: draws it with the picture behind it bent, like hot air
+
+= 0x178830 | Effects, band: draws it so that it always shows its flat side to the camera
+
+= 0x178B50 | Effects, band: draws it with a picture and with what is behind it
+
+= 0x178FD0 | Effects, band: draws a ring at its end, from one colour to another
+
+= 0x179C70 | Effects, trail: draws it with the picture behind it bent
+
+= 0x17A2C8 | Effects, trail with a picture: ends it
+
+= 0x17A760 | Effects, trail with a picture: gets memory and the rows of bones that it goes along
+
+= 0x17AB90 | Effects, trail with a picture: one step: grows, stays, gets weaker, is gone
+
+= 0x17B0A0 | Effects, trail with a picture: tells if a bone is a new place and writes it down
+
+= 0x17B168 | Effects, trail with a picture: sets how it is drawn
+
+= 0x17B290 | Effects, trail with a picture: draws it, one band for each row of bones
+
+= 0x17BF48 | Effects, net of points: ends it
+
+= 0x17C600 | Effects, net of points: one step: moves the points, each one follows the one before it
+
+= 0x17CAF8 | Effects, net of points: sets how it is drawn
+
+= 0x17CC08 | Effects, net of points: draws it as bands of triangles
+
+= 0x17D280 | Effects, tube: ends it
+
+= 0x17D768 | Effects, tube: writes down a new ring at the place where it is now
+
+= 0x17DC00 | Effects, tube: sets how it is drawn
+
+= 0x17DD88 | Effects, tube: draws it from ring to ring
+
+= 0x17EAF8 | Effects, round shape: works out its corners
+
+= 0x17EC98 | Effects, round shape: sets how it is drawn and picks one of three ways
+
+= 0x17EE00 | Effects, round shape: draws it with the picture behind it bent
+
+= 0x17F328 | Effects, round shape: draws it in colours
+
+= 0x17F708 | Effects, round shape: draws it with a picture
+
+= 0x1800E8 | Effects, aura at a place: one step: how high each corner is, with a random part
+
+= 0x180DA8 | Effects, aura at a place: sets how it is drawn
+
+= 0x180F60 | Effects, aura at a place: draws it with the picture behind it bent
+
+= 0x1815F8 | Effects, aura at a place: hands three rows of corners with their colours over to be drawn
+
+= 0x181CB8 | Effects, aura around a fighter: one step: how high each corner is, with a random part
+
+= 0x1827E8 | Effects, aura around a fighter: sets how it is drawn
+
+= 0x1829A0 | Effects, aura around a fighter: draws it
+
+= 0x182E40 | Effects, aura around a fighter: hands three rows of corners with their colours over to be drawn
+
+= 0x183970 | Effects, pieces that fly away: gives each one a random direction, speed and time (42 to 64 frames)
+
+= 0x183C40 | Effects, pieces that fly away: counts the time of each one and gives back the ones that are done
+
+= 0x183D88 | Effects, pieces that fly away: sets how they are drawn
+
+= 0x183F00 | Effects, pieces that fly away: draws them with the picture behind them bent
+
+= 0x184150 | Effects, pieces that fly away: cuts the skin around the place of the hit into pieces
+
+= 0x1847C0 | Effects, pieces that fly away: makes one piece out of triangles that hang together
+
+= 0x184C80 | Effects, pieces that fly away: finds the bone that belongs to a corner of the skin
+
+= 0x185008 | Effects, pieces that fly away: gives each one a random speed and turning
+
+= 0x185298 | Effects: sets three numbers of the marks on the floor, in percent
+
+= 0x185348 | Effects: sets the picture of the marks on the floor
+
+= 0x185368 | Effects: makes a mark on the floor or a wall, turned at random
+
+= 0x185828 | Effects: task for the marks on the floor and on walls
+
+= 0x185A58 | Effects: draws all marks on the floor and on walls
+
+= 0x185DC0 | Effects: ends the marks
+
+= 0x186120 | Effects, particles out of the body: empties the list of the ones that run
+
+= 0x186158 | Effects, particles out of the body: ends one and takes it out of the list
+
+= 0x1863C0 | Effects, particles out of the body: one step, from the triangles of the skin
+
+= 0x186A80 | Effects, particles out of the body: one step, from bones
+
+= 0x186EF8 | Effects, particles out of the body: a random corner of the skin where one starts
+
+= 0x187100 | Effects, particles out of the body: when to make some and how many
+
+= 0x187458 | Effects, round wave: ends it
+
+= 0x187810 | Effects, round wave: works out its corners
+
+= 0x187A08 | Effects, round wave: sets how it is drawn and picks one of three ways
+
+= 0x187BD0 | Effects, round wave: draws it in colours, ring after ring
+
+= 0x1884A0 | Effects, round wave: draws it with the picture behind it bent
+
+= 0x1891F8 | Effects, round wave: draws it with a picture
+
+= 0x189728 | Effects, round wave: draws the piece that closes it
+
+= 0x189AF0 | Effects, round wave: draws a flat disc in its middle that looks at the camera
+
+= 0x189DF8 | Effects, round wave: draws that disc with the picture behind it bent
+
+= 0x18A430 | Effects, jagged line (lightning): ends it with all its branches
+
+= 0x18A498 | Effects, jagged line (lightning): gives back all points of a branch
+
+= 0x18A820 | Effects, jagged line (lightning): makes a branch with random corners
+
+= 0x18ACF0 | Effects, jagged line (lightning): one step: new corners after some frames
+
+= 0x18AF78 | Effects, jagged line (lightning): sets how it is drawn
+
+= 0x18B0C8 | Effects, jagged line (lightning): draws one branch as a band
+
+= 0x18B5E8 | Effect 0 of the table at 0x304F90: only sends a message to effect trees
+
+= 0x18B620 | Effect 1: a message to effect trees with a bone of the fighter
+
+= 0x18B698 | Effect 2: a message to effect trees with a bone and a number
+
+= 0x18B748 | Effect 3: a message to effect trees with a bone and the direction of the fighter
+
+= 0x18B7D8 | Effect 4: a message to effect trees with a bone and a direction that can be mirrored
+
+= 0x18B8F0 | Effect 5: a message to effect trees with a bone and one number
+
+= 0x18B968 | Effect 6: a message to effect trees with a bone, a number and a turning
+
+= 0x18BA08 | Effect 7: a message to effect trees with a bone and a number with a point
+
+= 0x18BA98 | Effect 8: a message to effect trees with a bone and more numbers
+
+= 0x18BB40 | Effect 9: a message to effect trees with two bones and the direction between them
+
+= 0x18BC80 | Effect 10: empty
+
+= 0x18BC88 | Effect 11: empty
+
+= 0x18BC90 | Effect 12: the trail with a picture (0x18FDB0)
+
+= 0x18BD08 | Effect 13: the sparks of a hit at a bone, without a hit (0x18FFB8)
+
+= 0x18C288 | Effect 15: a round shape (0x17E288)
+
+= 0x18C748 | Effect 16: particles on a bone, one kind or another for each step
+
+= 0x18D288 | Effect 17: pieces fly away out of the body (0x182F90)
+
+= 0x18E6D0 | Effect 18: a band between two bones (0x177CD8)
+
+= 0x18E870 | Effect 19: the trail of a hand, a foot or a weapon (0x179278)
+
+= 0x18EB98 | Effect 20: particles out of the body for a time (0x185E48)
+
+= 0x18ED90 | Effect 21: a jagged line, like lightning, on a bone
+
+= 0x18F2E8 | Effect 23: a round wave (0x187328)
+
+= 0x18F478 | Effect 24: the light and the wind of a change into the beast (0x190D28)
+
+= 0x18F4A8 | Effect 25: an aura around the fighter (0x181748)
+
+= 0x18F8A8 | Effect 26: an aura around the fighter (0x181748) with fixed numbers
+
+= 0x18FB10 | Effect 28: the fighter flashes in one colour (0x177730)
+
+= 0x18FC38 | Effect 29: a tube behind a bone (0x17D0E0)
+
+= 0x18FDA0 | Effect 30: empty
+
+= 0x18FDA8 | Effect 31: empty
+
+= 0x18FFB8 | Effects: what is seen at a hit: sparks, a light, and a message to the trees, 5 kinds
+The size grows with the strength of the hit, up to 60. The light flashes for 10 to 20 frames.
+
+= 0x190800 | Effects: what is seen at a guard, with another message when the attack breaks the guard
+
+= 0x1908B8 | Effects: an aura at the place of the hit (0x17FAB0), with fixed numbers
+
+= 0x190A38 | Effects: the round wave of a strong attack on the ground, for 18 kinds
+
+= 0x190BC0 | Effects: the round wave of a strong attack in the air, for 18 kinds
+
+= 0x190D28 | Effects: what is seen when a fighter changes: tells the trees and puts particles on bones
+
+= 0x191160 | Effects: the net of points behind a strong attack, colours by fighter
+
+= 0x1913F0 | Effects: the tube behind a strong attack, colours by fighter
+
+= 0x191640 | Effect viewer (SAHO): frees its numbers
+
+= 0x192098 | Effect viewer (SAHO): makes the pictures of a model move
+
+= 0x192420 | Effect viewer (SAHO): the page for one part of a model: move, turn and size it (TSR, KIND)
+
+= 0x1933E0 | Effect viewer (SAHO): the page for a material: colours and pictures
+
+= 0x193C70 | Effect viewer (SAHO): the page for a picture: name, second picture, file
+
+= 0x194040 | Effect viewer (SAHO): the page for the points of a picture: size, depth, colours
+
+= 0x1946A8 | Effect viewer (SAHO): frees the model that was shown
+
+= 0x194778 | Effects: counts the parts until the wanted number is reached
+
+= 0x1947A0 | Files: looks for a file in a pack by its name; after it a function for random directions
+
+= 0x1948F8 | Random: gets a random direction, length 1
+
+= 0x194998 | Directions: gets a direction out of two angles, for the particles of a hit
+
+= 0x194A18 | Directions: gets a direction out of two angles, in degrees
+
+= 0x194AB8 | Directions: gets a direction out of two angles, seen from above; after it the other way round
+
+= 0x194BC8 | Directions: gets a direction out of height and angle; after it the other way round
+
+= 0x194CE0 | Directions: gets the two angles of a direction
+
+= 0x194D88 | Matrices: makes a turning around x, y or z
+
+= 0x194EF0 | Matrices: turns a matrix a bit more around x, y or z
+
+= 0x195080 | Matrices: makes one that looks in a direction
+
+= 0x195278 | Matrices: makes one out of three angles
+
+= 0x195460 | Matrices: turns rows and columns around
+
+= 0x1954D0 | Developer text: writes a matrix, and its angles
+
+= 0x1957D0 | Matrices: turns one to the camera
+
+= 0x195990 | Triangles: tells where in a triangle a point is, as three parts of 1
+
+= 0x195AE8 | Models: gets the place of bone number a2 in the table
+
+= 0x195C60 | Effect program: gets everything ready
+
+= 0x195CB8 | Effect program: one frame
+
+= 0x195D10 | Effect program: makes the world
+
+= 0x195D40 | Effect program: frees everything
+
+= 0x195D70 | Effect program: makes an empty world, 150 meters to each side
+
+= 0x195DB8 | Effect program: sets its folders (./data/saho/) and loads the pictures
+
+= 0x195DF0 | Effect program: makes camera, light and the menu "light ctrl"
+
+= 0x196048 | Effect program: camera and light, and the floor out of lines
+
+= 0x1967F0 | Effect program: frees a light
+
+= 0x196850 | Effect program: frees a camera with its two pictures
+
+= 0x1968E0 | Effect program, menu "light ctrl": turns the light on and off
+
+= 0x196978 | Effect program: works out the lines of the floor
+
+= 0x196AA0 | Effect program: frees the lines of the floor
+
+= 0x196AC8 | Effect program: draws the lines of the floor
+
+= 0x196E48 | Effect program: draws the cross in the middle
+
+= 0x196EA8 | Effect program: starts the task for its menus
+
+= 0x196F08 | Effect program: adds a menu with a name, a function and data
+
+= 0x197078 | Effect program: takes a menu out
+
+= 0x1971C0 | Effect program: the task for the menus: chooses one and runs it
+
+= 0x197430 | Effect program: ends the task and frees all menus
+
+= 0x1974E0 | Effect program: buttons change a number of 1 byte
+
+= 0x1975D0 | Effect program: buttons change a number of 2 bytes
+
+= 0x1976C0 | Effect program: buttons change a number of 4 bytes
+
+= 0x197798 | Effect program: buttons change a number of 4 bytes, without a sign
+
+= 0x197938 | Effect program: buttons change a number with a point; after it one that makes a flat shape
+
+= 0x197D38 | Effect program: makes all tests with their menus
+
+= 0x198350 | Effect program: test of a flat shape with the picture "zou"
+
+= 0x1987C0 | Effect program: test of flat shapes with "zou" and "whiteash"
+
+= 0x198F20 | Effect program: test of a shape made of triangles
+
+= 0x199030 | Effect program: test that writes kind and number of shapes (TYPE, NUM)
+
+= 0x199358 | Effect program: draws a lot of triangles
+
+= 0x199480 | Effect program: makes a shape for many flat pictures together
+
+= 0x199518 | Effect program: fills that shape with random places
+
+= 0x199888 | Effect program: draws the axes x, y and z
+
+= 0x199B48 | Effect program: test of particles, menu "sys_particle", files chr/cmn/2000, chr/bak/2000 and others
+
+= 0x199D60 | Effect program: frees the files of the particle test
+
+= 0x199DD8 | Effect program: menu of the particle test: bank, id, function, rad
+
+= 0x19A540 | Effect program: test of a geometry with its lines
+
+= 0x19AA60 | Effect program: menu of that test: how many triangles (tri_n)
+
+= 0x19AB10 | Effect program: test of lightning on bones (thunder bone app, thunder bone check)
+
+= 0x19B820 | Effect program: test of a model with a picture on it
+
+= 0x19BB30 | Effect program: menu of that test: move and tex
+
+= 0x19BDF0 | Effect program: test of a model, writes the names of its bones
+The names are the table 0x305D68: J_HIP, J_WAIST, J_BREAST, J_HEAD and so on, in the order of the bone numbers.
+
+= 0x19C1F8 | Effect program: test that shows a picture and its numbers (raster, cpPixels, palette)
+
+= 0x19C6F0 | Effect program: test of a round shape: corner_n, radius, width, mag
+
+= 0x19D4F8 | Effect program: starts the test "billboard"
+
+= 0x19D5C0 | Effect program: draws the billboard, a flat picture that looks at the camera
+
+= 0x15D7C8 | Does nothing
+
+= 0x177060 | Does nothing, always gives 0
+
+= 0x177068 | Does nothing, always gives 0
+
+= 0x177070 | Does nothing, always gives 0
+
+= 0x177078 | Does nothing, always gives 0
+
+= 0x177080 | Does nothing, always gives 0
+
+= 0x177088 | Does nothing, always gives 0
+
+= 0x177710 | Does nothing, always gives 0
+
+= 0x177718 | Does nothing, always gives 0
+
+= 0x177720 | Does nothing, always gives 0
+
+= 0x177728 | Does nothing, always gives 0
+
+= 0x185A48 | Does nothing, always gives 0
+
+= 0x185A50 | Does nothing, always gives 0
+
+= 0x1913E8 | Does nothing
+
+= 0x1915B8 | Does nothing
+
+= 0x1915C0 | Does nothing
+
+= 0x1915C8 | Does nothing

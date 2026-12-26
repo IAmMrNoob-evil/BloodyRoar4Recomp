@@ -1,0 +1,437 @@
+# RenderWare on the PlayStation 2: commands for the graphics chip, picture memory, flat drawing, loose shapes, ways of drawing, small animation keys.
+
+= 0x29CDD0 | Commands for the graphics chip: runs when a list was sent: starts the next one
+All drawing goes into lists of commands. One list is filled while the last one is sent. This runs from the interrupt of the transfer.
+
+= 0x29D340 | Commands for the graphics chip: runs when the television begins a new picture: shows the next finished one
+
+= 0x29D5A8 | Commands for the graphics chip: closes the list that is being filled and puts it in the row
+
+= 0x29DA20 | Commands for the graphics chip: sends what is ready and waits until there is room
+
+= 0x29DC38 | Commands for the graphics chip: sends everything and waits until all is drawn
+
+= 0x29DF78 | Commands for the graphics chip: puts "show this picture now" into the row
+
+= 0x29E110 | Commands for the graphics chip: begins a list that goes to the chip straight
+
+= 0x29E610 | Commands for the graphics chip: makes sure there is room for so many lines
+Nearly everything that draws calls this first. Bit 31 of the first value says that the commands go straight to the chip.
+
+= 0x29EC28 | Commands for the graphics chip: gets memory that lives as long as the list of this frame
+
+= 0x29EE90 | Commands for the graphics chip: puts a finished list of the program into the row
+
+= 0x29F088 | Commands for the graphics chip: puts in the functions for the interrupts
+
+= 0x29F1B8 | Commands for the graphics chip: waits for the end and takes those functions out
+
+= 0x29F418 | Commands for the graphics chip: start: memory for the lists
+
+= 0x29F788 | Commands for the graphics chip: remembers that a list for the chip is still needed, until it was sent
+
+= 0x29F828 | Commands for the graphics chip: waits until the picture before is on the screen
+
+= 0x29F9F0 | Commands for the graphics chip: end: frees the memory
+
+= 0x29FA38 | Commands for the graphics chip: sets how much memory the lists get, before the start
+
+= 0x29FA78 | Drawing settings: sets one on the PlayStation 2
+Settings: picture, how it repeats, depth test, mixing, fog, sides that are not drawn.
+
+= 0x2A06D0 | Drawing settings: sets one that only the PlayStation 2 has (RpSkyRenderStateSet)
+
+= 0x2A08C8 | Camera, PlayStation 2: drawing begins: where it draws, its edges, fog, its matrix
+
+= 0x2A1270 | Camera, PlayStation 2: clears picture and depth
+
+= 0x2A16D0 | Pictures for the chip, PlayStation 2: works out the kind out of the wanted settings
+
+= 0x2A1C48 | Pictures for the chip, PlayStation 2: works out where picture, smaller copies and colours lie in the picture memory
+
+= 0x2A2F48 | Pictures for the chip, PlayStation 2: makes one
+
+= 0x2A4E68 | Pictures for the chip, PlayStation 2: makes one a part of another
+
+= 0x2A5210 | Pictures for the chip, PlayStation 2: frees one
+
+= 0x2A5428 | Pictures for the chip, PlayStation 2: puts the dots in plain order, 16 colours
+For speed the dots of a small picture lie mixed up, in the way the picture memory works inside. For reading and writing they are put in plain order and back.
+
+= 0x2A5710 | Pictures for the chip, PlayStation 2: puts the dots in plain order, 256 colours
+
+= 0x2A5AC8 | Pictures for the chip, PlayStation 2: puts the dots back in mixed order, 16 colours
+
+= 0x2A5DA8 | Pictures for the chip, PlayStation 2: puts the dots back in mixed order, 256 colours
+
+= 0x2A6158 | Pictures for the chip, PlayStation 2: lets a program read or write the dots; gets them from the picture memory when needed
+
+= 0x2A6A08 | Pictures for the chip, PlayStation 2: ends that
+
+= 0x2A6C18 | Pictures for the chip, PlayStation 2, files: writes the dots
+
+= 0x2A6E20 | Pictures for the chip, PlayStation 2, files: reads the dots
+
+= 0x2A7168 | Texture, PlayStation 2, files: writes one with its picture
+
+= 0x2A7258 | Texture, PlayStation 2, files: reads one with its picture
+
+= 0x2A7488 | Drawing settings, PlayStation 2: puts all to their usual values
+
+= 0x2A75F8 | PlayStation 2: gets the numbers for the television and the second math unit ready
+
+= 0x2A78E8 | PlayStation 2: start of drawing: flat drawing, fast matrix functions, pictures of the screen
+
+= 0x2A79C8 | PlayStation 2: works out how far the picture is stretched on the television
+
+= 0x2A80E8 | PlayStation 2: chooses the kind of television signal out of the height of the picture
+
+= 0x2A8440 | PlayStation 2: sets the television signal and splits the picture memory into the two screens and the depth
+
+= 0x2A9150 | PlayStation 2: answers the library: open, close, start, stop, kinds of pictures
+
+= 0x2A94E0 | PlayStation 2: takes the graphics chip back, after a video (RpSkyResume)
+
+= 0x2A9618 | PlayStation 2: tells the pictures of the screen which of the two is drawn on now
+
+= 0x2A9748 | PlayStation 2: makes the picture that stands for the two screens
+
+= 0x2A9928 | PlayStation 2: makes the picture that stands for the depth
+
+= 0x2A9B08 | PlayStation 2: makes both of them
+
+= 0x2A9BE0 | Camera, PlayStation 2: makes the smaller copies of a picture that was just drawn
+
+= 0x2AA2F0 | PlayStation 2: gets the table with its functions
+
+= 0x2AA300 | PlayStation 2: frees the pictures of the screen
+
+= 0x2AA368 | Which power of two a number is
+
+= 0x2AA3E8 | PlayStation 2: gives the graphics chip away, for a video (RpSkySuspend); behind it: small ones for pictures
+
+= 0x2AA4E0 | Texture, PlayStation 2: sets how early smaller copies are used, for new ones (K)
+
+= 0x2AA548 | Texture, PlayStation 2: sets how fast smaller copies follow, for new ones (L)
+
+= 0x2AA578 | Texture, PlayStation 2: gets how early smaller copies are used (K)
+
+= 0x2AA5A8 | Texture, PlayStation 2: gets how fast they follow (L); behind it: sets both for one texture
+
+= 0x2AA6F8 | PlayStation 2: turns exact cutting at the edges on, for strips; behind it: gets it
+Exact cutting costs time. Without it a triangle that is too near is just left out.
+
+= 0x2AA710 | PlayStation 2: turns exact cutting at the edges on, for single triangles; behind it: gets it
+
+= 0x2AA7E8 | PlayStation 2: adds its parts to pictures, cameras and textures
+
+= 0x2AA8A0 | Texture, PlayStation 2, files: reads how smaller copies are used
+
+= 0x2AA918 | Texture, PlayStation 2, files: writes how smaller copies are used
+
+= 0x2AA970 | Texture, PlayStation 2, files: that takes 4 bytes
+
+= 0x2AA978 | Camera, PlayStation 2: drawing ends
+
+= 0x2AAA30 | PlayStation 2: shows the finished picture, goes on with the other screen
+
+= 0x2AAAA0 | Texture, PlayStation 2: gives it another picture
+
+= 0x2AAAB0 | Pictures for the chip, PlayStation 2: lets a program read or write the list of colours
+
+= 0x2AAB60 | Pictures for the chip, PlayStation 2: ends that
+
+= 0x2AAC18 | Pictures for the chip, PlayStation 2: how many smaller copies
+
+= 0x2AAC78 | Texture, PlayStation 2, files: how many bytes one takes
+
+= 0x2AAD08 | PlayStation 2: a hint about the order of drawing: nothing to do
+
+= 0x2AAD10 | PlayStation 2: returns 0
+
+= 0x2AAD18 | Matrix, PlayStation 2: multiplies two with the math unit
+
+= 0x2AAD90 | Places, PlayStation 2: moves and turns many with the math unit
+
+= 0x2AAE20 | Directions, PlayStation 2: turns many with the math unit
+
+= 0x2AAEA8 | Pictures onto pictures, PlayStation 2: says where it is drawn: screen, depth or another picture
+
+= 0x2AB100 | Pictures onto pictures, PlayStation 2: writes the settings for the picture that is copied
+
+= 0x2AB278 | Pictures onto pictures, PlayStation 2: puts the settings back
+
+= 0x2AB3C0 | Pictures for the chip, PlayStation 2: fills a rectangle with one colour
+
+= 0x2AB7E0 | Pictures onto pictures, PlayStation 2: cuts off what is outside
+
+= 0x2AB920 | Pictures onto pictures, PlayStation 2: cuts off what is outside, in another size
+
+= 0x2ABB08 | Pictures onto pictures, PlayStation 2: works out the number that tells the chip about a picture
+
+= 0x2ABF50 | Pictures onto pictures, PlayStation 2: draws one, with see-through
+
+= 0x2ADAF8 | Pictures onto pictures, PlayStation 2: draws one in another size
+
+= 0x2AF188 | Pictures onto pictures, PlayStation 2: draws one, the fast way
+
+= 0x2B0B98 | Pictures onto pictures, PlayStation 2: start: two empty pictures for help
+
+= 0x2B0C08 | Pictures onto pictures, PlayStation 2: end
+
+= 0x2B0C48 | Pictures for the chip, PlayStation 2: fills the whole current one with one colour
+
+= 0x2B0C90 | Pictures for the chip, PlayStation 2: sets which one is drawn on
+
+= 0x2B0CC8 | Pictures in memory, PlayStation 2: finds the kind of picture for the chip that fits
+
+= 0x2B0E50 | Pictures in memory, PlayStation 2: makes one out of a picture for the chip
+
+= 0x2B1D98 | Pictures for the chip, PlayStation 2: writes the list of colours of a picture in memory
+
+= 0x2B2210 | Pictures for the chip, PlayStation 2: fills one that has a list of colours
+
+= 0x2B2580 | Pictures for the chip, PlayStation 2: fills one without a list of colours
+
+= 0x2B2C78 | Pictures for the chip, PlayStation 2: makes the bytes of a dot out of a colour
+
+= 0x2B2D70 | Pictures for the chip, PlayStation 2: makes a colour out of the bytes of a dot
+
+= 0x2B2E58 | Pictures for the chip, PlayStation 2: fills one with a picture in memory
+
+= 0x2B2F68 | Loose shapes, PlayStation 2: writes how the points lie in memory; behind it: matrix and settings
+
+= 0x2B34A0 | Ways of drawing, PlayStation 2: puts a finished list into the commands of this frame
+
+= 0x2B3790 | Flat drawing, PlayStation 2: loads its program into the second math unit
+
+= 0x2B37F8 | Flat drawing, PlayStation 2: start: middle of the screen, programs, numbers
+
+= 0x2B3B90 | Flat drawing, PlayStation 2: one line
+
+= 0x2B3CF8 | Flat drawing, PlayStation 2: one triangle
+
+= 0x2B3EA8 | Flat drawing, PlayStation 2: single lines
+
+= 0x2B4238 | Flat drawing, PlayStation 2: lines in a row
+
+= 0x2B45D0 | Flat drawing, PlayStation 2: single triangles
+
+= 0x2B4858 | Flat drawing, PlayStation 2: triangles in a strip
+
+= 0x2B4B08 | Flat drawing, PlayStation 2: triangles around one point
+
+= 0x2B4D90 | Flat drawing, PlayStation 2: single lines, with a list of point numbers
+
+= 0x2B5140 | Flat drawing, PlayStation 2: lines in a row, with a list of point numbers
+
+= 0x2B54F0 | Flat drawing, PlayStation 2: single triangles, with a list of point numbers
+
+= 0x2B57B0 | Flat drawing, PlayStation 2: triangles in a strip, with a list of point numbers
+
+= 0x2B5A80 | Flat drawing, PlayStation 2: triangles around one point, with a list of point numbers
+
+= 0x2B5D38 | Camera, PlayStation 2: makes the numbers for the second math unit: size of the picture, near and far
+
+= 0x2B6030 | Flat drawing, PlayStation 2: start: puts in its four functions
+
+= 0x2B6080 | Flat drawing, PlayStation 2: end, nothing to do
+
+= 0x2B6088 | Flat drawing, PlayStation 2: takes one line, when drawing is on
+
+= 0x2B60E0 | Flat drawing, PlayStation 2: takes one triangle, when drawing is on
+
+= 0x2B6140 | Flat drawing, PlayStation 2: takes many points and chooses the function for the kind
+
+= 0x2B61B0 | Flat drawing, PlayStation 2: the same, with a list of point numbers
+
+= 0x2B6218 | Picture memory: makes the commands that send a picture into it
+
+= 0x2B6488 | Picture memory: makes those commands once for a picture and all its smaller copies
+
+= 0x2B6680 | Picture memory: writes the commands that send the list of colours
+
+= 0x2B68B8 | Picture memory: writes the commands that send a picture in pieces
+
+= 0x2B6C18 | Picture memory: sends a picture with smaller copies and colours into it
+
+= 0x2B73D0 | Picture memory: looks for a place for a picture, throws old ones out, sends it
+Not all pictures fit into the picture memory. The newest ones stay in it, and a picture that is missing is sent again when it is needed.
+
+= 0x2B78F0 | Picture memory: start: what is left beside the two screens is for pictures
+
+= 0x2B79F0 | Picture memory: forgets all pictures in it
+
+= 0x2B7B20 | Picture memory: makes sure a picture is in it before it is used
+
+= 0x2B7F30 | Picture memory: takes one picture out
+
+= 0x2B8130 | Picture memory: keeps one picture in it for ever, or lets it go
+
+= 0x2B8408 | Picture memory: a new round begins: nothing in it is needed any more
+
+= 0x2B84C0 | Picture memory: chooses the last picture again after a new camera
+
+= 0x2B8708 | Picture memory: chooses a picture that is in it
+
+= 0x2B88A8 | Picture memory: where the part for pictures begins
+
+= 0x2B88B8 | Picture memory: how large that part is; behind it: small settings
+
+= 0x2B8908 | Picture memory: where one picture lies in it; behind it: sets the two numbers for the chip
+
+= 0x2B8938 | Picture memory: gets the two numbers that tell the chip about a picture
+
+= 0x2B8958 | Picture memory: gets the settings for smaller copies; behind it: sends a picture right away
+
+= 0x2B8C18 | Nothing to do at the end of a frame; behind it: makes the commands that send a whole screen
+
+= 0x2B8DD8 | Nothing to do
+
+= 0x2B8DE0 | Loose shapes: draws, with a list of point numbers (RwIm3DRenderIndexedPrimitive)
+
+= 0x2B8F70 | Loose shapes: draws (RwIm3DRenderPrimitive)
+
+= 0x2B90F8 | Loose shapes: sets the way of drawing for one kind: lines, strips and so on (RwIm3DSetRenderPipeline)
+
+= 0x2B9390 | Loose shapes (RwIm3D): start
+
+= 0x2B9450 | Loose shapes (RwIm3D): end
+
+= 0x2B94C8 | Loose shapes: takes the points and moves them into the world (RwIm3DTransform)
+Used like this: first the points, then draw them once or more, then the end. Effects and developer pictures use it a lot.
+
+= 0x2B9570 | Loose shapes: done with the points (RwIm3DEnd); behind it: draws one line, one triangle
+
+= 0x2B98E8 | Loose shapes: sets the way the points are moved (RwIm3DSetTransformPipeline)
+
+= 0x2B9938 | Ways of drawing, building them (RxPipeline): start
+
+= 0x2B9968 | Ways of drawing, building them (RxPipeline): end
+
+= 0x2B9990 | Ways of drawing, building them (RxPipeline): always yes
+
+= 0x2B9998 | Ways of drawing (RxPipeline): nothing to do; behind it: gives numbers from one step to the next
+
+= 0x2B9B48 | Ways of drawing (RxPipeline): gets one kind of number for a step
+
+= 0x2B9DF0 | Ways of drawing (RxPipeline): frees the numbers that go through the steps
+
+= 0x2BA0E0 | Ways of drawing (RxPipeline): start: memory and store
+
+= 0x2BA190 | Ways of drawing, building them (RxPipeline): takes a step out
+
+= 0x2BA6F0 | Ways of drawing (RxPipeline): end: frees memory and store
+
+= 0x2BA750 | Ways of drawing, building them: makes an empty one (RxPipelineCreate)
+A way of drawing (pipeline) is a row of steps. It is opened, gets its steps, and is closed again. Then it can be used.
+
+= 0x2BA7D8 | Ways of drawing, building them: frees one (RxPipelineDestroy)
+
+= 0x2BA918 | Ways of drawing: gets the memory they work in (RxHeapGetGlobalHeap)
+
+= 0x2BA920 | Ways of drawing: runs one, step by step (RxPipelineExecute)
+
+= 0x2BAF40 | Ways of drawing, building them (RxPipeline): makes its memory larger
+
+= 0x2BB1D8 | Ways of drawing, building them (RxPipeline): copies the steps when it is opened again
+
+= 0x2BB648 | Ways of drawing, building them (RxPipeline): puts a step in
+
+= 0x2BBA20 | Ways of drawing, building them (RxPipeline): makes an empty step out of its description
+
+= 0x2BBC00 | Ways of drawing, building them (RxPipeline): sorts the steps after what hangs on what
+
+= 0x2BBFD8 | Ways of drawing, building them (RxPipeline): puts the steps in order
+
+= 0x2BC458 | Ways of drawing, building them: closes one: tests it and makes it ready (RxLockedPipeUnlock)
+
+= 0x2BCE80 | Ways of drawing, building them: opens one for changes (RxPipelineLock)
+
+= 0x2BD008 | Ways of drawing, building them: adds steps (RxLockedPipeAddFragment); behind it: changes and takes out steps
+
+= 0x2BDB88 | Ways of drawing, closing one (RxPipeline): which steps come before a step
+
+= 0x2BDCF8 | Ways of drawing, closing one (RxPipeline): takes work memory from the end
+
+= 0x2BDD68 | Ways of drawing, closing one (RxPipeline): takes work memory from the beginning; behind it: adds a path
+
+= 0x2BE2B0 | Ways of drawing: gets the settings of a step
+
+= 0x2BE2B8 | Ways of drawing: makes room for the settings of a step; behind it: copies a whole way (RxPipelineClone)
+
+= 0x2BE400 | Ways of drawing: finds a step by its name (RxPipelineFindNodeByName)
+
+= 0x2BE7F8 | Ways of drawing, building them (RxPipeline): puts one step after another
+
+= 0x2BE8E8 | Ways of drawing, closing one (RxPipeline): follows a kind of number through the steps
+
+= 0x2BEC58 | Ways of drawing, closing one (RxPipeline): which kinds of numbers each step needs
+
+= 0x2BF3F8 | Ways of drawing, closing one (RxPipeline): tests if each step gets what it needs
+
+= 0x2BFA60 | Ways of drawing, closing one (RxPipeline): gives each kind of number its place
+
+= 0x2BFE58 | Ways of drawing, closing one (RxPipeline): writes the finished lists for running
+
+= 0x2C0400 | Ways of drawing, closing one (RxPipeline): all these tests one after the other
+
+= 0x2C0538 | Ways of drawing, closing one (RxPipeline): puts something at the end of a list
+
+= 0x2C0588 | Work memory for drawing (RxHeap): puts a free piece into the list
+
+= 0x2C07D8 | Work memory for drawing (RxHeap): makes a piece larger where it is
+
+= 0x2C0970 | Work memory for drawing (RxHeap): makes a piece larger, moves it when needed
+
+= 0x2C0BB0 | Work memory for drawing: frees a piece (RxHeapFree)
+
+= 0x2C0E98 | Work memory for drawing: takes a piece (RxHeapAlloc)
+
+= 0x2C12D8 | Work memory for drawing: makes it (RxHeapCreate)
+
+= 0x2C1460 | Work memory for drawing: frees it (RxHeapDestroy)
+
+= 0x2C1500 | Work memory for drawing: empties it at once
+
+= 0x2C15B0 | Work memory for drawing: makes a piece larger (RxHeapRealloc)
+
+= 0x2C15D0 | Drawing settings, one packet (RxRenderStateVector): sets them to the usual values
+
+= 0x2C1738 | Drawing settings, one packet (RxRenderStateVector): gets all that are set now
+
+= 0x2C1A50 | Drawing settings, one packet (RxRenderStateVector): frees one
+
+= 0x2C1AA0 | Ways of drawing, closing one (RxPipeline): joins kinds of numbers that never meet
+
+= 0x2C23A0 | Loose shapes, PlayStation 2: start of drawing, nothing to do
+
+= 0x2C23A8 | Loose shapes, PlayStation 2: start of moving, nothing to do
+
+= 0x2C23B0 | Loose shapes, PlayStation 2: end of drawing, nothing to do
+
+= 0x2C23B8 | Loose shapes, PlayStation 2: end of moving, nothing to do
+
+= 0x2C5D68 | PlayStation 2: resets the way to the graphics chip and the second math unit
+
+= 0x2C5DD0 | Animation, small keys: makes a number of 2 bytes out of one of 4
+
+= 0x2C5F20 | Animation, small keys: makes a matrix out of a key: turning and place
+
+= 0x2C6030 | Animation, small keys: works out what is between two keys
+
+= 0x2C6860 | Animation, small keys: mixes two poses
+
+= 0x2C6D20 | Animation, small keys: the way back of a key, times another one
+
+= 0x2C71F0 | Animation, small keys: one key after another
+
+= 0x2C7340 | Animation, small keys: reads them from a file, 22 bytes each and 24 for all
+
+= 0x2C7460 | Animation, small keys: writes them to a file
+
+= 0x2C7560 | Animation, small keys: how many bytes they take
+
+= 0x2C7578 | Animation, small keys: adds this kind of keys to the library
+
+= 0x2C7618 | Animation, small keys: makes the small copy of an animation

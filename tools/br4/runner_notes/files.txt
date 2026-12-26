@@ -1,0 +1,258 @@
+# The functions behind files, packs, memory and loading. tools/br4/annotate.py writes these into the runner files as comments.
+
+= 0x1089E8 | Files: loads a file to a place that is given
+Looks in this order: open packs, the store for unpacked files, then the disc.
+a0 = name, a1 = place in memory. Returns the size, 0 = not found.
+
+= 0x108E98 | Files: loads a file, memory from the front of the store
+Gets the size first (0x109348), then the memory, then loads it. The second part does the same with memory at a round
+address (64 bytes).
+
+= 0x108FA8 | Files: loads a file, memory from the back of the store
+For files that stay for a long time, so they do not leave holes in the middle.
+
+= 0x109188 | Files: tells if a file is there
+
+= 0x109348 | Files: gets the size of a file, rounded up
+Looks in this order: the table of the disc, open packs, the store for unpacked files, the disc.
+
+= 0x109400 | Files: gets the size of a file on the disc, without looking into packs
+
+= 0x109528 | Files: gets the exact size of a file
+
+= 0x108A88 | Files: loads a file from the developers' PC
+
+= 0x108B78 | Files: loads a part of a file
+
+= 0x108C00 | Files: loads a part of a file from the developers' PC
+
+= 0x108D48 | Files: writes a file to the developers' PC
+
+= 0x109460 | Files: gets the size of a file on the developers' PC
+
+= 0x108960 | Files: chooses where files come from (0x3EFE18)
+0 the developers' PC, 1 disc, 2 memory, 3 network. The finished game uses 1.
+
+= 0x1089D8 | Files: gets where files come from
+
+= 0x108898 | Files: makes the address of the developers' network PC
+
+= 0x108818 | Files: writes an error for the developers
+
+= 0x108738 | Files: writes how much memory and how many tasks are in use, for the developers
+
+= 0x108908 | Files: gets everything ready at the start: disc table, packs, loading in the background
+
+= 0x109638 | Disc table: gets room for the places of N files on the disc, so they need not be looked up again
+
+= 0x109CE8 | Disc table: finds a file, -1 = not in it
+
+= 0x109D98 | Disc table: gets the place of a file on the disc
+
+= 0x109DB8 | Disc table: gets the size of a file
+
+= 0x109840 | Disc table: adds a file
+
+= 0x1097B8 | Disc table: forgets all files
+
+= 0x10A1F8 | Disc: turns a name into the way the disc writes it
+
+= 0x10A278 | Disc: turns bytes into sectors of 2048 bytes
+
+= 0x10A2D8 | Disc: reads a file by its place, waits until it is done
+
+= 0x10A408 | Disc: finds a file by its name and reads it, waits until it is done
+Tries again after an error, as long as it takes. An open lid or a dirty disc ends up here.
+
+= 0x10A5D8 | Disc: reads a file, by the table if it is in there, otherwise by its name
+
+= 0x10A680 | Disc: tells if a file is there
+
+= 0x10A6F8 | Disc: gets the size of a file
+
+= 0x10A7F8 | Disc: gets the place and size of a file
+
+= 0x10C5A0 | Packs (.fpk): opens a pack
+a0 = name, the ending .fpk is added. The pack is loaded whole, but its files stay packed until they are needed.
+Header: number of files, then 48 bytes for each: name, place in the pack, packed size, real size.
+Open packs are listed at 0x3EFEFC, 136 bytes each. Returns the number to close it with.
+
+= 0x10C6C8 | Packs (.fpk): opens a pack (0x10C5A0)
+
+= 0x10C6E8 | Packs (.fpk): closes one pack and gives its memory back
+
+= 0x10C818 | Packs (.fpk): closes a pack, or all if a0 is below 0
+Packs are closed in the opposite order of opening them.
+
+= 0x10C8A8 | Packs (.fpk): writes the open packs for the developers
+
+= 0x10C478 | Packs (.fpk): gets room for N open packs
+
+= 0x10CAD8 | Packs (.fpk): finds a file in all open packs, the one opened first wins
+
+= 0x10CBD8 | Packs (.fpk): tells if a file is in an open pack
+
+= 0x10CBF8 | Packs (.fpk): gets the real size of a file in an open pack
+
+= 0x10CC30 | Packs (.fpk): unpacks a file out of an open pack to a place that is given
+
+= 0x10CDA0 | Packs (.fpk): unpacks the bytes (LZ)
+a0 = to, a1 = from, a2 = packed size, a3 = real size. If both sizes are the same it only copies.
+One bit says what comes next: 1 = one byte as it is; 0 = copy a piece that was already written,
+then another bit: 0 = near (up to 256 bytes back, 2 to 5 long), 1 = far (up to 8192 bytes back, longer).
+@0x10CE24: next bit
+@0x10CE6C: near copy
+@0x10CEDC: far copy; length 0 = the end
+
+= 0x10AD38 | Kept packs: loads a pack and keeps it in the big store
+a0 = name, a1 = kind (0x2000 shared, 0x10000 stage, 0x40000 first fighter, 0x80000 second fighter).
+Does nothing if it is already there. A second fight with the same fighters does not load again because of this.
+
+= 0x10AE20 | Kept packs: sets the kind for the next ones (0x3EFEB0)
+
+= 0x10AE70 | Kept packs: tells if N bytes still fit
+
+= 0x10AEC0 | Kept packs: copies a file into the store and lists it
+
+= 0x10B030 | Kept packs: finds one by its name
+
+= 0x10B0F8 | Kept packs: copies one out of the store
+
+= 0x10AB38 | Kept packs: throws out all of one kind
+
+= 0x10B1A8 | Kept packs: moves everything together, so the free room is in one piece
+
+= 0x10A8F8 | Kept packs: gets the big store, 3 MB if nothing else is asked for
+
+= 0x10A9D0 | Kept packs: gets room for the list
+
+= 0x10B3A8 | Loading in the background: one step, once per frame
+
+= 0x10B3F8 | Loading in the background: does the next step of the first file in the list
+The game goes on meanwhile, so the character select can load fighters while the player still looks around.
+@0x10B4E8: file: looks into the disc table
+@0x10B534: file: looks for it on the disc
+@0x10B5CC: file: gets memory
+@0x10B654: file: starts reading the next piece, up to 8192 bytes more than one frame needs
+@0x10B710: file: waits until the piece is there
+@0x10B754: file: done; puts it into the kept packs if that was asked for
+
+= 0x10B938 | Loading in the background: counts the files that are not done
+The other parts put a file on the list, each with another way to get the memory.
+
+= 0x10BED0 | Loading in the background: puts a pack on the list that shall be kept
+
+= 0x10C0E0 | Loading in the background: throws everything off the list
+
+= 0x10C2A8 | Loading in the background: finds a file on the list
+The second part writes the list for the developers.
+
+= 0x10C220 | Loading in the background: adds a file to the list
+
+= 0x10C078 | Loading in the background: takes a file off the list
+
+= 0x10BF90 | Loading in the background: gets room for the list
+
+= 0x10E8E8 | Loaded files: loads a model, texture, animation or script, or gives back the one that is already there
+a0 = name, a1 = kind: 1 model (.dff), 2 world (.bsp), 4 textures (.txd), 8 animation (.anm), 16 moves (.mot),
+32 particles (.par and .txd), 64 script (.seq), 128 sounds (.cfg and .wfp). Without a kind the ending of the name decides.
+Other bits: 0x2000 load it again even if it is there. It tries name_ps2.dff before name.dff, the same for .txd and .bsp.
+One entry: +0x14 name, +0x24 model, +0x28 world, +0x2C animation, +0x34 .bone, +0x38 textures, +0x3C moves,
++0x40 particles, +0x44 script, +0x48 +0x4C sounds.
+@0x10EA3C: it is there: a model gets its own copy, the rest is shared
+@0x10EAA4: loads a model, its .bone and its animation
+@0x10EC34: loads a world
+@0x10ECD4: loads an animation; tries _cmp.anm first
+@0x10ED6C: loads textures
+@0x10EE0C: loads moves
+@0x10EE48: loads particles
+@0x10EFF0: loads a script
+@0x10F028: loads sounds
+
+= 0x10E4F8 | Loaded files: gets the kind of a file from its ending
+
+= 0x10E278 | Loaded files: finds one by its name
+The other parts count the entries of one kind.
+
+= 0x10E1B0 | Loaded files: makes a new entry
+
+= 0x10DF90 | Loaded files: frees one, with everything that belongs to it
+
+= 0x10DED0 | Loaded files: frees all of one kind
+a0 = kinds to free (0 = all), a1 = marks that must not be freed. Used when a screen ends.
+
+= 0x10DC28 | Loaded files: frees the entry that a model, texture and so on belongs to
+
+= 0x10DDE8 | Loaded files: frees one by its name
+
+= 0x10DAD0 | Loaded files: gets room for N entries
+
+= 0x10F0E0 | Loaded files: writes the list for the developers
+
+= 0x10F198 | Loaded files: loads the raw file
+
+= 0x10F1C8 | Loaded files: makes textures out of a raw .txd
+
+= 0x10F368 | Loaded files: makes a model out of a raw .dff
+
+= 0x10F508 | Loaded files: makes a world out of a raw .bsp
+
+= 0x10F6A8 | Loaded files: makes an animation out of a raw .anm
+
+= 0x121030 | Loaded files: loads textures (.txd) and makes them the ones in use
+
+= 0x13B228 | Names: writes the name of a pack
+a0 = where to, a1 = kind (0 cmn, 1 fighter, 2 stage, 4 game, 7 demo), a2 = number of the fighter or stage, then the four numbers.
+Example: fpack/chr/nag/0100.fpk
+
+= 0x13AF08 | Names: writes the name of a file in a pack, same numbers as 0x13B228
+
+= 0x130540 | Loads the stage and the two fighters for a fight
+a0 = stage, a1 a2 = first fighter and costume, a3 t0 = second fighter and costume, t1 = 0 now, 1 or 2 in the background.
+Only loads what is not there yet; keeps the numbers at 0x3FFEBC (stage), 0x3FFEC0 and 0x3FFEC4 (fighters),
+0x3FFED8 and 0x3FFEDC (costumes). Also the health bars (game/0002), the sounds (game/3100) and what all stages and all fighters share.
+@0x130650: load now
+@0x130818: load in the background
+
+= 0x130B58 | Works out which fighters and stage come next and starts loading them (0x130540)
+
+= 0x1018F0 | Runs one screen until it ends: title, demo, memory card and so on
+a0 = screen: 1 developer menu, 2 and 6 demo fight, 3 title, 4 memory card at the start, 5 automatic saving.
+Loads the script, then one round of all tasks per frame, then frees what the screen loaded.
+
+= 0x103768 | Graphics: starts the picture system
+
+= 0x1037E8 | Graphics: makes camera and world for a screen
+
+= 0x103898 | Graphics: frees camera and world of a screen
+
+= 0x103900 | Frame: begins one
+
+= 0x103928 | Frame: ends one: draws, waits for the screen, counts the frames (0x3EE754)
+Calls all tasks with the message 8, the time for drawing things in the world.
+
+= 0x103B08 | Memory: gets a piece from the front
+a0 = the store (0x3EDEB8), a1 = bytes, rounded up to 16. Returns 0 if there is none left.
+Each piece has 16 bytes in front: next, last, size, in use.
+
+= 0x103D18 | Memory: gets a piece from the back
+Takes the last free place that is big enough. The second part also sets it to 0.
+
+= 0x103C88 | Memory: gets a piece at an address that can be divided by 64
+
+= 0x103E18 | Memory: makes a piece bigger or smaller and keeps what is in it
+
+= 0x103A30 | Memory: gives a piece back, and joins it with free ones next to it
+
+= 0x103EA8 | Memory: gets the size of the biggest free piece
+
+= 0x103F48 | Memory: counts the free pieces
+
+= 0x103F90 | Memory: gets all free bytes together
+
+= 0x103EE8 | Memory: checks the list of pieces, for the developers
+
+= 0x104380 | Memory: gets the size of a piece
+The second part fills a piece with one number.
+
+= 0x1043D0 | Memory: gets room for N entries of the same size, for lists

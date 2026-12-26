@@ -1,0 +1,406 @@
+# The C library: numbers, text, memory, files and math. It came with the compiler.
+
+= 0x2E4EB8 | atanf: angle of a tangent
+
+= 0x2E5160 | cosf: cosine
+
+= 0x2E5248 | Math: gives NaN, "not a number"
+
+= 0x2E5268 | sinf: sine
+
+= 0x2E5358 | tanf: tangent
+
+= 0x2E53E0 | logarithm, with a check for wrong numbers
+Not translated: the port has its own code for it (log).
+
+= 0x2E5528 | power x^y, with a check for wrong numbers
+Not translated: the port has its own code for it (pow).
+Behind it is sqrt, the root.
+
+= 0x2E5958 | acosf: angle of a cosine, with a check for wrong numbers
+
+= 0x2E5A58 | asinf: angle of a sine, with a check for wrong numbers
+
+= 0x2E5B58 | atan2f: angle of y and x, with a check for wrong numbers
+
+= 0x2E5C80 | powf: power x^y for short numbers, with a check for wrong numbers
+
+= 0x2E6188 | __ieee754_log: logarithm, the real work
+
+= 0x2E6678 | __ieee754_pow: power, the real work
+
+= 0x2E73A0 | __ieee754_sqrt: root, the real work
+
+= 0x2E76A8 | __ieee754_acosf: angle of a cosine, the real work
+
+= 0x2E7AD8 | __ieee754_asinf: angle of a sine, the real work
+
+= 0x2E7E78 | __ieee754_atan2f: angle of y and x, the real work
+
+= 0x2E8160 | __ieee754_powf: power for short numbers, the real work
+
+= 0x2E89F0 | __ieee754_rem_pio2f: takes quarter circles away from an angle until a small rest is left
+Not translated: the port has its own code for it (__ieee754_rem_pio2f).
+
+= 0x2E8DD0 | __ieee754_sqrtf: root for short numbers, the real work
+
+= 0x2E8F08 | __kernel_cosf: cosine of a small angle
+Not translated: the port has its own code for it (__kernel_cosf).
+
+= 0x2E9060 | __kernel_rem_pio2f: the same as __ieee754_rem_pio2f for very big angles
+
+= 0x2E99B0 | __kernel_sinf: sine of a small angle
+Not translated: the port has its own code for it (__kernel_sinf).
+
+= 0x2E9AB8 | __kernel_tanf: tangent of a small angle
+
+= 0x2E9D50 | fabs: makes a number positive
+Not translated: the port has its own code for it (fabs).
+
+= 0x2E9D88 | Math: finite: tells if a number is neither endless nor NaN
+
+= 0x2E9DA8 | Math: isnan: tells if something is not a number
+
+= 0x2E9DE0 | matherr: is called when a math function got a wrong number. Does nothing
+
+= 0x2E9E08 | rint: rounds to the nearest whole number
+
+= 0x2EA008 | Math: scalbn: multiplies with 2^n
+
+= 0x2EA1C0 | Math: finitef: tells if a short number is neither endless nor NaN
+
+= 0x2EA1E8 | floorf: the next smaller whole number
+
+= 0x2EA2D0 | Math: isnanf: tells if a short number is not a number
+
+= 0x2EA2F8 | Math: scalbnf: multiplies a short number with 2^n
+
+= 0x2EA458 | Math: copysign: takes the sign of another number
+
+= 0x2EA4A0 | Math: copysignf: takes the sign of another short number
+
+= 0x2EA4D0 | Program end: runs the list of functions that clean up, then says it is done
+
+= 0x2EA5D8 | Program start: runs the list of functions that get C++ objects ready, only once
+
+= 0x2EA5F8 | __divdi3: divides 8 byte numbers with a sign
+Not translated: the port has its own code for it (__divdi3).
+
+= 0x2EACE8 | exit: ends the program
+Not translated: the port has its own code for it (exit).
+
+= 0x2EAD18 | __fixunsdfdi: long number with a point to a whole number without a sign, 8 bytes
+
+= 0x2EAE08 | __fixunssfdi: short number with a point to a whole number without a sign, 8 bytes
+
+= 0x2EAF00 | __floatdidf: whole number of 8 bytes to a long number with a point
+
+= 0x2EAF98 | __floatdisf: whole number of 8 bytes to a short number with a point
+
+= 0x2EB078 | __moddi3: rest of a division, 8 byte numbers with a sign
+
+= 0x2EB6E0 | __muldi3: multiplies 8 byte numbers
+
+= 0x2EB740 | __udivdi3: divides 8 byte numbers without a sign
+
+= 0x2EBD10 | __umoddi3: rest of a division, 8 byte numbers without a sign
+
+= 0x2EC250 | __pack_d: puts a long number with a point together
+
+= 0x2EC380 | __unpack_d: takes a long number with a point apart: sign, exponent, digits
+
+= 0x2EC420 | _fpadd_parts: adds two long numbers that were taken apart
+
+= 0x2EC660 | dpadd: adds two long numbers with a point
+The console has no chip for long numbers (8 bytes), so these functions do it bit by bit. They are slow.
+
+= 0x2EC6B8 | dpsub: subtracts two long numbers
+
+= 0x2EC720 | dpmul: multiplies two long numbers
+
+= 0x2EC9C8 | dpdiv: divides two long numbers
+
+= 0x2ECB30 | __fpcmp_parts_d: compares two long numbers that were taken apart
+
+= 0x2ECC48 | dpcmp: compares two long numbers
+
+= 0x2ECC98 | litodp: whole number to a long number with a point
+
+= 0x2ECD50 | dptoli: long number with a point to a whole number
+
+= 0x2ECDE8 | dptoul: long number with a point to a whole number without a sign
+@0x2ECE88: __negdf2
+
+= 0x2ECEC0 | __make_dp: makes a long number out of its parts
+
+= 0x2ECEF0 | dptofp: long number to a short one
+
+= 0x2ECF48 | __pack_f: puts a short number with a point together
+
+= 0x2ED058 | __unpack_f: takes a short number with a point apart
+
+= 0x2ED0E8 | _fpadd_parts: adds two short numbers that were taken apart
+@0x2ED320: fpadd
+@0x2ED378: fpsub
+@0x2ED3E0: fpmul
+@0x2ED5D8: fpdiv
+
+= 0x2ED738 | __fpcmp_parts_f: compares two short numbers that were taken apart
+@0x2ED850: fpcmp
+@0x2ED8A0: sitofp
+@0x2ED958: fptosi
+
+= 0x2ED9E8 | fptoui: short number with a point to a whole number without a sign
+@0x2EDA80: __negsf2
+
+= 0x2EDAB8 | __make_fp: makes a short number out of its parts
+
+= 0x2EDAE8 | fptodp: short number to a long one
+
+= 0x2EDB28 | C library: gets the place where the last error is kept (errno)
+
+= 0x2EDB38 | memcmp: compares two pieces of memory
+Not translated: the port has its own code for it (memcmp).
+
+= 0x2EDBCC | memcpy: copies memory
+Not translated: the port has its own code for it (memcpy).
+
+= 0x2EDC7C | memmove: copies memory, also when both pieces overlap
+Not translated: the port has its own code for it (memmove).
+
+= 0x2EDD80 | memset: fills memory with one byte
+Not translated: the port has its own code for it (memset).
+
+= 0x2EDE40 | strcat: puts a text behind another one
+
+= 0x2EDF74 | strchr: finds the first place of a letter in a text
+
+= 0x2EE118 | strcmp: compares two texts, 0 when they are the same
+
+= 0x2EE264 | strcpy: copies a text
+
+= 0x2EE380 | strlen: how long a text is
+
+= 0x2EE4C8 | strncat: puts at most n letters of a text behind another one
+
+= 0x2EE688 | strncmp: compares at most n letters of two texts
+
+= 0x2EE850 | strncpy: copies at most n letters of a text
+
+= 0x2EEA20 | fclose: closes a file
+
+= 0x2EEAD8 | feof: tells if a file is at its end
+
+= 0x2EEAE8 | fflush: writes out what waits in the buffer of a file
+
+= 0x2EEBF8 | C library, files: reads a line (fgets)
+
+= 0x2EED20 | std: C library, files: sets up one of the three standard files
+
+= 0x2EED78 | C library, files: makes more places for open files
+
+= 0x2EEDF0 | C library, files: gets an empty place for a file
+
+= 0x2EEED0 | C library, files: sets up the three standard files: input, output, errors
+
+= 0x2EEF60 | C library, files: opens a file, the real work
+
+= 0x2EF040 | fopen: opens a file
+
+= 0x2EF070 | C library, files: writes out what waits in all files
+
+= 0x2EF090 | C library, files: the same at the end of the program
+
+= 0x2EF0B8 | fputs: writes a text into a file
+
+= 0x2EF108 | C library: copies bytes one after the other
+
+= 0x2EF140 | fread: reads from a file
+
+= 0x2EF258 | freopen: opens another file in the same place
+
+= 0x2EF668 | ftell: the place in a file
+
+= 0x2EF770 | C library, files: writes pieces of memory into a file, through its buffer
+
+= 0x2EFB38 | C library, files: calls a function for each open file
+
+= 0x2EFBD0 | fwrite: writes into a file
+
+= 0x2EFC58 | C library, files: makes the buffer of a file
+
+= 0x2EFD20 | C library, files: writes out a file that waits for a whole line
+
+= 0x2EFD40 | C library, files: fills the buffer with the next bytes of a file
+
+= 0x2EFF20 | sprintf: writes a text with numbers into memory
+
+= 0x2EFFA0 | C library: always 0, for a file made of memory
+
+= 0x2EFFA8 | sscanf: reads numbers out of a text
+
+= 0x2F0040 | C library, files: reads for a file and counts its place
+
+= 0x2F00A8 | C library, files: writes for a file
+
+= 0x2F0128 | C library, files: changes the place in a file
+
+= 0x2F0190 | C library, files: closes for a file
+
+= 0x2F01B0 | C library: the real work of sscanf: goes through the format and reads one thing after the other
+
+= 0x2F0CC8 | C library, sscanf: reads the list of letters in [ ]
+
+= 0x2F0DC0 | vsprintf: writes a text with numbers into memory, from a list of numbers
+
+= 0x2F0E88 | C library, files: gets a file ready to be written
+
+= 0x2F0F70 | strtod or atof: text to a number with a point
+
+= 0x2F0F90 | atoi: text to a whole number
+
+= 0x2F0FB8 | memalign: gets memory at an even place
+
+= 0x2F1018 | malloc: gets memory
+
+= 0x2F1068 | free: gives memory back
+
+= 0x2F10B0 | C library: how many bytes the next letter has, and its number (mbtowc)
+
+= 0x2F13F0 | C library, memory: waits until no other thread uses the store
+
+= 0x2F1450 | C library, memory: lets the other threads use the store again
+
+= 0x2F1490 | qsort: sorts a list, with a function that compares two things
+
+= 0x2F1E70 | srand: sets the start number for random numbers
+
+= 0x2F1E80 | random number from 0 to 2147483647
+Not translated: the port has its own code for it (rand).
+Own start number, not the one of the fights (0x3EDE90).
+
+= 0x2F1EB0 | realloc: makes a piece of memory bigger or smaller
+
+= 0x2F1F10 | strtod: text to a long number with a point, the real work
+
+= 0x2F2E20 | strtod: starts the real work; behind it the same for short numbers
+
+= 0x2F2E78 | strtoul: text to a whole number without a sign, the real work
+
+= 0x2F3088 | strtoul: starts the real work
+
+= 0x2F30C0 | index: finds a letter in a text
+
+= 0x2F30E0 | strrchr: finds the last place of a letter in a text
+Not translated: the port has its own code for it (strrchr).
+
+= 0x2F3130 | strstr: finds a text inside another one
+
+= 0x2F31B0 | strtok: cuts a text into words
+
+= 0x2F31D8 | strtok: the real work
+
+= 0x2F3280 | C library, memory: gets more memory from the console
+
+= 0x2F34E8 | malloc, the real work: looks for the best free piece
+
+= 0x2F3C30 | free, the real work: joins the piece with free neighbours
+
+= 0x2F3F28 | C library, memory: gives memory at the end back to the console
+
+= 0x2F4098 | realloc, the real work
+
+= 0x2F4618 | memalign, the real work
+
+= 0x2F47E8 | strtol: text to a whole number with a sign, the real work
+
+= 0x2F4B60 | strtol: starts the real work
+
+= 0x2F4BC0 | Math: modf: the whole part and the rest of a number
+
+= 0x2F4DB8 | Math: fmod: rest of a division with a point
+
+= 0x2F5210 | Math: logarithm for printf, the real work
+
+= 0x2F5828 | Math: logarithm with base 10 for printf: how many digits a number has
+
+= 0x2F59D0 | C library, printf: rounds the digits of a number up
+
+= 0x2F5A40 | C library, printf: turns the letters of a text around
+
+= 0x2F5AB8 | itoa: whole number to a text, with any base up to 36
+
+= 0x2F5B58 | C library, printf: number with a point to a text, also Inf and Ind
+
+= 0x2F6158 | C library, printf: gives one letter out, into a buffer of its own first
+
+= 0x2F6260 | C library, printf: goes through the format, copies plain letters and hands the rest on
+
+= 0x2F6330 | C library, printf: writes one number or text, the version for numbers with a point
+
+= 0x2F7058 | C library, printf: gives one letter out, the second version
+
+= 0x2F7190 | C library, printf: writes one number or text, the version without numbers with a point
+
+= 0x2F7D90 | setlocale: sets the country for texts, only "C" is known
+
+= 0x2F7F60 | localeconv: how numbers are written in this country
+
+= 0x2F7FA0 | C library: gets how numbers are written in this country
+
+= 0x2F7FC8 | memchr: finds a byte in memory
+
+= 0x2F80B8 | C library: closes, and keeps the error number
+
+= 0x2F8110 | C library: asks about a file, and keeps the error number
+
+= 0x2F8170 | C library: changes the place in a file, and keeps the error number
+
+= 0x2F81D0 | C library: opens, and keeps the error number
+
+= 0x2F8230 | C library: reads, and keeps the error number
+
+= 0x2F8290 | C library: gets memory from the console, and keeps the error number
+
+= 0x2F82F0 | C library: writes, and keeps the error number
+
+= 0x2F8350 | C library, files: reads "r", "w" or "a" and makes switches out of them
+
+= 0x2F83F8 | ungetc: gives a letter back to a file
+
+= 0x2F8590 | Long numbers: gets memory for one with many digits
+The functions up to 0x2F9480 count with whole numbers of any length. strtod needs them to round exactly.
+
+= 0x2F8638 | Long numbers: gives memory back
+
+= 0x2F8670 | Long numbers: times a small number, plus a small number
+
+= 0x2F8778 | Long numbers: makes one out of the digits of a text
+
+= 0x2F88B0 | _hi0bits: how many zero bits are in front
+
+= 0x2F8938 | _lo0bits: how many zero bits are at the end
+
+= 0x2F89F8 | Long numbers: makes one out of a small number
+
+= 0x2F8A30 | Long numbers: multiplies two
+
+= 0x2F8C48 | Long numbers: times 5^n
+
+= 0x2F8D48 | Long numbers: times 2^n
+
+= 0x2F8EA8 | __mcmp: Long numbers: compares two
+
+= 0x2F8F10 | Long numbers: subtracts two
+
+= 0x2F90A0 | Long numbers: how big the last digit of a number with a point is
+
+= 0x2F9168 | Long numbers: to a number with a point
+
+= 0x2F9300 | Long numbers: makes one out of a number with a point
+
+= 0x2F9480 | Long numbers: divides two, as numbers with a point
+
+= 0x2F95B0 | calloc: gets memory and sets it to 0
+
+= 0x2F9BC0 | __fixdfdi: long number with a point to a whole number, 8 bytes

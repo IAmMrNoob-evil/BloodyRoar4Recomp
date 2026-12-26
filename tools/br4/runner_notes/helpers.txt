@@ -1,0 +1,323 @@
+# Small helpers of the fighters, models, boxes, cameras and shadows, and the old fighter select.
+
+= 0x110530 | Models: sets the number 0x2FD900 that is used when models are loaded
+
+= 0x110698 | Models: goes over all parts of a new model with 0x1105B8
+
+= 0x1116F0 | Models: gets the ball around a part, works it out again when it is old
+
+= 0x111A90 | Models: counts the parts until the wanted number is reached
+Used by the function that finds part number N. The part ends up at 0x3F0458.
+
+= 0x111AC0 | Models: looks for the part that belongs to one bone
+
+= 0x111B70 | Models: counts the parts until the wanted number is reached, second copy
+
+= 0x112080 | Models: goes over all parts of a model and gets them ready for the PlayStation 2
+
+= 0x112280 | Models: takes the pose out of a scene animation, only calls 0x112238
+
+= 0x114588 | Models: goes over the bones of a skeleton and works out their places without an animation
+Parents come before children: a small pile holds the places to go back to.
+
+= 0x114CB0 | Models: draws one the plain way
+
+= 0x114CF8 | Models: draws one with one of the looks of 0x157F38
+
+= 0x114D40 | Models: after drawing: puts the settings back and turns the lights off
+
+= 0x116D80 | Developer text: writes one part that the camera sees, four in a row
+
+= 0x116DE8 | Developer text: writes one model that the camera sees and all its parts
+
+= 0x116E70 | Developer text: the list of all models that the camera sees (ClumpsInFrustum)
+
+= 0x117BB8 | Lights: takes one out of the world and frees it
+
+= 0x117C90 | Lights: goes over all of them and does nothing, a list for the developers that was emptied
+
+= 0x1182E8 | Lights: tells how many there are
+
+= 0x1184E0 | Lights: turns the switch 0x3F0580 off
+
+= 0x1184F0 | Lights: turns the switch 0x3F0580 on
+
+= 0x118500 | Lights: gets the light set of a model, if the switch 0x80 in 0x3EFCA4 is on
+
+= 0x118710 | Lights: sets how long a flash of light lasts and which kind it is
+
+= 0x118720 | Lights: sets how strong a flash of light is and how far it reaches
+
+= 0x118E90 | Fog: tells how many there are
+
+= 0x118FD0 | Scene animations: frees one by its file name (.anm)
+
+= 0x119198 | Scene animations: sets the speed, a1 is in frames
+It is turned into seconds: 1 frame is 1/60.
+
+= 0x11A520 | Moves: makes an empty turn: no turning, full size
+
+= 0x11C038 | Developer text: which bones a move changes, one bit for each of 32 bones (MOTF)
+
+= 0x11CB20 | Boxes: takes one out of a list and lowers the count
+
+= 0x120210 | Boxes: tests a line with the six sides of a box
+For each side it works out where the line goes through and if that point is inside the side.
+The bits say which sides count: 0x20000 and up for the box, 0x1000000 and up for the side that was hit.
+
+= 0x120DC0 | Boxes: turns the number of a touched side into a direction
+0x400000 to 0x8000000 are the six sides: to the left, right, down, up, back and front of the box.
+
+= 0x121010 | Boxes: moves a place to the side of the box that was touched, only calls 0x120F00
+
+= 0x121200 | Textures: sets the size that small copies of a picture start from (0x2FDCD8)
+
+= 0x121718 | Textures: calls the function that was there before to make a texture
+
+= 0x121740 | Textures: calls the function that was there before to read a texture
+
+= 0x121768 | Textures: puts the four functions of the graphics library back
+
+= 0x1217A8 | Textures: sets how one texture is made smooth, for all of a file
+Without small copies: 1 (sharp, when 0x3F0744 is on) or 2 (smooth). With small copies: 6.
+
+= 0x121840 | Textures: does 0x1217A8 for all textures of a file
+
+= 0x121870 | Textures: makes one colour of a picture see-through
+For pictures with 16 or 256 colours: the colour that is there for "nothing" gets the strength 0.
+
+= 0x121980 | Textures: sets the folders where the graphics library looks for pictures
+The folder of the file itself, and next to it a folder "textures".
+
+= 0x121B28 | Textures: counts one
+
+= 0x121B40 | Textures: counts all in a file
+
+= 0x121B88 | Textures: counts until the wanted number is reached
+
+= 0x121BB8 | Textures: gets number a1 of a file
+
+= 0x122370 | Second cameras and shadows: starts an empty list
+
+= 0x122398 | Models: looks for a part whose material is pure green (0, 255, 0)
+Used while going over all parts of a model: the last one found is written to a1.
+
+= 0x122DF0 | Second cameras: frees the camera and its two pictures
+
+= 0x122EF0 | Second cameras: sets how much it sees and how far
+
+= 0x122F58 | Second cameras: puts it to a place
+
+= 0x123110 | Second cameras: makes the picture that it draws into
+
+= 0x123448 | Shadows: makes the edge of the picture soft
+Draws the picture over itself, a little moved, so that the shadow has no hard edge.
+
+= 0x123CA8 | Drawing: calls the function that was there before to start a picture
+
+= 0x123CD0 | Drawing: calls the function that was there before to end a picture
+
+= 0x123CF8 | Drawing: the same as 0x123CA8, for the second setting
+
+= 0x123D20 | Drawing: the same as 0x123CD0, for the second setting
+
+= 0x123D48 | Drawing: chooses which two functions start and end a picture, 3 settings
+
+= 0x123DC8 | Drawing: gets the size of the picture ready: how many lines, how it is made bigger
+0x3EDE9C is the number of lines. With 448 nothing is changed.
+
+= 0x124948 | Draws a box out of lines, only calls 0x124850
+
+= 0x1250F8 | Colour of the screen: turns bits on in 0x3FE0F0
+
+= 0x1251C0 | Colour of the screen: sets the number 0x3FE124, how strong it is
+
+= 0x125D00 | Fighter: forgets what the floor was like, at the start of a round
+
+= 0x125D30 | Stage: gets the switches of the stage that runs, 0 without one
+
+= 0x125D58 | Fighter: height of the floor under one bone
+Also tells if the fighter is above the edge of the ring. With no floor it says so in the result.
+
+= 0x125E38 | Fighter: what is under the feet and the body, once per frame
+Tests both feet and the middle. When a fighter is over a side of the ring for the first time it tells the
+fight (message 12, bits 0x8000 to 0x40000 in fighter +0x00 are the four sides).
+When there is no floor left it clears the touches of walls and the fight goes on as a fall out of the ring.
+
+= 0x128120 | Developer text: speed of a move and its number, old, new and next (RATE, NO)
+
+= 0x128158 | Developer text: the attack: numbers, from which frame to which, direction, strength (ATK, CNT, DIR, REV)
+
+= 0x1281E0 | Developer text: reactions: guard, down, damage, breakfall, cancel (GURD, DOWN, UKEMI, CAN)
+UKEMI is Japanese for a breakfall. ETC and ACT are in the same row.
+
+= 0x128258 | Developer text: the names of all bits that are on in a fighter, 8 pages
+The names are tables of 32 words, the first is bit 1: 0x2FDDB8 for +0x118 (STAND, FORWARD, BACK, DASH, SIT ...),
+0x2FDEB8 for +0x11C (DEFOK, BDEFOK, BGUARD, HIT ...), 0x2FDFB8 for +0x120, 0x2FE0B8 for +0x124 (what the attack is),
+0x2FE1B8 for +0x128 (what the hit is), 0x2FE2B8 for +0x12C (KABE is a wall) and 0x2FE4B8 for +0x114.
+
+= 0x128528 | Developer text: the frame data of the last 10 attacks of a fighter (line ATK2 of DEBUG PAUSE, GAME DISP)
+The head line is "H  J  K Pw(  ) NG(BG) DM CT". The columns, all in frames except Pw:
+H until it can hit, J how long it can hit, K until the move is over or the next one starts,
+Pw damage, and in brackets the strength of the hit if it is another number,
+NG how long the other one is held when he guards: strength / 2 + 5, at least 10, at most 24,
+BG strength x 3 / 4 + 6, at least 13, at most 120,
+DM how long he is held when it hits: strength + 6, at least 16,
+CT the same with strength x 1.2 + 6. After that come letters for what kind of attack it is (L M H G D Y B U F K T C).
+
+= 0x12F628 | Fighter: sets the number +0xA64 of the combo
+
+= 0x12FC28 | Developer text: combo count, its damage, and the moves in it (COMBO, POWER, SENKOU)
+
+= 0x12FEF8 | Session: starts or ends the task that holds everything of a game
+
+= 0x12FF88 | Match: turns the option ATTACK LEVEL into the health of the fighters
+The 8 steps are 125, 115, 105, 100, 95, 90, 85 and 80. Written to 0x3FEF0C and to all four sides, a fighter gets it at +0x28.
+
+= 0x137928 | Fighter: pushes the two fighters apart
+Not while one of them holds the other, or when a bit says so. Uses the body boxes; a fighter who lies or is
+in the air uses other boxes. Who stands still is pushed less: the way is shared by how both move.
+
+= 0x138060 | Fighter: pushes one fighter out of walls and does the crash
+Tests the body box with the list 0x3F0690 of the stage. When the fighter was thrown or knocked away, the crash
+costs health: weight (+0xAF8) x speed / 100, or weight / 20 and at least 5 for some moves. It tells the fight with
+message 512, and that is where the reaction and the breaking of a wall start.
+When the angle to the wall is small the fighter only slides along it (bit 8 in +0x12C).
+
+= 0x138978 | Fighter: holds one fighter inside a wall that he fell against
+Also plays the sound 0x101B and starts the reaction 88 or 89 for the front or the back.
+
+= 0x138E78 | Fighter: walls for one fighter alone
+
+= 0x138F38 | Fighter: walls for both fighters, the pair together
+When both would leave through the wall it moves both, so that the one next to the wall is not pushed through.
+
+= 0x1392D8 | Directions: gets the direction seen from above out of an angle
+
+= 0x139320 | Directions: gets a direction out of two angles
+
+= 0x1393A8 | Developer text: attack, damage and hits of a fighter (ATK, DMG, HIT)
+
+= 0x1393E0 | Fighter: draws all boxes, for the developers
+The four settings at 0x3EFCBC choose for each fighter what is drawn: 1 the box of the attack and the reach of the
+computer, 2 the boxes that can be hit, 4 the body boxes. Bits of 0x3EFCD0 draw the boxes of the stage: 1 walls,
+2 kind 0x1000, 4 kind 4, 8 things in the stage.
+
+= 0x13ABE0 | Health: writes the number of the form, times something, plus 1 into +0x4D4 of the one that has the gauges
+
+= 0x13E888 | Developer text: place, direction, floor and distance to the other fighter (POS, FLOOR, TDIR, CDIR)
+
+= 0x13EA10 | Developer text: movement: walking, knocked away, jumping, falling, turning (M, D, J, Y, R)
+
+= 0x13EBF8 | Developer text: the matrix of the model and of the first bone (LM, TSR_LM, J_MOVE)
+
+= 0x13ED08 | Controllers: copies one row of button settings
+
+= 0x13ED38 | Controllers: copies all rows of button settings, for the options
+
+= 0x13EF58 | Fighter: empties everything that remembers buttons, at the start of a round
+
+= 0x13F068 | Buttons: forgets the count +0x84
+0x13F08C: a second small function: tells if button bit 4 was pressed less than 16 frames ago
+
+= 0x13F5E8 | Developer text: the buttons of a fighter now, new and let go
+
+= 0x13F628 | Developer text: the last directions of a fighter as arrows
+
+= 0x142098 | Fighter: sets the speed of the scene animation on one piece
+
+= 0x142200 | Developer text: which fighter, side, step, weight and rates (plr_id, weight, mrate, prate, drate)
+
+= 0x142820 | Records: fills one list with its first names and numbers
+
+= 0x142948 | Records: fills all four lists with their first 10 names
+
+= 0x144A80 | Fighter: sets the number +0x788
+
+= 0x1451F0 | Developer text: the special attack that was read from the buttons (SPATK)
+
+= 0x145220 | Developer text: the attack out of a jump (JPATK)
+
+= 0x145250 | Developer text: the throw and the count to get out of it (THROW)
+
+= 0x14BC48 | Developer text: a wall, writes nothing
+
+= 0x14BE30 | Stage: empties one of the four colors that blink
+
+= 0x14BE58 | Stage: empties all four colors that blink
+
+= 0x14C7B8 | DEBUG PAUSE, page GAME DISP: takes over the settings of what is drawn
+
+= 0x14EFA8 | Fighter select: the task that runs the script game/g_select
+Loads the pictures of the players (game/player00 and on), runs the menu and hands on who was chosen.
+
+= 0x14F448 | Old fighter select in the program itself: starts empty
+
+= 0x14F470 | Old fighter select in the program itself: finds the place of a fighter in the list of 23
+
+= 0x14F4A0 | Old fighter select in the program itself: finds the place of a stage in the list of 12
+
+= 0x14F920 | Does nothing, always gives 0
+
+= 0x14F928 | Old fighter select in the program itself: the button to go back
+
+= 0x14F9B8 | Old fighter select in the program itself: puts the cursor of a computer side on its fighter
+
+= 0x14FAC8 | Old fighter select in the program itself: tells if every side has a player, for the modes 2, 5, 6 and 7
+
+= 0x14FB20 | Old fighter select in the program itself: keeps two cursors from taking the same clothes
+
+= 0x14FC90 | Old fighter select in the program itself: tells if a fighter is already in the team
+
+= 0x150150 | Old fighter select in the program itself: moves one cursor and takes the choice
+
+= 0x150350 | Old fighter select in the program itself: takes the stage, or a random one
+
+= 0x150488 | Old fighter select in the program itself: moves the cursor over the stages
+
+= 0x150710 | Old fighter select in the program itself: sets the place for text
+
+= 0x150730 | Old fighter select in the program itself: writes text
+
+= 0x150780 | Old fighter select in the program itself: draws the names of the fighters (SELECT CHARACTER)
+
+= 0x1508B8 | Old fighter select in the program itself: draws one cursor, with the player (<1P>, 1P-2)
+
+= 0x150B50 | Old fighter select in the program itself: draws the names of the stages (SELECT STAGE)
+
+= 0x150C88 | Old fighter select in the program itself: draws the cursor over the stages
+
+= 0x1568C0 | Computer opponent: how far the nearest thing is that the other one fired, up to 100 meters
+0 without one.
+0x1569C0: a test that is left over: shows stg/020/0000 and chr/koh/0010 with the viewers
+
+= 0x157F38 | Models: draws one with one of 8 looks
+1 plain, 2 only its bones, 5 and 7 see-through, 6 the balls around its parts, 0 and 4 nothing.
+
+= 0x1165B8 | Does nothing
+
+= 0x1177A8 | Does nothing
+
+= 0x117C88 | Does nothing
+
+= 0x11B368 | Does nothing
+
+= 0x12FE30 | Does nothing
+
+= 0x13A3D8 | Does nothing
+
+= 0x13AC28 | Does nothing
+
+= 0x141C50 | Does nothing
+
+= 0x14BC40 | Does nothing
+
+= 0x14BF90 | Does nothing
+
+= 0x14ED20 | Does nothing
+
+= 0x14ED28 | Does nothing
+
+= 0x156A80 | Does nothing
+
+= 0x157F30 | Does nothing

@@ -1,0 +1,325 @@
+# Models, bones, animations, textures and the drawing helpers around them.
+# "Bone number" is the number in the table of the model (+0x58), the same for all fighters.
+
+= 0x110828 | Models: makes one
+a0 = name, a1 = number of a piece (name_01, name_02 ...) or 0, a2 = kind bits.
+Loads the file and makes a copy of it, with 224 bytes for each bone. Model +0x34 loaded file, +0x38 the model of the
+graphics library, +0x3C the same for a world, +0x4C skeleton, +0x58 table of bone numbers, +0x60 how many bones,
++0x64 the bones, +0xF0 turn, +0x120 place, +0x170 a bone it hangs on.
+
+= 0x110B58 | Models: frees one, without its pieces
+
+= 0x110BC0 | Models: frees one with all its pieces
+
+= 0x110D28 | Models: gives a model another one as a piece, with a number
+
+= 0x110D98 | Models: finds a piece by its number
+
+= 0x110DF0 | Models: gets the piece at place N of the list
+
+= 0x110E38 | Models: gets the highest bone number of a model and its pieces
+
+= 0x110EA8 | Models: finds a bone by its number, also in the pieces
+
+= 0x110F70 | Models: tells if a model or its pieces have this bone number, -1 if not
+
+= 0x111058 | Models: gets the place and direction of a bone in the world, also in the pieces
+
+= 0x111138 | Models: makes several copies of the same model as one group
+
+= 0x111208 | Models: gets a free copy out of a group
+
+= 0x110540 | Models: turns on a special way to draw all materials
+
+= 0x1100F0 | Models: draws one piece in the special way
+
+= 0x1105B8 | Models: looks for materials whose picture has a certain ending
+
+= 0x1106C0 | Models: tells if a name ends with certain letters after a _
+
+= 0x110728 | Models: counts the triangles and corners of one piece
+
+= 0x1107E0 | Models: counts the triangles and corners of a model
+
+= 0x1113F0 | Models: hangs a model on a bone of another one
+Both know the bone by the same number.
+
+= 0x1116B8 | Models: takes a model off the bone it hangs on
+
+= 0x111298 | Models: copies the place of one bone from another model
+The bone then stays there, the animation does not move it any more (bone bit 0x40000).
+
+= 0x111758 | Models: sets the ball around each piece of a model: the middle is a bone, the size is given
+The graphics library uses that ball to tell if the camera sees the piece. The second part does it for the models that hang on it too.
+
+= 0x111988 | Models: the same as 0x111758, with the place of the bone inside the model
+
+= 0x111AE8 | Models: finds the part of a model that belongs to a bone of the skeleton
+
+= 0x111BA0 | Models: finds part number N of a model
+
+= 0x111BE8 | Models: gets the bones ready: standing still, and tied to the parts of the model
+
+= 0x1120F8 | Models: sets the bits of all bones
+
+= 0x112130 | Models: turns bits on for all bones
+Bones with the bit 0x800 are left alone.
+
+= 0x112188 | Models: turns bits off for all bones
+
+= 0x1121E0 | Models: turns bits of all bones around
+
+= 0x113020 | Models: works out where all bones are, with all pieces
+This is what makes an animation visible. It runs once per frame.
+
+= 0x112540 | Models: works out where all bones of one model are
+Goes through the skeleton from the middle outwards. Each bone takes the place of the one before, plus its own turn.
+It also adds the extra turns that hair, eyes and hit reactions put on a bone.
+
+= 0x112238 | Models: takes the pose out of a scene animation (.anm), if one runs
+
+= 0x1122A0 | Models: turns a direction and an angle into a turned place
+
+= 0x113160 | Models: works out where the first bone is, out of place and turn of the model
+
+= 0x113420 | Models: sets the direction a model looks in, it stays at its place
+
+= 0x113758 | Models: turns a model further by an angle, it stays at its place
+
+= 0x113BC0 | Models: puts a model at a place
+
+= 0x113D30 | Models: moves a model by a distance
+
+= 0x113E40 | Models: gets the direction a model looks in
+
+= 0x113F10 | Models: gets the place of a model
+
+= 0x113FF8 | Models: copies place and pose from one model to another, the first N bones
+
+= 0x114290 | Models: copies place and pose from one model to another, bone number by bone number
+Used when a fighter changes into the beast and back.
+
+= 0x114758 | Models: works out where the bones are without an animation
+
+= 0x114778 | Models: gets the way of drawing ready (see-through, both sides, no depth)
+
+= 0x114818 | Models: turns on the lights that shine on a model
+
+= 0x114950 | Models: turns the lights off again
+
+= 0x1149F0 | Models: turns on the lights for something that is no model
+
+= 0x114B40 | Models: turns those lights off again
+
+= 0x114BD8 | Models: gets lights and way of drawing ready
+
+= 0x114DB0 | Models: draws one
+
+= 0x114EF8 | Models: draws one, only the pieces that are chosen
+
+= 0x115048 | Models: draws one with a color and see-through
+
+= 0x115188 | Models: draws one with its own way of drawing
+
+= 0x115328 | Models: draws one with its parts in order, the farthest first
+
+= 0x115430 | Models: puts the parts in order by how far they are from the camera
+
+= 0x118F30 | Scene animations: loads one (.anm)
+
+= 0x118F58 | Scene animations: loads one and saves a small copy of it, for the developers
+
+= 0x119028 | Scene animations: saves the small copy; the second part plays one from the start
+
+= 0x119118 | Scene animations: gives a model an animation
+
+= 0x119178 | Scene animations: goes to a time
+
+= 0x1191B0 | Scene animations: goes on
+
+= 0x1191C0 | Scene animations: stops for a while
+
+= 0x1191D8 | Scene animations: tells if one runs
+
+= 0x1191E8 | Bones: sets one to standing still
+
+= 0x119290 | Moves: makes a player for the moves of a model
+a1 = how many players in a row, a2 = how many lists of moves. Player: +0x8 time now, +0xC speed (1/60 second each frame),
++0x10 end of the mixing, +0x18 the move, +0x1C its number, +0x2C the lists (.mot files), +0x34 the model.
+Bits at +0: 1 stopped, 2 at the end, 4 mirrored, 8 again and again.
+
+= 0x1193D8 | Moves: frees a player
+
+= 0x119400 | Moves: gives a player a list of moves (.mot) at place N
+
+= 0x1194C8 | Moves: starts move number N
+Looks through the lists one after another. So a fighter's own list comes first, then the list all fighters share.
+f12 = how long it mixes from the old pose into the new move.
+
+= 0x119448 | Moves: tells which list has move number N
+
+= 0x119648 | Moves: starts move number N out of the lists of another player
+
+= 0x1195B8 | Moves: tells which list of another player has move number N
+
+= 0x119588 | Moves: changes left and right, when a move asked for it (bit 0x400)
+
+= 0x119B08 | Moves: copies a player with its time and speed to another one
+
+= 0x119718 | Moves: copies one player
+
+= 0x119B78 | Moves: gets move number N out of the lists
+
+= 0x119E00 | Moves: gets move number N out of one list
+
+= 0x119E48 | Moves: tells if one list has move number N
+
+= 0x119E98 | Moves: starts move number N out of one list
+
+= 0x119BF8 | Moves: marks which bones change left and right in a mirrored move
+Only for models with at least 90 bone numbers, the fighters.
+
+= 0x11A590 | Moves: keeps the pose of now as the start of the mixing
+
+= 0x119F50 | Moves: ties every line of keys of a move to its bone
+
+= 0x11A860 | Moves: gets all bones of a player ready
+
+= 0x11ACC8 | Moves: plays one frame
+Goes through all bones, gets the keys for the time now, mirrors and mixes them, then adds the speed to the time.
+
+= 0x11B370 | Moves: gets one value for a time: finds the two keys around it and goes between them
+Before the first key and after the last one it keeps their value.
+
+= 0x11B758 | Moves: mixes a bone that has no keys back to standing still
+
+= 0x11B1E8 | Moves: packs four numbers into 2 bytes each
+
+= 0x11B210 | Moves: unpacks four numbers of 2 bytes each
+
+= 0x11B258 | Moves: goes between two turns, the shorter way
+
+= 0x11B2F0 | Moves: gets a turn between two keys
+Keys that are less than one frame apart are not mixed.
+
+= 0x11B808 | Moves: gets the number of the key for a time
+
+= 0x11B870 | Moves: gets the time of a key
+
+= 0x11B8B0 | Developer text: the move, its time and speed
+
+= 0x11BB48 | Developer text: place of the model
+
+= 0x11BBA8 | Developer picture: draws three arrows for a direction
+
+= 0x11BDC8 | Developer picture: draws the way of a model
+
+= 0x11C100 | Moves: gets a .mot file ready after loading
+The file has the numbers the other way around (big first), so all bytes change places. Places in the file become
+addresses.
+
+= 0x11C0D0 | Moves: changes the order of the bytes of one number
+
+= 0x121080 | Textures: loads a file (.txd) without making it the one in use
+
+= 0x121158 | Textures: saves the textures of a file as _ps2.txd, for the developers
+
+= 0x121198 | Textures: sets everything up at the start
+
+= 0x1211D8 | Textures: puts the settings back at the end
+
+= 0x121518 | Textures: finds one by its name; the name can have more after it
+
+= 0x121210 | Textures: reads what comes after the name: a number, and a letter for the way of drawing
+
+= 0x121358 | Textures: finds the smaller copies of a texture for far away
+
+= 0x121598 | Textures: loads a loose picture (.png), only for the developers
+
+= 0x121688 | Textures: sets how they look from near and far
+
+= 0x121918 | Names: changes the ending of a file name
+
+= 0x122160 | Draws a picture that fills the whole screen
+
+= 0x122D10 | Draws a picture at a place on the screen
+
+= 0x122E60 | Second cameras: makes one with its own picture, for shadows
+
+= 0x122FB0 | Second cameras: turns one
+
+= 0x123070 | Second cameras: draws a model into the picture
+
+= 0x123158 | Second cameras: frees a picture; behind it two functions that make a picture softer
+
+= 0x123568 | Shadows: puts a triangle of the shadow on the floor
+
+= 0x123A48 | Shadows: draws the shadow on a part of the floor
+
+= 0x123EB0 | Drawing: sets how a color is mixed with what is there: normal, brighter, darker
+
+= 0x123F18 | Drawing: the same settings as one number, with how strong
+
+= 0x123F98 | Drawing: sets the way of drawing for the four kinds of mixing
+
+= 0x1242A0 | Draws a ball out of lines, for the developers
+
+= 0x1245B8 | Draws three lines for the directions, for the developers
+
+= 0x124850 | Draws a box out of lines, for the developers
+
+= 0x124968 | Draws a line, for the developers
+
+= 0x124A70 | Draws a line that gets weaker, for the developers
+
+= 0x124AF8 | Fills the screen with one color
+a0 = color with how strong in the top byte.
+
+= 0x124C70 | Draws a picture over the whole screen, moved and sized
+
+= 0x125118 | Fades: sets the color
+
+= 0x125148 | Fades: stops
+
+= 0x125168 | Fades: sets the color of the flash
+
+= 0x125180 | Fades: flashes the screen
+a0 = frames until it starts, a1 = frames until it is gone.
+
+= 0x1251B0 | Fades: sets the color of the ghost picture
+
+= 0x1251D0 | Fades: draws the last picture over the new one, for a number of frames
+This makes everything that moves leave a trail.
+
+= 0x1251F8 | Fades: the same, and it gets weaker
+a0 = frames until it starts, a1 = frames until it is gone.
+
+= 0x125228 | Fades: tells if the screen is all dark
+
+= 0x125338 | Fades: draws all, once per frame
+
+= 0x125630 | Fades: frees the picture of the last frame
+
+= 0x1FAF08 | Script commands, group 0x13: moves of a model
+0: makes a player
+1: frees a player
+2,3: loads a list of moves (.mot)
+4: plays one frame
+5: starts a move
+6: waits until the move is at its end
+8: writes the time for the developers
+9: copies players
+10: gets a move by its number
+11: finds a bone
+12: waits until the move is at a frame
+13: sets the time of the mixing, in frames
+14: starts a move out of the lists of another player
+15: changes left and right
+16,17: frees lists of moves
+18: finds a bone, with left and right changed if the move is mirrored
+19: gets the place of a bone, with left and right changed if the move is mirrored
+22: tells which list has a move
+23: tells which list of another player has a move
+
+= 0x124FD8 | Fades the screen in
+a0 = frames until it starts, a1 = frames.

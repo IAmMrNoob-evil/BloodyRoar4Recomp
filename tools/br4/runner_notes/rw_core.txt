@@ -1,0 +1,664 @@
+# RenderWare: the core: letters, files, matrix, memory, camera, start and end, bones, pictures, textures.
+
+= 0x283DB0 | Letters (RtCharset): makes one flat shape for each letter of a text
+
+= 0x284180 | Letters: writes a text right away (RtCharsetPrint)
+
+= 0x284418 | Letters: draws all texts that were kept (RtCharsetBufferFlush)
+
+= 0x284570 | Letters: keeps a text to draw it later (RtCharsetPrintBuffered)
+
+= 0x284740 | Letters: writes a text at a place
+
+= 0x284760 | Letters (RtCharset): paints the small picture with all letters
+
+= 0x284940 | Letters: sets the two colours (RtCharsetSetColors)
+
+= 0x284AD0 | Letters: makes the picture with all letters (RtCharsetCreate)
+
+= 0x284C30 | Letters: start: memory for texts that wait (RtCharsetOpen)
+
+= 0x284CC0 | Letters: end (RtCharsetClose)
+
+= 0x284D20 | Letters: how large they are (RtCharsetGetDesc)
+
+= 0x284DF0 | Letters: frees the picture (RtCharsetDestroy)
+
+= 0x284E70 | Letters (RtCharset): works out rows and columns of the picture
+
+= 0x285138 | Collision: does a ball touch a triangle (RtIntersectionSphereTriangle)
+
+= 0x285938 | Collision: does a box touch a triangle (RtIntersectionBBoxTriangle)
+
+= 0x286EA8 | Files: tells if a kind of block has other blocks inside
+RenderWare's files are made of blocks. Each begins with 12 bytes: kind, length, version.
+
+= 0x286EF0 | Files: goes on to the next block of a kind (RwStreamFindChunk)
+
+= 0x287310 | Files: writes the beginning of a block: kind, length, version
+
+= 0x287368 | Files: writes numbers with a point (RwStreamWriteReal)
+
+= 0x287400 | Files: writes whole numbers of 4 bytes (RwStreamWriteInt32)
+
+= 0x287428 | Files: writes whole numbers of 2 bytes (RwStreamWriteInt16)
+
+= 0x287450 | Files: reads numbers with a point (RwStreamReadReal)
+
+= 0x2874A0 | Files: reads whole numbers of 4 bytes (RwStreamReadInt32)
+
+= 0x2874F0 | Files: reads whole numbers of 2 bytes (RwStreamReadInt16)
+
+= 0x287578 | Files: reads the beginning of a block (RwStreamReadChunkHeaderInfo)
+
+= 0x2876C8 | Errors: gives the number of an error back
+
+= 0x287708 | Errors: start
+
+= 0x287738 | Errors: end
+
+= 0x287750 | Errors: gets the last one and forgets it (RwErrorGet)
+
+= 0x287790 | Errors: remembers the first one (RwErrorSet)
+
+= 0x2877F8 | File functions: puts in the ones of the C library
+
+= 0x287890 | File functions: end, nothing to do
+
+= 0x287898 | File functions: gets the table, so a program can put in its own (RwOsGetFileInterface)
+
+= 0x2878A8 | File functions: tells if a file is there
+
+= 0x287900 | Flat drawing: depth of the nearest place (RwIm2DGetNearScreenZ)
+
+= 0x287910 | Flat drawing: depth of the farthest place (RwIm2DGetFarScreenZ)
+
+= 0x287920 | Drawing settings: gets one (RwRenderStateGet)
+
+= 0x287948 | Drawing settings: sets one (RwRenderStateSet)
+
+= 0x2879D0 | Flat drawing: one triangle (RwIm2DRenderTriangle)
+
+= 0x2879F8 | Flat drawing: a row of triangles or lines (RwIm2DRenderPrimitive)
+
+= 0x287A20 | Flat drawing: the same, with a list of point numbers (RwIm2DRenderIndexedPrimitive)
+
+= 0x287A48 | Matrix (RwMatrix): multiplies two, the plain way
+
+= 0x287CA8 | Matrix (RwMatrix): makes its three directions 1 long and square to each other
+
+= 0x288168 | Matrix (RwMatrix): works out the one that undoes it
+
+= 0x288398 | Matrix (RwMatrix): finds the axis for half a turn
+
+= 0x288510 | Matrix: finds axis, angle and middle of a turn (RwMatrixQueryRotate)
+
+= 0x2887E8 | Matrix: looks if it is a plain turn or nothing at all (RwMatrixOptimize)
+
+= 0x288A08 | Matrix (RwMatrix): makes a turn around an axis
+
+= 0x288C90 | Matrix: makes the one that undoes it (RwMatrixInvert)
+
+= 0x288E08 | Matrix: makes larger or smaller (RwMatrixScale)
+The last number says how it mixes: 0 = instead of the old one, 1 = before it, 2 = after it. The same for moving and turning.
+
+= 0x289048 | Matrix: moves (RwMatrixTranslate)
+
+= 0x289238 | Matrix: sets how exact a turn must be; behind it: how large its store is
+
+= 0x289278 | Matrix: frees one (RwMatrixDestroy)
+
+= 0x2892B0 | Matrix: makes one that does nothing (RwMatrixCreate)
+
+= 0x289338 | Matrix: multiplies two (RwMatrixMultiply)
+
+= 0x2893B8 | Matrix: mixes in another one (RwMatrixTransform)
+
+= 0x289578 | Matrix: makes it clean after many turns (RwMatrixOrthoNormalize)
+
+= 0x289598 | Matrix: turns around an axis (RwMatrixRotate)
+
+= 0x2896B0 | Matrix: somebody changed it: forget what was known about it (RwMatrixUpdate)
+
+= 0x2896D0 | Matrix (RwMatrix): the number that says if it mirrors or how much it stretches
+
+= 0x289750 | Matrix (RwMatrix): how far its directions are from 1 long
+
+= 0x2897F8 | Matrix (RwMatrix): how far its directions are from square
+
+= 0x289960 | Matrix (RwMatrix): sets which function multiplies
+
+= 0x289990 | Matrix (RwMatrix): start
+
+= 0x289A40 | Matrix (RwMatrix): end
+
+= 0x289AA8 | Memory, stores of equal pieces: makes one (RwFreeListCreate)
+
+= 0x289DD8 | Memory, stores of equal pieces: makes one and gets some memory right away
+
+= 0x28A118 | Memory, stores of equal pieces: takes a piece (RwFreeListAlloc)
+
+= 0x28A3B8 | Memory, stores of equal pieces: gives a piece back (RwFreeListFree)
+
+= 0x28A780 | Memory, stores of equal pieces: frees one (RwFreeListDestroy)
+
+= 0x28AA38 | Memory, stores of equal pieces: calls a function for each piece in use (RwFreeListForAllUsed)
+
+= 0x28AC88 | Memory, stores of equal pieces: end: frees all
+
+= 0x28ACD8 | Memory, stores of equal pieces: start
+
+= 0x28ADD8 | Memory, stores of equal pieces: sets if memory is taken early
+
+= 0x28ADE0 | Memory, stores of equal pieces: gives all its memory back
+
+= 0x28AEA0 | Memory, stores of equal pieces: makes the store for the stores
+
+= 0x28B1D8 | Memory: gets some and sets it to 0
+
+= 0x28B228 | Memory for lists of this frame (RwResources): start: gets the whole block
+Here the lists for the graphics chip live. When it is full, the ones not used for the longest time are thrown away.
+
+= 0x28B358 | Memory for lists of this frame: takes a piece (RwResourcesAllocateResEntry)
+
+= 0x28B640 | Memory for lists of this frame: throws everything away (RwResourcesEmptyArena)
+
+= 0x28B7C8 | Memory for lists of this frame: frees a piece (RwResourcesFreeResEntry)
+
+= 0x28B868 | Memory for lists of this frame (RwResources): a frame is over: all pieces are old now
+
+= 0x28B8F0 | Memory for lists of this frame (RwResources): end
+
+= 0x28B968 | Files (RwStream): opens one by a pointer, by name, or in memory
+
+= 0x28BBF0 | Files: reads bytes (RwStreamRead)
+
+= 0x28BD90 | Files: writes bytes (RwStreamWrite)
+
+= 0x28BF80 | Files: goes on by some bytes (RwStreamSkip)
+
+= 0x28C0D8 | Files: opens one (RwStreamOpen)
+
+= 0x28C180 | Files: closes one (RwStreamClose)
+
+= 0x28C298 | Files (RwStream): start
+
+= 0x28C308 | Files (RwStream): end
+
+= 0x28C360 | Added parts (RwPluginRegistry): reads what they saved in a file
+Every kind of object can get more room for added parts (plugins). This list keeps where each part has its room and which functions it needs.
+
+= 0x28C4F0 | Added parts (RwPluginRegistry): sets how one is read, written and how large it is
+
+= 0x28C530 | Added parts (RwPluginRegistry): sets a function that always runs after reading
+
+= 0x28C568 | Added parts (RwPluginRegistry): sets what happens with the number for a way of drawing
+
+= 0x28C5A0 | Added parts (RwPluginRegistry): writes what they save
+
+= 0x28C6E0 | Added parts (RwPluginRegistry): jumps over what they saved
+
+= 0x28C788 | Added parts (RwPluginRegistry): how many bytes they save
+
+= 0x28C800 | Added parts (RwPluginRegistry): runs the function for the number of a way of drawing
+
+= 0x28C870 | Added parts (RwPluginRegistry): end: forgets all
+
+= 0x28C9A0 | Added parts (RwPluginRegistry): adds one, tells where its room is
+
+= 0x28CCF8 | Added parts (RwPluginRegistry): start
+
+= 0x28CD50 | Added parts (RwPluginRegistry): sets how much room there may be
+
+= 0x28CD98 | Added parts (RwPluginRegistry): where the room of one is, -1 if it is not there
+
+= 0x28CDC8 | Added parts (RwPluginRegistry): a new object: runs all their starts
+
+= 0x28CE60 | Added parts (RwPluginRegistry): an object is freed: runs all their ends
+
+= 0x28CEC0 | Added parts (RwPluginRegistry): an object is copied: runs all their copies
+
+= 0x28CF30 | Added parts (RwPluginRegistry): empties one list
+
+= 0x28CF78 | Added parts (RwPluginRegistry): start of one without a function
+
+= 0x28CF80 | Added parts (RwPluginRegistry): end of one without a function
+
+= 0x28CF88 | Added parts (RwPluginRegistry): copy of one without a function
+
+= 0x28CF90 | Directions: makes one 1 long, tells how long it was (RwV3dNormalize)
+
+= 0x28D058 | Directions: how long one is (RwV3dLength)
+
+= 0x28D158 | Places: moves and turns many with a matrix (RwV3dTransformPoints)
+
+= 0x28D198 | Directions: turns many with a matrix (RwV3dTransformVectors)
+
+= 0x28D1D8 | Directions: 1 divided by how long it is
+
+= 0x28D258 | Places and directions (RwV3d): start
+
+= 0x28D298 | Places and directions (RwV3d): end
+
+= 0x28D2B0 | Places and directions (RwV3d): sets which functions move and turn
+
+= 0x28D2E8 | Places (RwV3d): moves and turns many, the plain way
+
+= 0x28D500 | Directions (RwV3d): turns many, the plain way
+
+= 0x28D6D0 | Memory in one block (RwHeap): takes a piece
+
+= 0x28DB80 | Memory in one block (RwHeap): makes it
+
+= 0x28DBD8 | Memory in one block (RwHeap): end, nothing to do; behind it: takes a piece and sets it to 0
+
+= 0x28DC30 | Memory in one block (RwHeap): frees a piece, joins it with free neighbours
+
+= 0x28DDA8 | Box around places: works it out (RwBBoxCalculate)
+
+= 0x28DE98 | Box around places: begins with one place (RwBBoxInitialize)
+
+= 0x28DED0 | Box around places: makes it larger for one more (RwBBoxAddPoint); behind it: is a place inside
+
+= 0x28DFF8 | Camera, files: reads one (RwCameraStreamRead)
+
+= 0x28E110 | Camera, files: sets how added parts are read and written
+
+= 0x28E170 | Camera, files: how many bytes one takes (RwCameraStreamGetSize)
+
+= 0x28E198 | Camera, files: writes one (RwCameraStreamWrite)
+
+= 0x28E340 | Bones, files: writes a whole tree (rwFrameList)
+
+= 0x28E630 | Bones, files: reads a whole tree (rwFrameList)
+
+= 0x28E930 | Bones, files: sets how added parts are read and written
+
+= 0x28E990 | Bones, files: makes a list out of the tree
+
+= 0x28EA80 | Bones, files: which number a bone has in the list
+
+= 0x28EAC0 | Bones, files: frees the list
+
+= 0x28EB00 | Bones, files: how many bytes the tree takes
+
+= 0x28EB98 | Bones, files: puts a bone and its children into the list
+
+= 0x28EBF0 | Files: reads a word
+
+= 0x28EFD8 | Texture, files: writes name and settings of one (RwTextureStreamWrite)
+
+= 0x28F218 | Texture, files: reads name and settings, then looks for the picture (RwTextureStreamRead)
+
+= 0x28F438 | Textures, files: writes a whole .txd (RwTexDictionaryStreamWrite)
+
+= 0x28F580 | Textures, files: reads a whole .txd (RwTexDictionaryStreamRead)
+
+= 0x28F848 | Files: how many bytes a word takes
+
+= 0x28F880 | Files: writes a word
+
+= 0x28F920 | Texture, files: sets how added parts are read and written
+
+= 0x28F980 | Texture, files: how many bytes name and settings take (RwTextureStreamGetSize)
+
+= 0x28FA88 | Textures, files: how many bytes a whole .txd takes; behind it: small readers
+
+= 0x28FBD8 | Textures, files: adds the bytes of one texture
+
+= 0x28FC68 | Textures, files: counts one texture
+
+= 0x28FC80 | Textures, files: writes one texture with its picture
+
+= 0x28FD58 | Textures, files: frees one texture
+
+= 0x28FD80 | Camera: works out the edges of what it sees, for a camera where far things are small
+
+= 0x290648 | Camera: works out the matrix for the picture, for a camera where far things are small
+
+= 0x290820 | Camera: works out the edges of what it sees, for a camera where all things keep their size
+
+= 0x290D60 | Camera: works out the matrix for the picture, for a camera where all things keep their size
+
+= 0x290F38 | Camera: makes one (RwCameraCreate); behind it: copies one
+
+= 0x291240 | Camera: begins to draw (RwCameraBeginUpdate)
+
+= 0x291260 | Camera: ends drawing (RwCameraEndUpdate)
+
+= 0x291280 | Camera: clears picture or depth with one colour (RwCameraClear)
+
+= 0x2912B8 | Camera: shows the finished picture (RwCameraShowRaster)
+
+= 0x2912F8 | Camera: frees one (RwCameraDestroy)
+
+= 0x291358 | Camera: moves the middle of the picture (RwCameraSetViewOffset)
+
+= 0x2913A0 | Camera: sets how wide and high it sees (RwCameraSetViewWindow)
+
+= 0x291408 | Camera: sets if far things look smaller (RwCameraSetProjection)
+
+= 0x291528 | Camera: sets the nearest distance it draws (RwCameraSetNearClipPlane)
+
+= 0x291600 | Camera: sets the farthest distance it draws (RwCameraSetFarClipPlane)
+
+= 0x2916D8 | Camera: adds room for something new to all cameras (RwCameraRegisterPlugin)
+
+= 0x291750 | Camera: is a ball in the picture: outside, on the edge, inside (RwCameraFrustumTestSphere)
+
+= 0x2917D8 | Camera (RwCamera): end
+
+= 0x291840 | Camera (RwCamera): start
+
+= 0x2918B8 | Camera (RwCamera): it moved: works out matrix and edges again
+
+= 0x291928 | Camera (RwCamera): the usual end of drawing
+
+= 0x291980 | Camera (RwCamera): the usual begin of drawing: first all bones that moved
+
+= 0x2919E0 | Start and end: adds all basic parts of the library
+
+= 0x291CB0 | Start and end: which kind of picture is on (RwEngineGetCurrentVideoMode)
+
+= 0x291D20 | Start and end: sets the kind of picture (RwEngineSetVideoMode)
+
+= 0x291ED0 | Start and end: stops the library (RwEngineStop)
+
+= 0x291F98 | Start and end: starts the library (RwEngineStart)
+
+= 0x2920A8 | Start and end: closes the library (RwEngineClose)
+
+= 0x292130 | Start and end: opens the library (RwEngineOpen)
+
+= 0x292280 | Start and end: very first step: memory, C functions, lists (RwEngineInit)
+
+= 0x2923D8 | Start and end: adds a part to the library (RwEngineRegisterPlugin)
+
+= 0x292418 | Start and end: where the room of a part is (RwEngineGetPluginOffset)
+
+= 0x292440 | Start and end: very last step (RwEngineTerm)
+
+= 0x2925D0 | Start and end: tells about one kind of picture (RwEngineGetVideoModeInfo)
+
+= 0x292658 | Start and end: asks the part for the graphics chip, with answers if it has none
+
+= 0x292760 | Start and end: how far the start is
+
+= 0x292768 | Memory: takes a piece without the stores
+
+= 0x292790 | Memory: frees a piece without the stores
+
+= 0x2927C8 | Bones (RwFrame): copies one with all its children
+RenderWare calls a bone a frame: a place with a matrix that hangs on another one. Also cameras and lights hang on one.
+
+= 0x292910 | Bones (RwFrame): start of a new one: no parent, no child, matrix that does nothing
+
+= 0x2929E8 | Bones: calls a function for everything that hangs on one (RwFrameForAllObjects)
+
+= 0x292A60 | Bones: moves one (RwFrameTranslate)
+
+= 0x292AE0 | Bones: turns one (RwFrameRotate)
+
+= 0x292B60 | Bones: sizes one (RwFrameScale); behind it: mixes in a matrix, cleans it, copies a tree
+
+= 0x292E60 | Bones: frees one with all its children (RwFrameDestroyHierarchy)
+
+= 0x292F08 | Bones: calls a function for each child (RwFrameForAllChildren)
+
+= 0x292F78 | Bones: takes one off its parent (RwFrameRemoveChild)
+
+= 0x293070 | Bones: hangs one on another (RwFrameAddChild)
+
+= 0x293180 | Bones: gets the topmost one (RwFrameGetRoot)
+
+= 0x293188 | Bones: gets the matrix in the world (RwFrameGetLTM)
+
+= 0x2931C8 | Bones: tells that one moved (RwFrameUpdateObjects)
+
+= 0x293238 | Bones: makes one (RwFrameCreate)
+
+= 0x293360 | Bones: frees one (RwFrameDestroy)
+
+= 0x2934C0 | Bones: did the tree move since it was last worked out (RwFrameDirty)
+
+= 0x2934D0 | Bones: how many in the tree (RwFrameCount)
+
+= 0x293550 | Bones: adds room for something new to all bones (RwFrameRegisterPlugin)
+
+= 0x2935C8 | Bones (RwFrame): copies a tree of a model
+
+= 0x293610 | Bones (RwFrame): ties a copied tree together
+
+= 0x2936A0 | Bones (RwFrame): end
+
+= 0x293708 | Bones (RwFrame): start
+
+= 0x293788 | Bones (RwFrame): sets the topmost one for all children
+
+= 0x2937E0 | Bones (RwFrame): frees all children
+
+= 0x293888 | Pictures in memory (RwImage): start
+
+= 0x293A08 | Pictures in memory (RwImage): end; behind it: adds kinds of files
+
+= 0x293DE0 | Pictures in memory: makes "how see-through" out of the brightness (RwImageMakeMask)
+
+= 0x294008 | Pictures in memory: puts "how see-through" of one onto another (RwImageApplyMask)
+
+= 0x2944C8 | Pictures in memory (RwImage): tries a file name in all folders
+
+= 0x2947B0 | Pictures in memory: finds out the kind of a file (RwImageFindFileType)
+
+= 0x294A60 | Pictures in memory: loads one, with a second one for see-through (RwImageReadMaskedImage)
+
+= 0x294C20 | Pictures in memory (RwImage): copies the dots into another depth; behind it: reads one from a block
+
+= 0x295238 | Pictures in memory: makes the brightness fit the screen (RwImageGammaCorrect)
+
+= 0x295460 | Pictures in memory: makes one (RwImageCreate)
+
+= 0x2954F8 | Pictures in memory: frees one (RwImageDestroy)
+
+= 0x295568 | Pictures in memory: gets memory for the dots (RwImageAllocatePixels)
+
+= 0x295670 | Pictures in memory: frees that memory (RwImageFreePixels)
+
+= 0x2956C0 | Pictures in memory: copies one (RwImageCopy)
+
+= 0x2958C0 | Pictures in memory: gets the list of folders (RwImageGetPath)
+
+= 0x2958D8 | Pictures in memory: sets the list of folders (RwImageSetPath)
+
+= 0x295A58 | Pictures in memory: sets the brightness curve (RwImageSetGamma); behind it: added parts
+
+= 0x295D30 | Pictures in memory (RwImage): looks for the smaller copies of a file; behind it: writes one into a block
+
+= 0x295F98 | Pictures in memory (RwImage): a folder was tried: is the file there
+
+= 0x295FF8 | Pictures in memory (RwImage): a folder was tried: loads the file with a known ending
+
+= 0x296230 | Pictures in memory: makes one out of a picture for the chip (RwImageSetFromRaster)
+
+= 0x296298 | Pictures for the chip: fills one with a picture in memory (RwRasterSetFromImage); behind it: loads one
+
+= 0x2964C0 | Pictures in memory: finds the kind of picture for the chip that fits (RwImageFindRasterFormat)
+
+= 0x296568 | Pictures for the chip (RwRaster): start
+
+= 0x296648 | Pictures for the chip: makes one: width, height, depth, kind (RwRasterCreate)
+
+= 0x296740 | Pictures for the chip: frees one (RwRasterDestroy); behind it: where a part begins
+
+= 0x2967C8 | Pictures for the chip: how many smaller copies (RwRasterGetNumLevels)
+
+= 0x296818 | Pictures for the chip: makes one a part of another (RwRasterSubRaster)
+
+= 0x2968F8 | Pictures for the chip: draws one onto the current one (RwRasterRender)
+
+= 0x296938 | Pictures for the chip: draws one in another size (RwRasterRenderScaled)
+
+= 0x296970 | Pictures for the chip: sets the one that is drawn on, keeps the old one (RwRasterPushContext)
+
+= 0x2969E8 | Pictures for the chip: goes back to the old one (RwRasterPopContext); behind it: gets it, clears it
+
+= 0x296B28 | Pictures for the chip: shows one on the television (RwRasterShowRaster)
+
+= 0x296B90 | Pictures for the chip: lets a program read or write the dots (RwRasterLock)
+
+= 0x296BD0 | Pictures for the chip: ends that (RwRasterUnlock)
+
+= 0x296C10 | Pictures for the chip: lets a program read or write the list of colours (RwRasterLockPalette)
+
+= 0x296C48 | Pictures for the chip: ends that (RwRasterUnlockPalette)
+
+= 0x296C90 | Pictures for the chip: adds room for something new to all (RwRasterRegisterPlugin)
+
+= 0x296D08 | Pictures for the chip (RwRaster): end
+
+= 0x296D70 | Pictures in memory, other size: mixes the dots of one row
+
+= 0x297070 | Pictures in memory, other size: mixes some rows into one dot
+
+= 0x2972F0 | Pictures in memory: changes the size (RwImageResample)
+
+= 0x297638 | Pictures in memory: makes a copy in another size (RwImageCreateResample)
+
+= 0x297750 | Bones, before drawing: works out a tree that moved, with everything that hangs on it
+
+= 0x297930 | Bones, before drawing: works out all trees that moved
+
+= 0x297998 | Bones, before drawing: works out only the matrices of one tree
+
+= 0x297A60 | Bones, before drawing: goes through the children: matrix, then what hangs on them
+
+= 0x297B28 | Bones, before drawing: goes through the children: only what hangs on them
+
+= 0x297BB0 | Bones, before drawing: goes through the children: only matrices
+
+= 0x297C38 | Texture (RwTexture): brings all smaller copies down to one list of colours
+
+= 0x297FC8 | Texture (RwTexture): loads the smaller copies from files
+
+= 0x2983F8 | Texture (RwTexture): loads a picture without smaller copies
+
+= 0x298670 | Texture (RwTexture): loads a picture with smaller copies
+
+= 0x298D50 | Texture (RwTexture): makes the smaller copies
+
+= 0x299310 | Texture: finds one by its name, or loads it (RwTextureRead)
+First it asks the function that looks in what is loaded, then the one that loads.
+
+= 0x299458 | Texture (RwTexture): end
+
+= 0x2995F0 | Texture (RwTexture): start
+
+= 0x2997D8 | Texture: sets if smaller copies are used (RwTextureSetMipmapping)
+
+= 0x2997F8 | Texture: are smaller copies used (RwTextureGetMipmapping)
+
+= 0x299810 | Texture: sets if smaller copies are made by the library (RwTextureSetAutoMipmapping)
+
+= 0x299830 | Texture: does the library make them (RwTextureGetAutoMipmapping)
+
+= 0x299848 | Texture: sets the function that makes smaller copies
+
+= 0x299868 | Texture: gets the function that makes smaller copies
+
+= 0x299880 | Texture: sets the function that makes the file names of smaller copies
+
+= 0x2998A0 | Texture: gets the function that makes those names
+
+= 0x2998B8 | Texture (RwTexture): makes the file name of a smaller copy
+
+= 0x2998F8 | Texture: makes the smaller copies of a picture; behind it: both switches again
+
+= 0x299968 | Texture: gets the function that loads one (RwTextureGetReadCallBack)
+
+= 0x299980 | Texture: sets the function that loads one; behind it: the same for the one that looks for one
+
+= 0x2999D8 | Texture: sets the name (RwTextureSetName)
+
+= 0x299A78 | Texture: sets the name of the see-through picture (RwTextureSetMaskName)
+
+= 0x299B28 | Textures: makes an empty collection, the inside of a .txd (RwTexDictionaryCreate)
+
+= 0x299BD8 | Textures: frees a collection with all in it (RwTexDictionaryDestroy)
+
+= 0x299C88 | Texture: makes one out of a picture for the chip (RwTextureCreate)
+
+= 0x299D08 | Texture: frees one when nobody uses it any more (RwTextureDestroy)
+
+= 0x299DB8 | Texture: gives it another picture (RwTextureSetRaster)
+
+= 0x299E08 | Textures: puts one into a collection (RwTexDictionaryAddTexture); behind it: takes one out
+
+= 0x299E90 | Textures: looks for a name in a collection (RwTexDictionaryFindNamedTexture)
+
+= 0x299F80 | Textures: gets the collection that is used now (RwTexDictionaryGetCurrent)
+
+= 0x299F98 | Textures: sets the collection that is used now (RwTexDictionarySetCurrent)
+
+= 0x299FB8 | Textures: calls a function for each in a collection (RwTexDictionaryForAllTextures)
+
+= 0x29A028 | Textures: calls a function for each collection (RwTexDictionaryForAllTexDictionaries)
+
+= 0x29A0A0 | Texture: adds room for something new to all textures and collections
+
+= 0x29A190 | Texture (RwTexture): usual name of a smaller copy: name, "m" and its number
+
+= 0x29A230 | Texture (RwTexture): the usual function that loads one
+
+= 0x29A278 | Texture (RwTexture): the usual function that looks for one: the current collection, or all
+
+= 0x29A300 | Bones (RwFrame): hangs a camera, light or piece of a model on a bone
+
+= 0x29A370 | Bones (RwFrame): takes such a thing off its bone
+
+= 0x29A3A0 | Fewer colours: puts the colours of a picture into the tree
+Brings a picture with many colours down to 16 or 256. The colours go into a tree with 16 ways at each step, and the tree is then cut into as many boxes as there may be colours.
+
+= 0x29AAA0 | Fewer colours: adds the colours of a branch up
+
+= 0x29ACF8 | Fewer colours: counts what is inside a box
+
+= 0x29AFB0 | Fewer colours: looks for the best place to cut a box
+
+= 0x29B600 | Fewer colours: cuts a box in two
+
+= 0x29B7E8 | Fewer colours: makes the list of colours
+
+= 0x29C0A0 | Fewer colours: gives each dot its number in the list
+
+= 0x29C738 | Fewer colours: start: memory for the tree
+
+= 0x29C890 | Fewer colours: end
+
+= 0x29C9C8 | Fewer colours: counts the branches with few colours
+
+= 0x29CAC8 | Fewer colours: fills the list out of the tree
+
+= 0x29CC68 | Fewer colours: goes down the tree to a colour
+
+= 0x29CCB0 | Fewer colours: frees the tree
+
+= 0x2C23C0 | Text functions (RwString): start
+
+= 0x2C23D8 | Text functions (RwString): end
+
+= 0x2C23F0 | Text functions (RwString): puts in the ones of the C library
+
+= 0x2C24F8 | Text functions (RwString): nothing to do
+
+= 0x2C2500 | Text functions (RwString): compares two texts, large and small letters are the same
+
+= 0x2C2570 | Text functions (RwString): makes all letters large
+
+= 0x2C25B8 | Text functions (RwString): makes all letters small
+
+= 0x2C2600 | Text functions (RwString): finds the first of a letter
+
+= 0x2C2638 | Text functions (RwString): finds the last of a letter
+
+= 0x2C2670 | Text functions (RwString): is it a whole path with a drive or a slash
+
+= 0x2C26C0 | Pictures in memory (RwImage): looks at all dots: nothing see-through, only fully, or in steps

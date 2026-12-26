@@ -1,0 +1,361 @@
+# What everything uses: numbers, directions, memory, tasks, files, the graphics library's start.
+
+= 0x100008 | Start of the program: clears everything and calls the main program
+
+= 0x100220 | Start of the program: ends the program
+
+= 0x100384 | Main program: a piece of it, before the first screen
+
+= 0x1003A0 | Main program: screen 1, plays the first video
+
+= 0x1003B8 | Main program: screen 2, plays the second video
+
+= 0x1003D4 | Main program: runs a screen
+
+= 0x1003EC | Main program: runs screen kind 1
+
+= 0x1003FC | Main program: runs screen kind 2, then goes to screen 0
+
+= 0x100410 | Main program: runs screen kind 6
+
+= 0x100424 | Main program: runs screen kind 3
+
+= 0x100434 | Main program: runs the game session, then the end of it
+After it the number at 0x3EE768 says which test program to run, if any.
+
+= 0x101368 | Options: puts all back to their first values
+
+= 0x1014B8 | Options: puts the values of the match back to their first values
+
+= 0x101518 | Demo: the task that shows a fight between two computers when nobody presses anything
+
+= 0x101EA8 | Start: starts the disc, the memory card, the controllers and the graphics of the console
+
+= 0x102080 | Memory: gets all free memory of the console and makes the two stores in it
+15 MB for the graphics library (0x3EDED0), the rest for the game (0x3EDEB8).
+
+= 0x102150 | Start: makes the tables for sine, cosine and angles
+One full circle is 65536. The table at 0x3EDE84 has 16384 places.
+
+= 0x1023D8 | Numbers: looks up an angle in the table
+
+= 0x102438 | Numbers: gets the direction of x and y, 65536 is a full circle
+
+= 0x102598 | Random: gets the next number, 0 to 65535
+The last number is at 0x3EDE90. The same start gives the same numbers.
+
+= 0x1025E8 | Random: gets a number from a0 up to a1
+
+= 0x102648 | Random: gets a number with a point, 0 to 1
+
+= 0x1026A8 | Random: gets a number with a point, between two
+
+= 0x102788 | Random: sets the start number. The second part writes a place for the developers
+
+= 0x102848 | Developer text: writes a matrix
+
+= 0x102960 | Developer text: writes three numbers
+
+= 0x1029E0 | Developer text: writes three angles, in degrees
+
+= 0x102B18 | Developer text: writes four numbers, also as angles
+
+= 0x102D20 | Developer text: writes a matrix with four numbers in a row
+
+= 0x102E78 | Directions: mirrors a direction, like light on a wall
+
+= 0x102F18 | Directions: gets the angle seen from above
+
+= 0x102F38 | Directions: gets the angle up or down
+
+= 0x102F70 | Directions: gets both angles, and makes the direction one long
+
+= 0x103060 | Directions: makes a direction out of two angles
+
+= 0x103150 | Matrix: turns around the first axis
+
+= 0x103240 | Matrix: turns around the second axis
+
+= 0x103330 | Matrix: turns around the third axis; the second part turns around all three
+
+= 0x103580 | Graphics: sets the function that runs when the picture is ready
+
+= 0x1035A8 | Graphics: shows the picture that is ready
+
+= 0x1035D0 | Graphics: makes an empty world, 300 wide
+
+= 0x103618 | Graphics: frees a camera and its pictures
+
+= 0x103698 | Graphics: makes a camera and its pictures
+
+= 0x1037C8 | Graphics: closes the graphics library
+
+= 0x1038E0 | Graphics: gets the color of the background
+
+= 0x1039B8 | Memory: makes a store out of a piece of memory
+
+= 0x103FC8 | Memory: counts the pieces of a store that are in use. The second part draws the store for the developers
+
+= 0x104348 | Memory: saves a piece as a file, for the developers
+
+= 0x1044A8 | Lists: links N free places to each other
+
+= 0x1047B0 | Tasks of effects: puts one into the row, with room for its data
+
+= 0x104830 | Tasks of effects: puts one into the row, behind others of its kind
+
+= 0x1048B0 | Tasks: clears the rows
+
+= 0x104910 | Tasks: clears all 30 rows
+
+= 0x104948 | Tasks: runs all once, calls the function of each one
+
+= 0x1049F8 | Tasks: tells all in one row to end
+
+= 0x104A48 | Tasks: tells all in some rows to end
+
+= 0x104B20 | Tasks: counts one more answer to a message
+
+= 0x104BA8 | Tasks: tells the ones in some rows something, until enough have answered
+
+= 0x104DF0 | Tasks: tells the ones in one row something, until enough have answered
+
+= 0x105078 | Tasks: the function of a task that ends itself; more small helpers for tasks
+
+= 0x1051F0 | Tasks: counts the ones in one row
+
+= 0x105228 | Tasks: counts all
+
+= 0x105248 | Tasks: counts the ones that run
+
+= 0x1052A8 | Tasks: finds the last one that runs
+
+= 0x1052E0 | Tasks: takes the last one out
+
+= 0x105318 | Tasks: ends one and frees its data
+All moving things in stages use it.
+
+= 0x105368 | Tasks: gets the task that some data belongs to
+The data starts 16 bytes behind the start of its task.
+
+= 0x105370 | Tasks: puts one before or behind another one; the second part makes a new one
+
+= 0x1057C8 | Developer text: clears its values
+
+= 0x105910 | Developer text: frees the letters
+
+= 0x105D10 | Developer text: sets the place to write, or goes back to the last one
+
+= 0x105D60 | Developer text: sets the size; the second part draws the letters
+
+= 0x105ED8 | Developer text: keeps a text until it is drawn
+
+= 0x106048 | Developer text: writes like printf, second way
+
+= 0x106150 | Developer text: writes like printf, with a list of values
+
+= 0x1061A8 | Developer text: writes on the screen like printf, the text is the fourth value; the first three are not used
+
+= 0x107290 | Developer menus: writes the end of a line
+
+= 0x1072C0 | Developer menus: writes the end of a chosen line
+
+= 0x107828 | Main program: clears its values (0x3EE710)
+
+= 0x107880 | Pause: clears it
+
+= 0x1078C8 | Pause: one step per frame (0x3EFDE0)
+
+= 0x107BE8 | Graphics: sets up its memory for models with bones
+
+= 0x107C60 | Graphics: sets up its memory for models with two pictures
+
+= 0x107D30 | Graphics: starts the graphics library
+The library is RenderWare. This also starts the timer that counts the time.
+
+= 0x1084A8 | Graphics: ends the graphics library and the timer
+
+= 0x1084E8 | Memory for the graphics library: gets a piece
+
+= 0x108510 | Memory for the graphics library: gives a piece back
+
+= 0x108538 | Memory for the graphics library: makes a piece bigger or smaller
+
+= 0x108560 | Memory for the graphics library: gets a piece full of zeros
+
+= 0x1085B0 | Memory for the graphics library: gives it these four functions
+
+= 0x1085F8 | Time: counts on when the timer of the console is full
+
+= 0x108650 | Time: gets the time since the start
+
+= 0x1086C0 | Time: gets the time since the start, in smaller steps
+
+= 0x108D08 | Files: saves a file, only if files come from the PC of the developers
+
+= 0x109240 | Files: tells if a file is there, by its name
+
+= 0x1095E0 | Files: gets the place of a file on the disc
+
+= 0x109AD0 | Disc table: adds the files of another table
+
+= 0x109CC8 | Disc table: tells how many files are in it, -2 if there is none
+
+= 0x109DE8 | Disc table: gets the size of a file; the second part loads one more table (image00.tbl)
+
+= 0x109EA8 | Disc table: adds a loaded table
+
+= 0x109F78 | Disc table: takes out the files of another table
+
+= 0x10A0A8 | Disc table: takes out a loaded table
+
+= 0x10A1A8 | Disc: waits for the next picture
+
+= 0x10A1C8 | Disc: sets how it waits
+
+= 0x10A290 | Disc: waits for N pictures
+
+= 0x10A948 | Kept packs: copies into the store
+
+= 0x10A970 | Kept packs: copies out of the store. The second part adds up all bytes, as a check
+
+= 0x10AAB8 | Kept packs: throws out all
+
+= 0x10ABF8 | Kept packs: throws out one
+
+= 0x10AC70 | Kept packs: gets where one is in memory
+
+= 0x10AC88 | Kept packs: copies a name, the last 15 letters
+
+= 0x10ACE0 | Kept packs: compares a name, the last 15 letters
+
+= 0x10AF98 | Kept packs: puts one on the list
+
+= 0x10B0B0 | Kept packs: tells if one is not there
+
+= 0x10B0D0 | Kept packs: gets the size of one
+
+= 0x10B148 | Kept packs: copies a part of one
+
+= 0x10B360 | Kept packs: goes over all of them and does nothing, a list for the developers that was emptied
+
+= 0x10B3D0 | Loading in the background: clears the list
+
+= 0x10C170 | Loading in the background: copies a name, the last 63 letters
+
+= 0x10C1C8 | Loading in the background: compares a name, the last 63 letters
+
+= 0x10C460 | Packs (.fpk): makes a name empty
+
+= 0x10C538 | Packs (.fpk): changes the ending of a file name
+
+= 0x10CA80 | Packs (.fpk): compares a name, the last 31 letters
+
+= 0x10CF30 | Files of the graphics library: how to open one: read, write or both
+
+= 0x10D028 | Files of the graphics library: opens one
+
+= 0x10D1D8 | Files of the graphics library: opens one, second way
+
+= 0x10D1F8 | Files of the graphics library: closes one
+
+= 0x10D280 | Files of the graphics library: tells if one is there
+
+= 0x10D2E0 | Files of the graphics library: reads, 10 KB at a time
+
+= 0x10D460 | Files of the graphics library: writes
+
+= 0x10D4F0 | Files of the graphics library: goes to a place in the file
+
+= 0x10D628 | Files of the graphics library: tells at what place it is
+
+= 0x10D660 | Files of the graphics library: reads one line of text
+
+= 0x10D770 | Files of the graphics library: writes one line of text
+
+= 0x10D7F8 | Files of the graphics library: tells if it is at the end
+
+= 0x10D818 | Files of the graphics library: gives it the functions of the game
+
+= 0x10D998 | Files of the graphics library: gives it its own functions back
+
+= 0x10DA58 | Files of the graphics library: tells the library about these functions
+
+= 0x10DBA0 | Loaded files: frees all
+
+= 0x10E190 | Loaded files: sets the marks for the files that get loaded next. The second part asks them
+
+= 0x10E3E0 | Loaded files: copies a name, the last 15 letters
+
+= 0x10E438 | Loaded files: compares a name, the last 15 letters
+
+= 0x10E490 | Loaded files: changes the ending of a file name
+
+= 0x10F170 | Loaded files: gets memory for one
+
+= 0x10F1B8 | Loaded files: sets a number that all loads use (0x2FD8F8)
+
+= 0x10F2C0 | Saving: saves textures as _ps2.txd, for the developers
+
+= 0x10F460 | Saving: saves a model as _ps2.dff, for the developers
+
+= 0x10F600 | Saving: saves a stage as _ps2.bsp, for the developers
+
+= 0x10F7A0 | Saving: saves a scene animation, for the developers
+
+= 0x10F830 | Models: clears the list of all models
+
+= 0x10F898 | Models: puts one on the list behind the last chosen one
+
+= 0x10F8D8 | Models: takes one off the list
+
+= 0x10F900 | Models: tells how many there are
+
+= 0x10F910 | Models: gets number N of the list
+
+= 0x10F970 | Models: goes over all of them and does nothing, a list for the developers that was emptied
+
+= 0x10F9B8 | Graphics: puts a light from one world into another
+
+= 0x10FA08 | Graphics: uses another world for the next models
+
+= 0x10FA90 | Graphics: goes back to the world of before
+
+= 0x10FB00 | Graphics: makes a0 the world that is drawn now (0x3EFC98); lights and camera move over to it
+
+= 0x10FBB0 | Models: makes the table of bone numbers
+Without a table in the file, the numbers are the order of the bones.
+
+= 0x10FD60 | Models: finds the highest bone number that is used
+
+= 0x10FDA0 | Models: saves the table of bone numbers, for the developers
+
+= 0x10FE88 | Models: finds the skeleton of a piece
+
+= 0x10FEE0 | Models: finds the skeleton
+
+= 0x10FF10 | Models: looks at what a piece needs for drawing
+
+= 0x102078 | Does nothing
+
+= 0x102958 | Does nothing
+
+= 0x102D18 | Does nothing
+
+= 0x103998 | Does nothing
+
+= 0x1039A0 | Does nothing
+
+= 0x1039A8 | Does nothing
+
+= 0x1039B0 | Does nothing
+
+= 0x105D58 | Does nothing
+
+= 0x108810 | Does nothing
+
+= 0x109628 | Does nothing
+
+= 0x109630 | Does nothing
+
+= 0x10D810 | Does nothing, always gives 0

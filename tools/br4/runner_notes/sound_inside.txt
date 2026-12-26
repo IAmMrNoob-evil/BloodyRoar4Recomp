@@ -1,0 +1,209 @@
+# The inner part of the sound, the video player, and how particles are drawn.
+
+= 0x211688 | Sound: sets a piece of memory to 0
+
+= 0x213C08 | Sound: gives two addresses the sound works with
+
+= 0x213DC0 | Sound: empties a list
+
+= 0x2143C0 | Sound: always 1
+
+= 0x215C08 | Sound chip: waits until it is there, then starts it
+Behind it two small functions send command 512 and 513 to it.
+
+= 0x215E70 | Music from disc: stops it (command 1025)
+
+= 0x215EA0 | Music from disc: holds it (command 1030 with 1)
+
+= 0x215ED0 | Music from disc: lets it go on (command 1030 with 2)
+
+= 0x215F00 | Music from disc: stops it slowly (command 1025 with a time)
+
+= 0x216A58 | Sound chip: closes the connection; behind it one that takes the answers of the chip
+
+= 0x218340 | Video, sound: where the next data goes: first the 40 bytes of the head, then the ring
+
+= 0x2183F0 | Video, sound: counts the data that came; when the head is full it writes what is in it (audio information)
+
+= 0x218510 | Video, sound: tells if there is enough to start
+
+= 0x2186E0 | Video, sound: works out how much of the ring at the sound chip is free
+
+= 0x218788 | Video, sound: copies a piece from one ring to the other, in up to three parts
+
+= 0x2188D0 | Video, sound: copies a piece to the memory of the sound chip and waits
+
+= 0x218948 | Video: makes the commands that bring a picture into the picture memory and draw it
+
+= 0x2190F8 | Video: counts a picture as shown, once per picture of the television
+
+= 0x219140 | Video: starts to show, at the right half of the television picture
+
+= 0x219188 | Video: stops to show
+
+= 0x2198C0 | Video: lets the other threads run
+
+= 0x2198E0 | Video: tells if it can start: pictures and sound are ready
+
+= 0x219BF8 | Video: the thread that does nothing but let the others run
+
+= 0x219C20 | Video: gives the sound chip new data
+
+= 0x219E40 | Video: copies between two rings, in up to three parts
+
+= 0x219F70 | Video, data from disc: empties the ring of 327,680 bytes
+
+= 0x219F90 | Video, data from disc: where new data goes and how much fits
+
+= 0x219FC0 | Video, data from disc: counts new data
+
+= 0x21A008 | Video, data from disc: where the oldest data is and how much there is
+
+= 0x21A050 | Video, data from disc: counts data that was used
+
+= 0x21A358 | Video: closes the file, on disc or on the computer of the developers
+
+= 0x21A4A0 | Video, picture chip: which piece of 2,048 bytes an address is in
+
+= 0x21A4E8 | Video, picture chip: writes the switch for the data that comes out, with everything held for a moment
+
+= 0x21A558 | Video, picture chip: writes the switch for the data that goes in, with everything held for a moment
+
+= 0x21A5C8 | Video, picture chip: makes one entry of the list of data
+
+= 0x21A5F0 | Video, picture chip: gets the ring for its data ready
+
+= 0x21A668 | Video, picture chip: starts with an empty ring
+
+= 0x21A7C8 | Video, picture chip: where new data goes and how much fits, in two parts
+
+= 0x21A8C0 | Video, picture chip: counts new data
+
+= 0x21A918 | Video, picture chip: gives it the pieces that are full
+
+= 0x21AB20 | Video, picture chip: holds it and keeps where it was
+
+= 0x21AC20 | Video, picture chip: lets it go on from there
+
+= 0x21AF30 | Video, picture chip: ends it; behind it one that tells if it runs
+
+= 0x21AFC8 | Video, picture chip: how much data waits
+
+= 0x21B018 | Video, picture chip: fills up to a full piece
+
+= 0x21B070 | Video, picture chip: gives each piece of data its time
+
+= 0x21B1C8 | Video, picture chip: adds a time to the list
+
+= 0x21B2D8 | Video, picture chip: gets the time of the picture that is worked on
+
+= 0x21B480 | Video, pictures: makes the decoder of Sony and gives it 5 functions
+
+= 0x21B5A0 | Video, pictures: sets the function that gets the pieces of a file
+
+= 0x21B5C0 | Video, pictures: where new data goes
+
+= 0x21B5E0 | Video, pictures: counts new data
+
+= 0x21B600 | Video, pictures: state 0
+
+= 0x21B608 | Video, pictures: ends the decoder
+
+= 0x21B640 | Video, pictures: asks it to stop, state 1
+
+= 0x21B650 | Video, pictures: gets the state
+
+= 0x21B658 | Video, pictures: sets the state
+
+= 0x21B668 | Video, pictures: gives data its time
+
+= 0x21B6A8 | Video, pictures: how much data waits; behind it how much room there is
+
+= 0x21B700 | Video, pictures: writes the 4 bytes that mark the end
+
+= 0x21B7D0 | Video, pictures: tells if everything was used
+
+= 0x21BA68 | Video, pictures: the decoder calls it with an error text
+
+= 0x21BA90 | Video, pictures: the decoder calls it when it has no data
+
+= 0x21BAC0 | Video, pictures: the decoder calls it to hold the data
+
+= 0x21BAE8 | Video, pictures: the decoder calls it to let the data go on
+
+= 0x21BB10 | Video, pictures: the decoder calls it for the time of a picture
+
+= 0x21BB58 | Video, pictures: copies between two rings, in up to three parts
+
+= 0x21BC88 | Video, row of ready pictures: gets it ready
+
+= 0x21BCE0 | Video, row of ready pictures: empties it
+
+= 0x21BCF0 | Video, row of ready pictures: tells if it is full
+
+= 0x21BD08 | Video, row of ready pictures: one more is ready
+
+= 0x21BD80 | Video, row of ready pictures: gets the place for the next one (1,228,800 bytes each), 0 when full
+
+= 0x21BDC8 | Video, row of ready pictures: tells if it is empty
+
+= 0x21BDD8 | Video, row of ready pictures: gets the oldest one, 0 when empty
+
+= 0x21BE40 | Video, row of ready pictures: takes the oldest one out
+
+= 0x21C0C0 | RenderWare particles: works out where each number of a particle is, all in one block
+
+= 0x21C508 | RenderWare particles: works out where each number of a particle is, each kind in its own block
+
+= 0x21C8D8 | RenderWare particles: turns the switches of a file into the ones inside
+
+= 0x21CA28 | RenderWare particles: makes a shape for them, with a number of particles
+
+= 0x21CD90 | RenderWare particles: gets where one kind of number begins and how far it is to the next particle
+Kinds are for example place, colour, size, turning and part of the picture.
+
+= 0x21CF60 | RenderWare particles: tells the library that these shapes exist
+
+= 0x21CFD0 | RenderWare particles: makes a shape, with the switches of a file
+
+= 0x21D020 | RenderWare particles: how many bytes one takes in a file, and loading it
+
+= 0x21D228 | RenderWare particles: marks that numbers have changed
+
+= 0x21D250 | RenderWare particles: a new shape has none
+
+= 0x21D268 | RenderWare particles: frees what belongs to a shape
+
+= 0x21D320 | RenderWare particles, drawing: does all particles of a shape, part for part
+
+= 0x21D3C0 | RenderWare particles, drawing: chooses the way, by the kind of triangles
+
+= 0x21D4D8 | RenderWare particles, drawing: writes the settings of the drawing chip
+
+= 0x21D7B8 | RenderWare particles, drawing: writes picture, light and place of the shape for the second processor
+
+= 0x21DC18 | RenderWare particles, drawing: how many bytes the numbers take
+
+= 0x21DD78 | RenderWare particles, drawing: makes the list of what is sent
+
+= 0x21E5A8 | RenderWare particles, drawing: the main function, called for each shape
+
+= 0x21E930 | RenderWare particles, drawing: sends numbers through the fast memory, one kind of layout
+
+= 0x21EF60 | RenderWare particles, drawing: sends numbers through the fast memory, another layout
+
+= 0x21F500 | RenderWare particles, drawing: sends numbers through the fast memory, another layout
+
+= 0x21FA68 | RenderWare particles, drawing: sends numbers through the fast memory, another layout
+
+= 0x21FFD0 | RenderWare particles, drawing: sends numbers through the fast memory, another layout
+
+= 0x215360 | Does nothing
+
+= 0x215368 | Does nothing
+
+= 0x219C10 | Does nothing
+
+= 0x219C18 | Does nothing
+
+= 0x21BCD8 | Does nothing

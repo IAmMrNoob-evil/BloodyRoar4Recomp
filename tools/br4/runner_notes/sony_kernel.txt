@@ -1,0 +1,849 @@
+# Sony's libraries: the console itself. Graphics chip, transfers, processors, threads, timers, programs, second processor.
+
+= 0x2C78A0 | sceGsResetGraph: resets the graphics chip and sets the kind of television picture
+Not translated: the port has its own code for it (sceGsResetGraph).
+
+= 0x2C7A30 | gives the place where the kind of television picture is kept (sceGsGetGParam)
+
+= 0x2C7A40 | sceGsResetPath: resets the ways to the graphics chip and the second math unit
+Not translated: the port has its own code for it (sceGsResetPath).
+
+= 0x2C7AA8 | checkModelVersion: checks which version of the console this is
+
+= 0x2C7B48 | GsGetGParam or GsPutGParam, not sure (system call 128): sets the mask of the interrupts of the graphics chip
+
+= 0x2C7B58 | sceGsSetDefDispEnv: fills in the settings for what the television shows: size, kind of colours, place
+Not translated: the port has its own code for it (sceGsSetDefDispEnv).
+
+= 0x2C7ED0 | sceGsPutDispEnv: sends those settings to the graphics chip
+Not translated: the port has its own code for it (sceGsPutDispEnv).
+
+= 0x2C7F90 | sceGsSetDefDrawEnv: fills in the settings for drawing: size, place, kind of colours, depth
+Not translated: the port has its own code for it (sceGsSetDefDrawEnv).
+
+= 0x2C8178 | sceGsPutDrawEnv: sends the settings for drawing to the graphics chip
+Not translated: the port has its own code for it (sceGsPutDrawEnv).
+
+= 0x2C8260 | sceGsSetDefDBuff: fills in everything for two pictures that take turns
+Not translated: the port has its own code for it (sceGsSetDefDBuff).
+
+= 0x2C84F8 | sceGsSwapDBuff: switches between the two pictures
+Not translated: the port has its own code for it (sceGsSwapDBuff).
+
+= 0x2C8558 | sceGsSyncV: waits for the next picture of the television
+Not translated: the port has its own code for it (sceGsSyncV).
+
+= 0x2C85F0 | sceGsSyncPath: waits until all drawing is done, or tells if it is
+Not translated: the port has its own code for it (sceGsSyncPath).
+
+= 0x2C8908 | sceGsSetDefStoreImage: fills in the settings to read a picture back from the graphics chip
+Not translated: the port has its own code for it (sceGsSetDefStoreImage).
+
+= 0x2C8A48 | sceGsExecStoreImage: reads a picture back from the graphics chip
+Not translated: the port has its own code for it (sceGsExecStoreImage).
+
+= 0x2C8B6C | a part of sceGsExecStoreImage
+
+= 0x2C8BA4 | a part of sceGsExecStoreImage
+
+= 0x2C8BD8 | the rest of sceGsExecStoreImage: gets the pieces in and waits
+
+= 0x2C90D8 | sceGsSyncVCallback: sets a function that runs with each picture of the television
+Not translated: the port has its own code for it (sceGsSyncVCallback).
+
+= 0x2C9178 | Graphics chip: moves the picture by half a line, for a television with half pictures (sceGsSetHalfOffset)
+
+= 0x2C9200 | sceGsSetDefDrawEnv2: the same as sceGsSetDefDrawEnv for the second set of settings
+Not translated: the port has its own code for it (sceGsSetDefDrawEnv2).
+
+= 0x2C93E0 | sceGsSwapDBuffDc: switches between the two pictures, when both have two sets of settings
+Not translated: the port has its own code for it (sceGsSwapDBuffDc).
+
+= 0x2C9440 | sceGszbufaddr: works out where the depth picture goes
+Not translated: the port has its own code for it (sceGszbufaddr).
+
+= 0x2C9508 | sceGsSetDefClear: fills in the commands that clear the picture
+Not translated: the port has its own code for it (sceGsSetDefClear).
+
+= 0x2C9610 | WaitDma: Transfers: waits until one is done, with an error text after a long time
+
+= 0x2C9680 | WatchDma: Transfers: tells if one is done
+
+= 0x2C9708 | CheckAddress: Transfers: checks an address
+
+= 0x2C9730 | memclr: sets memory to 0
+Not translated: the port has its own code for it (memclr).
+
+= 0x2C9768 | sceDmaGetChan: gets the place of one of the ten ways for transfers
+Not translated: the port has its own code for it (sceDmaGetChan).
+
+= 0x2C9790 | sceDmaReset: resets all ways for transfers
+Not translated: the port has its own code for it (sceDmaReset).
+
+= 0x2C9870 | sceDmaPutEnv: sets how transfers share the memory
+Not translated: the port has its own code for it (sceDmaPutEnv).
+
+= 0x2C9A48 | sceDmaGetEnv: gets how transfers share the memory
+Not translated: the port has its own code for it (sceDmaGetEnv).
+
+= 0x2C9A98 | sceDmaSend: starts to send a list of pieces
+Not translated: the port has its own code for it (sceDmaSend).
+
+= 0x2C9B00 | sceDmaSendN: starts to send one piece
+Not translated: the port has its own code for it (sceDmaSendN).
+
+= 0x2C9B78 | sceDmaSendI: starts to send several pieces of the same size
+Not translated: the port has its own code for it (sceDmaSendI).
+
+= 0x2C9BF0 | sceDmaRecv: starts to receive a list of pieces
+Not translated: the port has its own code for it (sceDmaRecv).
+
+= 0x2C9C38 | sceDmaRecvN: starts to receive one piece
+Not translated: the port has its own code for it (sceDmaRecvN).
+
+= 0x2C9CB8 | sceDmaRecvI: starts to receive several pieces of the same size
+Not translated: the port has its own code for it (sceDmaRecvI).
+
+= 0x2C9D38 | sceDmaSync: waits until a transfer is done, or tells how much is left
+Not translated: the port has its own code for it (sceDmaSync).
+
+= 0x2C9D70 | sceDmaWatch: waits until a transfer gets to an address
+Not translated: the port has its own code for it (sceDmaWatch).
+
+= 0x2C9DA8 | sceDmaPause: holds all transfers or lets them go on
+Not translated: the port has its own code for it (sceDmaPause).
+
+= 0x2C9E58 | First math unit: tells if it stands
+
+= 0x2C9E70 | First math unit: resets it (sceDevVu0Reset)
+@0x2C9E88: sceDevVu0Pause
+@0x2C9F38: sceDevVu0PutDBit
+@0x2C9F68: sceDevVu0PutTBit
+
+= 0x2C9FB8 | sceDevVu0Sync: waits until the first math unit is done
+
+= 0x2C9FF8 | First math unit: starts its program at an address
+
+= 0x2CA008 | First math unit: tells where its program is, and reads all its numbers
+@0x2CA018: sceDevVu0GetCnd
+@0x2CA188: sceDevVu0PutCnd
+
+= 0x2CA2F0 | sceVuCheckBusy: tells if a math unit still works
+
+= 0x2CA320 | sceVu0MemWriteQ: writes into the memory of the first math unit
+
+= 0x2CA360 | sceVu0MemReadQ: reads from the memory of the first math unit
+
+= 0x2CA3A8 | Second math unit: resets it (sceDevVu1Reset)
+@0x2CA3C0: sceDevVu1Pause
+@0x2CA470: sceDevVu1PutDBit
+@0x2CA4A0: sceDevVu1PutTBit
+
+= 0x2CA4F0 | sceDevVu1Sync: waits until the second math unit is done
+
+= 0x2CA538 | Second math unit: starts its program at an address (sceDevVu1Exec)
+
+= 0x2CA548 | sceDevVu1GetTpc: tells where the program of the second math unit is
+@0x2CA570: sceDevVu1GetCnd
+@0x2CA700: sceDevVu1PutCnd
+
+= 0x2CA848 | sceDevVif0Reset: resets the way to the first math unit
+Not translated: the port has its own code for it (sceDevVif0Reset).
+
+= 0x2CA8D8 | sceDevVif0Continue: lets the way to the first math unit go on
+
+= 0x2CA918 | sceDevVif0PutErr: sets which errors stop the way to the first math unit
+
+= 0x2CA948 | sceDevVif0Sync: waits until the way to the first math unit is empty
+@0x2CA998: sceDevVif0GetCnd
+@0x2CAB18: sceDevVif0PutFifo
+
+= 0x2CAB78 | sceDevVif1Reset: resets the way to the second math unit
+@0x2CABA0: sceDevVif1Pause
+@0x2CAC08: sceDevVif1Continue
+@0x2CAC48: sceDevVif1PutErr
+
+= 0x2CAC78 | sceDevVif1Sync: waits until the way to the second math unit is empty
+@0x2CACC8: sceDevVif1GetCnd
+@0x2CAEA0: sceDevVif1PutFifo
+@0x2CAF00: sceDevVif1GetFifo
+
+= 0x2CAF60 | Lists for transfers: starts one (sceVif1PkInit)
+
+= 0x2CAF70 | Lists for transfers: starts again at the front (sceVif1PkReset)
+
+= 0x2CAF80 | Lists for transfers: ends the last piece and fills it up to 16 bytes (sceVif1PkTerminate)
+
+= 0x2CAFD8 | Lists for transfers: adds a piece with a count of its own
+
+= 0x2CB050 | Lists for transfers: adds a piece that lies somewhere else
+
+= 0x2CB0E8 | Lists for transfers: adds the last piece
+
+= 0x2CB160 | Lists for transfers: leaves room for some numbers
+
+= 0x2CB178 | Lists for transfers: begins a piece for the graphics chip
+
+= 0x2CB190 | sceGifPkCloseGifTag: Lists for transfers: ends a piece for the graphics chip and writes how long it is
+Not translated: the port has its own code for it (sceGifPkCloseGifTag).
+
+= 0x2CB238 | sceGifPkAddGsAD: Lists for transfers: adds one setting of the graphics chip
+Not translated: the port has its own code for it (sceGifPkAddGsAD).
+
+= 0x2CB2F0 | ExecPS2 (system call 7): System calls: a row of small ones
+@0x2CB300: LoadPS2Exe (system call 8)
+@0x2CB310: RFU009 (system call 9)
+@0x2CB320: AddSbusIntcHandler (system call 10)
+@0x2CB330: RemoveSbusIntcHandler (system call 11)
+
+= 0x2CB350 | SetVTLBRefillHandler (system call 13): System calls: sets the function for a certain kind of error
+
+= 0x2CB360 | SetVCommonHandler (system call 14): System calls: sets the function for errors; behind it the one for interrupts
+@0x2CB370: SetVInterruptHandler (system call 15)
+
+= 0x2CB380 | AddIntcHandler: sets a function that runs with an interrupt
+
+= 0x2CB390 | AddIntcHandler: the same with a value of its own
+
+= 0x2CB3A0 | RemoveIntcHandler: takes such a function away
+
+= 0x2CB3B0 | AddDmacHandler: sets a function that runs at the end of a transfer
+
+= 0x2CB3C0 | AddDmacHandler: the same with a value of its own
+
+= 0x2CB3D0 | RemoveDmacHandler: takes such a function away
+
+= 0x2CB3E0 | EnableIntc: turns an interrupt on
+
+= 0x2CB3F0 | DisableIntc: turns an interrupt off
+
+= 0x2CB400 | EnableDmac: turns the interrupt of a transfer on
+
+= 0x2CB410 | DisableDmac: turns the interrupt of a transfer off
+
+= 0x2CB420 | SetAlarm: calls a function after some lines of the television picture
+
+= 0x2CB430 | ReleaseAlarm: takes an alarm back
+
+= 0x2CB440 | iEnableIntc: turns an interrupt on, from inside an interrupt
+
+= 0x2CB450 | iDisableIntc: turns an interrupt off, from inside an interrupt
+
+= 0x2CB460 | iEnableDmac: turns the interrupt of a transfer on, from inside an interrupt
+
+= 0x2CB470 | iDisableDmac: turns the interrupt of a transfer off, from inside an interrupt
+@0x2CB480: system call -254
+
+= 0x2CB4A0 | CreateThread: makes a thread
+
+= 0x2CB4B0 | DeleteThread: removes a thread
+
+= 0x2CB4C0 | StartThread: starts a thread
+@0x2CB4D0: ExitThread (system call 35)
+
+= 0x2CB4E0 | ExitDeleteThread: ends the thread that runs and removes it
+
+= 0x2CB4F0 | TerminateThread: ends another thread
+@0x2CB500: iTerminateThread (system call -38)
+@0x2CB510: DisableDispatchThread (system call 39)
+
+= 0x2CB530 | ChangeThreadPriority: sets how important a thread is
+@0x2CB540: iChangeThreadPriority (system call -42)
+
+= 0x2CB550 | RotateThreadReadyQueue: lets the next thread of the same importance run
+@0x2CB560: iRotateThreadReadyQueue (system call -44)
+@0x2CB570: ReleaseWaitThread (system call 45)
+
+= 0x2CB590 | GetThreadId: which thread runs
+
+= 0x2CB5A0 | ReferThreadStatus: tells how a thread is doing
+@0x2CB5B0: iReferThreadStatus (system call -49)
+
+= 0x2CB5C0 | SleepThread: puts the thread that runs to sleep
+
+= 0x2CB5D0 | WakeupThread: wakes a thread
+
+= 0x2CB5E0 | iWakeupThread: wakes a thread, from inside an interrupt
+
+= 0x2CB5F0 | CancelWakeupThread: forgets the calls that woke a thread
+@0x2CB600: iCancelWakeupThread (system call -54)
+
+= 0x2CB610 | SuspendThread: holds a thread
+
+= 0x2CB620 | iSuspendThread (system call -56): System calls: more for threads; the last ones run at the start of the program
+@0x2CB630: ResumeThread (system call 57)
+@0x2CB640: iResumeThread (system call -58)
+@0x2CB650: JoinThread (system call 59)
+@0x2CB660: RFU060 (system call 60)
+
+= 0x2CB680 | EndOfHeap: where the free memory ends
+@0x2CB690: EndOfHeap (system call 63)
+
+= 0x2CB6A0 | CreateSema: makes a semaphore, a counter that threads wait for
+
+= 0x2CB6B0 | DeleteSema: removes a semaphore
+
+= 0x2CB6C0 | SignalSema: counts a semaphore up, so a thread that waits can go on
+
+= 0x2CB6D0 | iSignalSema: counts a semaphore up, from inside an interrupt
+
+= 0x2CB6E0 | WaitSema: waits until a semaphore is above 0
+
+= 0x2CB6F0 | PollSema: takes from a semaphore without waiting
+@0x2CB700: iPollSema (system call -70)
+@0x2CB710: ReferSemaStatus (system call 71)
+@0x2CB720: iReferSemaStatus (system call -72)
+
+= 0x2CB740 | SetOsdConfigParam: sets the settings of the console: language, time zone
+
+= 0x2CB750 | GetOsdConfigParam: gets the settings of the console: language, time zone
+@0x2CB760: GetGsHParam (system call 76)
+@0x2CB770: GetGsVParam (system call 77)
+@0x2CB780: SetGsHParam (system call 78)
+@0x2CB790: SetGsVParam (system call 79)
+@0x2CB7A0: CreateEventFlag (system call 80)
+@0x2CB7B0: DeleteEventFlag (system call 81)
+@0x2CB7C0: SetEventFlag (system call 82)
+@0x2CB7D0: iSetEventFlag (system call -83)
+@0x2CB7E0: ClearEventFlag (system call 84)
+@0x2CB7F0: iClearEventFlag (system call -85)
+@0x2CB800: WaitEventFlag (system call 86)
+@0x2CB810: PollEventFlag (system call 87)
+@0x2CB820: iPollEventFlag (system call -88)
+@0x2CB830: ReferEventFlagStatus (system call 89)
+@0x2CB840: iReferEventFlagStatus (system call -90)
+@0x2CB850: system call 91
+@0x2CB860: EnableIntcHandler (system call 92)
+@0x2CB870: iEnableIntcHandler (system call -92)
+@0x2CB880: DisableIntcHandler (system call 93)
+@0x2CB890: iDisableIntcHandler (system call -93)
+@0x2CB8A0: EnableDmacHandler (system call 94)
+
+= 0x2CB920 | FlushCache: writes what the processor keeps back to memory
+@0x2CB930: ResetEE (system call 102)
+@0x2CB940: system call -103
+@0x2CB950: iFlushCache (system call -104)
+
+= 0x2CB970 | sceSifStopDma: stops a transfer to the second processor
+@0x2CB980: system call 108
+@0x2CB990: system call 109
+
+= 0x2CB9B0 | GetSpecialParam (system call 111): System calls: gets a special setting of the console
+
+= 0x2CB9C0 | GsGetIMR: gets the mask of the interrupts of the graphics chip
+@0x2CB9D0: iGsGetIMR (system call -112)
+
+= 0x2CB9E0 | GsPutIMR: sets the mask of the interrupts of the graphics chip
+@0x2CB9F0: iGsPutIMR (system call -113)
+
+= 0x2CBA10 | SetVSyncFlag: sets a place that changes with the next picture of the television
+@0x2CBA20: SetSyscall (system call 116)
+
+= 0x2CBA40 | sceSifDmaStat: tells if a transfer to the second processor is done
+@0x2CBA50: sceSifDmaStat (system call -118)
+
+= 0x2CBA60 | sceSifSetDma: starts a transfer to the second processor
+
+= 0x2CBA70 | isceSifSetDma: the same from inside an interrupt
+
+= 0x2CBA80 | sceSifSetDChain: gets the way from the second processor ready
+
+= 0x2CBA90 | isceSifSetDChain: the same from inside an interrupt
+
+= 0x2CBAA0 | sceSifSetReg: writes a number that both processors see
+
+= 0x2CBAB0 | sceSifGetReg: reads a number that both processors see
+@0x2CBAC0: system call 123
+
+= 0x2CBAD0 | Deci2Call: talks to the computer of the developers
+@0x2CBAE0: PSMode (system call 125)
+
+= 0x2CBB00 | GetMemorySize: how much memory the console has
+
+= 0x2CBB10 | InitTLB: sets up the memory map
+
+= 0x2CBB20 | C library: writes the error number 0
+
+= 0x2CBB30 | VSync: waits for the next picture of the television, in a simple way
+
+= 0x2CBBC0 | VSync2: the same, waits for a certain half picture
+
+= 0x2CBC68 | writes to a file or to the text output, for the C library
+Not translated: the port has its own code for it (write).
+
+= 0x2CBCE8 | reads from a file or from the text input, for the C library
+Not translated: the port has its own code for it (read).
+
+= 0x2CBD60 | C library: open: not there, gives an error
+
+= 0x2CBD88 | C library: close: not there, gives an error
+
+= 0x2CBD90 | C library: not there, gives an error
+
+= 0x2CBD98 | C library: lseek: not there, gives an error
+
+= 0x2CBDA0 | sbrk: gets more memory for the store of the C library
+
+= 0x2CBE58 | C library: fstat: says that every file is a text output
+@0x2CBE78: kill
+
+= 0x2CBEF0 | _sceSDC: writes a part of what the processor keeps back to memory
+Not translated: the port has its own code for it (sceSDC).
+
+= 0x2CBF98 | Memory: writes a part of what the processor keeps back to memory, safe from interrupts (sceSifWriteBackDCache or SyncDCache)
+
+= 0x2CC030 | _sceIDC: forgets a part of what the processor keeps
+Not translated: the port has its own code for it (sceIDC).
+
+= 0x2CC0D8 | Memory: forgets a part of what the processor keeps, safe from interrupts (InvalidDCache)
+
+= 0x2CC180 | turns an interrupt off, safe from other interrupts (DisableIntc)
+
+= 0x2CC1E8 | turns an interrupt on, safe from other interrupts (EnableIntc)
+
+= 0x2CC250 | turns the interrupt of a transfer off, safe from other interrupts (DisableDmac)
+
+= 0x2CC2B8 | turns the interrupt of a transfer on, safe from other interrupts (EnableDmac)
+Behind it are the four versions for use inside an interrupt.
+
+= 0x2CC3A0 | topThread: Threads: the helper thread of the kernel: wakes and turns threads for interrupts
+
+= 0x2CC478 | InitThread: makes that helper thread
+Not translated: the port has its own code for it (InitThread).
+
+= 0x2CC550 | iWakeupThread: wakes a thread from inside an interrupt, through the helper thread
+Not translated: the port has its own code for it (iWakeupThread).
+
+= 0x2CC5E8 | iRotateThreadReadyQueue: lets the next thread run from inside an interrupt, through the helper thread
+Not translated: the port has its own code for it (iRotateThreadReadyQueue).
+
+= 0x2CC700 | DelayThread: puts a thread to sleep for some microseconds
+
+= 0x2CC7C8 | _DelayThreadHandler: wakes the thread when that time is over
+
+= 0x2CC7F0 | Text output: empties the ring for its letters (QueueInit)
+
+= 0x2CC818 | QueuePeekWriteDone: Text output: counts letters as written into the ring
+
+= 0x2CC858 | QueuePeekReadDone: Text output: counts letters as read from the ring
+
+= 0x2CC898 | sceTtyHandler: Text output: is called when the developers' computer asks or answers
+Not translated: the port has its own code for it (sceTtyHandler).
+
+= 0x2CCA30 | sceTtyWrite: writes to the developers' computer
+Not translated: the port has its own code for it (sceTtyWrite).
+
+= 0x2CCBA8 | sceTtyRead: reads from the developers' computer
+Not translated: the port has its own code for it (sceTtyRead).
+
+= 0x2CCC78 | sceTtyInit: gets text output ready
+Not translated: the port has its own code for it (sceTtyInit).
+
+= 0x2CCD38 | kputchar: writes one letter
+
+= 0x2CCD78 | deci2Putchar: writes one letter to the developers' computer
+
+= 0x2CCE28 | serialPutchar: writes one letter to the serial plug
+
+= 0x2CCE60 | ftoi: Text output: makes the digits of a number with a point
+
+= 0x2CCEF8 | printfloat: Text output: writes a number with a point
+
+= 0x2CD060 | _printf: printf of the kernel, the real work
+Not translated: the port has its own code for it (printf).
+
+= 0x2CD184 | a part of _printf
+
+= 0x2CD18C | a part of _printf
+
+= 0x2CD248 | a part of _printf
+
+= 0x2CD308 | a part of _printf
+
+= 0x2CD3F8 | a part of _printf
+
+= 0x2CD4C8 | a part of _printf
+
+= 0x2CD51C | a part of _printf
+
+= 0x2CD5C0 | a part of _printf
+
+= 0x2CD608 | a part of _printf
+
+= 0x2CD658 | kprintf: printf that also works inside an interrupt
+
+= 0x2CD690 | scePrintf: printf of the libraries
+Not translated: the port has its own code for it (scePrintf).
+
+= 0x2CD6F0 | sceSifInitRpc: Second processor: gets calls between the two processors ready
+Not translated: the port has its own code for it (sceSifInitRpc).
+The second processor has the disc, the controllers, the memory cards and the sound. "Calls" run a function over there.
+
+= 0x2CD890 | Second processor: ends calls between the two processors (sceSifExitRpc)
+
+= 0x2CD8B8 | Second processor: gets an empty packet for an answer
+
+= 0x2CD960 | Second processor: gives such a packet back
+
+= 0x2CD980 | _sceRpcGetFPacket: Second processor: gets an empty packet
+Not translated: the port has its own code for it (sceRpcGetFPacket).
+
+= 0x2CD9B0 | _sceRpcGetFPacket2: Second processor: gets the next packet in a ring
+Not translated: the port has its own code for it (sceRpcGetFPacket2).
+
+= 0x2CD9F0 | _request_end: Second processor: is called when a call is done: wakes the thread that waits
+
+= 0x2CDAC0 | _alarm_rdata: Second processor: tries to send data again after a time
+
+= 0x2CDB00 | _request_rdata: Second processor: the other side wants data
+@0x2CDBD0: sceSifGetOtherData
+
+= 0x2CDD28 | _search_svdata: Second processor: looks for a service by its number
+
+= 0x2CDD78 | _alarm_bind: Second processor: tries to connect again after a time
+
+= 0x2CDDB8 | _request_bind: Second processor: the other side wants to connect
+
+= 0x2CDE88 | sceSifBindRpc: connects to a service of the second processor
+Not translated: the port has its own code for it (sceSifBindRpc).
+
+= 0x2CDFC8 | _request_call: Second processor: the other side calls a function here
+
+= 0x2CE058 | sceSifCallRpc: calls a function of the second processor
+Not translated: the port has its own code for it (sceSifCallRpc).
+
+= 0x2CE250 | sceSifCheckStatRpc: tells if a call is done
+Not translated: the port has its own code for it (sceSifCheckStatRpc).
+
+= 0x2CE290 | sceSifSetRpcQueue: sets a row for calls that come in
+Not translated: the port has its own code for it (sceSifSetRpcQueue).
+
+= 0x2CE328 | sceSifRegisterRpc: offers a service to the second processor
+Not translated: the port has its own code for it (sceSifRegisterRpc).
+
+= 0x2CE3F8 | sceSifRemoveRpc: takes a service away
+Not translated: the port has its own code for it (sceSifRemoveRpc).
+
+= 0x2CE490 | sceSifRemoveRpcQueue: takes a row for calls away
+Not translated: the port has its own code for it (sceSifRemoveRpcQueue).
+
+= 0x2CE520 | sceSifGetNextRequest: gets the next call that came in
+Not translated: the port has its own code for it (sceSifGetNextRequest).
+
+= 0x2CE578 | sceSifExecRequest: does a call that came in and sends the answer
+Not translated: the port has its own code for it (sceSifExecRequest).
+
+= 0x2CE740 | sceSifRpcLoop: waits for calls and does them, for ever
+Not translated: the port has its own code for it (sceSifRpcLoop).
+
+= 0x2CE780 | _sceFsIobSemaMK: Files: makes the semaphore for the list of open files
+
+= 0x2CE7E0 | new_iob: Files: gets an empty place for an open file
+
+= 0x2CE868 | get_iob: Files: gets an open file by its number
+
+= 0x2CE8D8 | _sceFs_Rcv_Intr: Files: is called when the second processor is done with a file
+
+= 0x2CEC90 | _sceFsSemInit: Files: makes the semaphores
+Not translated: the port has its own code for it (sceFsSemInit).
+
+= 0x2CECE0 | _sceFsWaitS: Files: waits for its turn
+
+= 0x2CEDC8 | _sceFs_Poff_Intr: Files: is called when the console gets turned off
+
+= 0x2CED10 | Files: sets a function for when the console gets turned off
+@0x2CED20: scePowerOffHandler
+
+= 0x2CEE10 | sceFsInit: Files: connects to the second processor
+Not translated: the port has its own code for it (sceFsInit).
+
+= 0x2CF018 | Files: checks if the program on the second processor has the same version
+@0x2CF0A8: sceFsReset
+
+= 0x2CF0E0 | sceOpen: opens a file: disc, developers' computer and others
+Not translated: the port has its own code for it (sceOpen).
+
+= 0x2CF368 | sceClose: closes a file
+Not translated: the port has its own code for it (sceClose).
+
+= 0x2CF4E8 | sceLseek: goes to a place in a file
+Not translated: the port has its own code for it (sceLseek).
+
+= 0x2CF720 | sceRead: reads from a file
+Not translated: the port has its own code for it (sceRead).
+
+= 0x2CF980 | sceWrite: writes to a file
+Not translated: the port has its own code for it (sceWrite).
+
+= 0x2CFC40 | sceIoctl: asks a device something special
+Not translated: the port has its own code for it (sceIoctl).
+
+= 0x2D0198 | _sceCallCode: Files: sends one kind of command to the second processor. Used by all functions for folders and devices
+@0x2D0360: sceMkdir
+@0x2D0530: sceFormat
+@0x2D07A0: sceAddDrv
+@0x2D08E0: sceDopen
+@0x2D09A8: sceDclose
+@0x2D0B10: sceDread
+@0x2D0C68: sceGetstat
+@0x2D0E08: sceChstat
+@0x2D1048: sceRename
+@0x2D1258: sceSync
+@0x2D13F0: sceMount
+@0x2D1680: sceLseek64
+@0x2D18B8: sceDevctl
+@0x2D1AF0: sceSymlink
+@0x2D1CD0: sceReadlink
+
+= 0x2D1E98 | _lf_bind: Programs of the second processor: connects to the service that loads them
+
+= 0x2D1F98 | Programs of the second processor: checks if the service has the same version
+@0x2D2028: sceSifLoadFileReset
+
+= 0x2D2060 | _sceSifLoadModuleBuffer: loads a program for the second processor out of memory
+Not translated: the port has its own code for it (sceSifLoadModuleBuffer).
+
+= 0x2D2470 | sceSifUnloadModule: removes a program of the second processor
+
+= 0x2D2500 | sceSifSearchModuleByName: looks for a program of the second processor by its name
+
+= 0x2D25A0 | sceSifSearchModuleByAddress: looks for a program of the second processor by its address
+Not translated: the port has its own code for it (sceSifSearchModuleByAddress).
+
+= 0x2D2670 | _sceSifLoadModule: loads a program for the second processor from a file
+Not translated: the port has its own code for it (sceSifLoadModule).
+
+= 0x2D2898 | Programs of the second processor: loads one from a file (sceSifLoadModule and one that also gives its answer)
+
+= 0x2D28D8 | _sceSifLoadElfPart: loads a part of a program for this processor
+Not translated: the port has its own code for it (sceSifLoadElfPart).
+
+= 0x2D2A00 | sceSifLoadElf: loads a program for this processor
+Not translated: the port has its own code for it (sceSifLoadElf).
+
+= 0x2D2A28 | sceSifGetIopAddr: reads a number out of the memory of the second processor
+Not translated: the port has its own code for it (sceSifGetIopAddr).
+
+= 0x2D2B18 | sceSifSetIopAddr: writes a number into the memory of the second processor
+Not translated: the port has its own code for it (sceSifSetIopAddr).
+
+= 0x2D2BF8 | sceSifResetIop: starts the second processor again
+Not translated: the port has its own code for it (sceSifResetIop).
+
+= 0x2D2D50 | sceSifIsAliveIop: tells if the second processor runs
+Not translated: the port has its own code for it (sceSifIsAliveIop).
+
+= 0x2D2D78 | sceSifSyncIop: tells if the second processor is ready after a new start
+Not translated: the port has its own code for it (sceSifSyncIop).
+
+= 0x2D2DC8 | sceSifRebootIop: starts the second processor again with other programs, and waits
+Not translated: the port has its own code for it (sceSifRebootIop).
+
+= 0x2D2ED8 | DIntr: turns all interrupts off, tells if they were on
+
+= 0x2D2F30 | Interrupts: turns all of them on (EIntr)
+
+= 0x2D2F48 | Kernel patch: copies something into the kernel's memory
+@0x2D2F58: kCopy
+
+= 0x2D2F88 | Kernel patch: puts a new system call in
+
+= 0x2D2F98 | SetArg: Kernel patch: keeps the words for the next program
+
+= 0x2D30B0 | Program start: starts another program that is in memory (ExecPS2), with a list of words
+@0x2D30B8: ExecPS2
+@0x2D3128: LoadExecPS2
+
+= 0x2D3170 | Program start: loads and starts another program from the disc (LoadExecPS2), or the console's own menu
+@0x2D3198: ExecOSD
+@0x2D31E8: SetT2
+
+= 0x2D3258 | Timers: sets the count of timer 2
+
+= 0x2D3268 | Timers: sets the switches of timer 2
+
+= 0x2D3278 | Timers: sets the number timer 2 compares with
+
+= 0x2D3288 | InitTimer: gets the timers ready
+@0x2D33E0: EndTimer
+@0x2D3498: GetTimerPreScaleFactor
+
+= 0x2D34C8 | StartTimerSystemTime: starts the clock of the system
+@0x2D3558: StopTimerSystemTime
+
+= 0x2D35D8 | SetNextComp: Timers: sets when the next alarm comes
+
+= 0x2D3768 | InsertAlarm: Timers: puts an alarm into the list, in order of time
+
+= 0x2D37F0 | UnlinkAlarm: Timers: takes an alarm out of the list
+
+= 0x2D3828 | cbTimerHandler: Timers: runs with the interrupt of the timer: counts, and does all alarms whose time has come
+
+= 0x2D3AC8 | iGetTimerSystemTime: gets the time since the start, very exact
+@0x2D3B18: GetTimerSystemTime
+
+= 0x2D3B98 | iAllocTimerCounter: gets a timer of its own
+
+= 0x2D3C08 | AllocTimerCounter: the same, safe from interrupts
+
+= 0x2D3C50 | iFreeTimerCounter: gives a timer back
+
+= 0x2D3CF0 | Timers: gives a timer back, safe from interrupts (FreeTimerCounter)
+
+= 0x2D3D40 | iGetTimerUsedUnusedCounters: how many timers are in use
+@0x2D3D90: GetTimerUsedUnusedCounters
+
+= 0x2D3DF0 | iStartTimerCounter: starts a timer
+
+= 0x2D3EA0 | Timers: starts a timer, safe from interrupts (StartTimerCounter)
+
+= 0x2D3EF0 | iStopTimerCounter: stops a timer
+@0x2D4008: SetTimerCount
+
+= 0x2D40D8 | Timers: gets the place of a timer by its number
+
+= 0x2D4170 | iGetTimerCount: gets the count of a timer
+
+= 0x2D4230 | iSetTimerHandler: sets a function that a timer calls
+
+= 0x2D4328 | SetTimerHandler: the same, safe from interrupts
+
+= 0x2D4450 | Timers: turns microseconds into the count of the clock, and back
+
+= 0x2D4550 | Timers: makes the list of empty places
+
+= 0x2D45A0 | Timers: does one alarm and gives its place back
+
+= 0x2D4600 | SetTimerAlarm: calls a function after some time
+@0x2D4730: iSetTimerAlarm
+@0x2D4820: ReleaseTimerAlarm
+@0x2D48C8: iReleaseTimerAlarm
+@0x2D4968: sceSifSetRebootNotifyBuffer
+@0x2D49E8: sceSifAddRebootNotifyHandler
+@0x2D4AA0: sceSifRemoveRebootNotifyHandler
+
+= 0x2D4AF8 | sceSifExecNotifyHandler: calls the functions that want to know when the second processor starts again
+
+= 0x2D4BA0 | sceDeci2Open: connects to the developers' computer
+Not translated: the port has its own code for it (sceDeci2Open).
+
+= 0x2D4BE8 | sceDeci2Close: ends the connection to the developers' computer
+Not translated: the port has its own code for it (sceDeci2Close).
+
+= 0x2D4C10 | sceDeci2ReqSend: asks to send something to the developers' computer
+Not translated: the port has its own code for it (sceDeci2ReqSend).
+
+= 0x2D4C40 | sceDeci2Poll: looks if something came from the developers' computer
+Not translated: the port has its own code for it (sceDeci2Poll).
+
+= 0x2D4C98 | sceDeci2GrpClose: leaves a group on the developers' computer
+
+= 0x2D4CC0 | sceDeci2ExRecv: receives from the developers' computer
+Not translated: the port has its own code for it (sceDeci2ExRecv).
+
+= 0x2D4CF8 | sceDeci2ExSend: sends to the developers' computer
+Not translated: the port has its own code for it (sceDeci2ExSend).
+
+= 0x2D4D30 | sceDeci2ExReqSend: asks to send, for a certain program over there
+Not translated: the port has its own code for it (sceDeci2ExReqSend).
+
+= 0x2D4D60 | sceDeci2ExLock: holds the connection
+Not translated: the port has its own code for it (sceDeci2ExLock).
+
+= 0x2D4D88 | sceDeci2ExUnLock: lets the connection go on
+Not translated: the port has its own code for it (sceDeci2ExUnLock).
+
+= 0x2D4DB0 | kputs: writes a text to the developers' computer
+
+= 0x2D4DD8 | Second processor: changes a number that both sides see, when a command says so
+
+= 0x2D4DF8 | Second processor: keeps the address for commands to the other side
+
+= 0x2D4E08 | Second processor: gets and sets the numbers that both sides see
+
+= 0x2D4E50 | sceSifInitCmd: gets commands between the two processors ready
+Not translated: the port has its own code for it (sceSifInitCmd).
+
+= 0x2D50D0 | sceSifExitCmd: ends commands between the two processors
+Not translated: the port has its own code for it (sceSifExitCmd).
+
+= 0x2D5138 | sceSifAddCmdHandler: sets a function for one kind of command
+Not translated: the port has its own code for it (sceSifAddCmdHandler).
+
+= 0x2D51B0 | sceSifRemoveCmdHandler: takes such a function away
+Not translated: the port has its own code for it (sceSifRemoveCmdHandler).
+
+= 0x2D5200 | _sceSifSendCmd: Second processor: sends a command, with data
+Not translated: the port has its own code for it (sceSifSendCmd).
+
+= 0x2D5338 | sceSifSendCmd: sends a command to the second processor
+Not translated: the port has its own code for it (sceSifSendCmd).
+
+= 0x2D5378 | isceSifSendCmd: the same from inside an interrupt
+
+= 0x2D53B8 | _sceSifCmdIntrHdlr: Second processor: is called when a command came in, and calls the function for it
+Not translated: the port has its own code for it (sceSifCmdIntrHdlr).
+
+= 0x2D5500 | sceSifWriteBackDCache: writes a part of what the processor keeps back to memory
+Not translated: the port has its own code for it (sceSifWriteBackDCache).
+
+= 0x2D5610 | SetDebugHandler: Errors: sets the function for the debugger
+
+= 0x2D5698 | Kernel patch: copies something into the kernel's memory
+@0x2D56A8: kCopy
+
+= 0x2D56E0 | Kernel patch: calls a function in the kernel
+
+= 0x2D56F0 | Kernel patch: puts a new system call in
+
+= 0x2D5700 | InitTLBFunctions: Memory map: puts the functions for it into the kernel
+
+= 0x2D57E8 | Memory map: changes, reads and looks for its lines
+@0x2D57F8: SetTLBEntry
+@0x2D5888: InitTLB
+
+= 0x2D58C8 | InitTLB32MB: Memory map: sets it up for 32 MB
+
+= 0x2D5AC0 | _kTLBException: Memory map: runs when the program uses a wrong address
+@0x2D5C00: _kExitTLBHandler
+
+= 0x2D5D00 | _kDebugException: Errors: runs when the debugger is needed
+@0x2D5E20: sceVu0ApplyMatrix
+
+= 0x2F9670 | supplement_crt0: Program start: puts patches into the kernel
+
+= 0x2F96C8 | Kernel patch: copies something out of the kernel's memory
+
+= 0x2F96D8 | kCopy: copies memory
+
+= 0x2F9710 | kFindAddress: looks for a row of numbers in memory
+
+= 0x2F9750 | Kernel patch: gets the address of a system call
+@0x2F9760: GetSystemCallEntry
+
+= 0x2F9798 | InitSystemCallTableAddress: finds the list of all system calls in the kernel
+
+= 0x2F9898 | Kernel patch: puts a new system call in
+
+= 0x2F98A8 | _InitSys: Program start: does all patches of the kernel
+
+= 0x2F9900 | Kernel patch: puts a new system call in
+
+= 0x2F9910 | Kernel patch: copies something into the kernel's memory
+@0x2F9920: kCopy
+
+= 0x2F9958 | Kernel patch: calls a function in the kernel
+
+= 0x2F9968 | PatchIsNeeded: tells if this console needs the patch
+
+= 0x2F99D0 | InitExecPS2: puts a better ExecPS2 into the kernel
+
+= 0x2F9A80 | Kernel patch: puts a new system call in
+
+= 0x2F9A90 | Kernel patch: copies something into the kernel's memory
+@0x2F9AA0: kCopy
+
+= 0x2F9AD8 | Kernel patch: calls a function in the kernel
+
+= 0x2F9AE8 | InitAlarm: puts better alarms into the kernel
+Not translated: the port has its own code for it (InitAlarm).

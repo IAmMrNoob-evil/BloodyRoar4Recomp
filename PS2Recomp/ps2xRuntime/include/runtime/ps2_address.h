@@ -1,0 +1,84 @@
+#ifndef PS2_ADDRESS_H
+#define PS2_ADDRESS_H
+
+#include <cstdint>
+
+#include "runtime/ps2_memory.h"
+
+// Memory-access helpers used by every load and store in the generated game code. The compiler did
+// not inline them into those very large functions, so each access paid for a call.
+#if defined(_MSC_VER)
+#define PS2_ALWAYS_INLINE __forceinline
+#define PS2_NOINLINE __declspec(noinline)
+#else
+#define PS2_ALWAYS_INLINE inline __attribute__((always_inline))
+#define PS2_NOINLINE __attribute__((noinline))
+#endif
+
+static inline constexpr uint32_t PS2_EE_UNCACHED_RAM_MIRROR_BASE = 0x20000000u;
+static inline constexpr uint32_t PS2_EE_UNCACHED_RAM_MIRROR_SIZE = 0x20000000u;
+static inline constexpr uint32_t PS2_KSEG0_BASE = 0x80000000u;
+static inline constexpr uint32_t PS2_KSEG0_KSEG1_SIZE = 0x40000000u;
+static inline constexpr uint32_t PS2_KSEG2_BASE = 0xC0000000u;
+
+static inline constexpr bool Ps2AddressInRange(uint32_t value, uint32_t base, uint32_t size)
+{
+    return (value - base) < size;
+}
+
+static inline constexpr bool Ps2IsUncachedRamMirrorAddress(uint32_t addr)
+{
+    return Ps2AddressInRange(addr, PS2_EE_UNCACHED_RAM_MIRROR_BASE, PS2_EE_UNCACHED_RAM_MIRROR_SIZE);
+}
+
+static inline constexpr bool Ps2IsKseg01Address(uint32_t addr)
+{
+    return Ps2AddressInRange(addr, PS2_KSEG0_BASE, PS2_KSEG0_KSEG1_SIZE);
+}
+
+static inline constexpr bool Ps2IsKseg23Address(uint32_t addr)
+{
+    return addr >= PS2_KSEG2_BASE;
+}
+
+static inline constexpr uint32_t Ps2DirectMappedPhysicalAddress(uint32_t addr)
+{
+    return addr & 0x1FFFFFFFu;
+}
+
+static inline constexpr uint32_t Ps2PhysicalAddress(uint32_t addr)
+{
+    return (addr >= PS2_KSEG0_BASE) ? Ps2DirectMappedPhysicalAddress(addr) : addr;
+}
+
+static inline constexpr bool Ps2IsPhysicalSpecialAddress(uint32_t physAddr)
+{
+    return Ps2AddressInRange(physAddr, PS2_BIOS_BASE, PS2_BIOS_SIZE) ||
+           Ps2AddressInRange(physAddr, PS2_SCRATCHPAD_BASE, PS2_SCRATCHPAD_SIZE) ||
+           Ps2AddressInRange(physAddr, PS2_IO_BASE, PS2_IO_SIZE) ||
+           Ps2AddressInRange(physAddr, PS2_GS_PRIV_REG_BASE, PS2_GS_PRIV_REG_SIZE) ||
+           // All four VU memories (VU0 code 0x11000000 .. VU1 data end 0x11010000) must take the slow
+           // path; otherwise VU0 microcode and VU1 data writes land in main RAM at 0x01000000+.
+           (physAddr >= PS2_VU0_CODE_BASE && physAddr < (PS2_VU1_DATA_BASE + PS2_VU1_DATA_SIZE));
+}
+
+PS2_ALWAYS_INLINE constexpr bool Ps2IsSpecialAddress(uint32_t addr)
+{
+    // Main RAM, by far the most common case, is decided with one compare: every special range
+    // (I/O, VU memory, GS registers, BIOS, scratchpad) lies at physical 0x10000000 or above.
+    if (addr < 0x10000000u || (addr - PS2_KSEG0_BASE) < 0x10000000u || (addr - 0xA0000000u) < 0x10000000u)
+        return false;
+    if (Ps2IsKseg23Address(addr))
+        return true;
+
+    return Ps2IsPhysicalSpecialAddress(Ps2PhysicalAddress(addr));
+}
+
+// True for the addresses 0x0, 0x2, 0x8 and 0xA (first digit), which are always main RAM. One test decides nearly
+// every access of the game; Ps2IsSpecialAddress is false for all of them.
+PS2_ALWAYS_INLINE constexpr bool Ps2IsPlainRamAddress(uint32_t addr)
+{
+    return (addr & 0x50000000u) == 0u;
+}
+
+#endif // PS2_ADDRESS_H

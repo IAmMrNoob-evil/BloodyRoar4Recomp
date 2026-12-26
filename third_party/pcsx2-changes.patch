@@ -1,0 +1,39 @@
+diff --git a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
+index 6a37c9d..3e07815 100644
+--- a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
++++ b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.cpp
+@@ -153,6 +153,9 @@ static constexpr struct EmptyDeviceExtensionsList
+ } s_required_device_extensions;
+ #endif
+ 
++// PS2Recomp: true when frames can be shared with the window's OpenGL context.
++bool g_ps2x_vk_external_win32 = false;
++
+ static constexpr VkPipelineStageFlags2 s_color_feedback_src_stage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+ static constexpr VkPipelineStageFlags2 s_color_feedback_src_access = VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT
+                                                                    | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+@@ -521,6 +524,11 @@ bool GSDeviceVK::SelectDeviceExtensions(ExtensionList* extension_list, bool enab
+ 	m_optional_extensions.vk_khr_driver_properties = SupportsExtension(VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME, false);
+ 	m_optional_extensions.vk_khr_synchronization2 = SupportsExtension(VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME, false);
+ 	m_optional_extensions.vk_khr_push_descriptor = SupportsExtension(VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME, false);
++#ifdef _WIN32
++	// PS2Recomp: lets the window show frames without copying them back to main memory.
++	g_ps2x_vk_external_win32 = SupportsExtension(VK_KHR_EXTERNAL_MEMORY_WIN32_EXTENSION_NAME, false) &&
++		SupportsExtension(VK_KHR_EXTERNAL_SEMAPHORE_WIN32_EXTENSION_NAME, false);
++#endif
+ 
+ 	if (m_optional_extensions.vk_swapchain_maintenance1)
+ 	{
+diff --git a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.h b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.h
+index 98d75dd..87ecbb0 100644
+--- a/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.h
++++ b/pcsx2/GS/Renderers/Vulkan/GSDeviceVK.h
+@@ -58,6 +58,8 @@ public:
+ 	__fi VkDevice GetDevice() const { return m_device; }
+ 	__fi VmaAllocator GetAllocator() const { return m_allocator; }
+ 	__fi u32 GetGraphicsQueueFamilyIndex() const { return m_graphics_queue_family_index; }
++	__fi VkQueue GetGraphicsQueue() const { return m_graphics_queue; } // PS2Recomp: shared frames
++	void SubmitRecordedWork() { ExecuteCommandBuffer(WaitType::None); } // PS2Recomp: shared frames
+ 	__fi u32 GetPresentQueueFamilyIndex() const { return m_present_queue_family_index; }
+ 	__fi const VkPhysicalDeviceProperties& GetDeviceProperties() const { return m_device_properties; }
+ 	__fi const OptionalExtensions& GetOptionalExtensions() const { return m_optional_extensions; }

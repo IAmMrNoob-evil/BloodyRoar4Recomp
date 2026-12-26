@@ -1,0 +1,208 @@
+# Sound: effects, music, voices, and the videos with their sound.
+
+= 0x1FC608 | Script commands, group 0x16: sound
+0: asks for a sound, group and number
+1: stops the music
+2: fades the music out
+3: holds the music, for a pause
+4: lets it go on
+5: plays a sound, group and number
+6: stops all effects
+7: starts the music N, 1 to 11
+8: loads the sounds of a fighter: number, place
+9: loads the sounds of a fighter for side 0 or 1
+11: turns the echo off
+12: turns the echo on: kind, then its strength
+13: turns the echo off
+15: sets the volume of the music in percent; below 0 = as in the options (0x3EFD1C)
+16: sets the volume of the effects in percent; below 0 = as in the options (0x3EFD1A)
+17: stereo or mono
+18: plays a sound a number of frames later
+19: asks if a voice that was prepared can start
+20: asks if the sounds of a fighter are loaded: number, place
+21: asks if the sounds of a fighter are loaded for side 0 or 1
+22: stops the voice
+23: plays a sound at once, without the list
+24: stops a sound at once
+25: asks if a sound still plays
+26: plays a sound only if it does not play yet
+27: throws away all sounds that wait on the list
+
+= 0x2153F0 | Plays a sound: puts it on the list of sounds that start in this frame
+a0 = group and what to do: 256 start music, 512 start a voice, 768 start an effect; 1 more hold, 2 more go on, 3 more stop,
+4 more fade out. For effects only start and stop are there.
+a1 = number, a2 = volume (0x7F00 = full; not used here), a3 = frames to wait.
+The first digit of the number (hexadecimal) is the bank: 0 menus, 1 fight, 2 first fighter, 3 second fighter, 4 stage, 5 voice.
+Bit 0x1000 in a0 takes a sound off the list again. At most 64 sounds wait on the list (0x408608, 28 bytes each).
+
+= 0x215520 | Sounds: goes through the list once per frame and starts what is due
+Only one kind in a frame: music, voice or effects. The rest waits for the next frame.
+
+= 0x2154E0 | Sounds: throws away all sounds that wait on the list
+
+= 0x214890 | Music: does what the list asks for: 0 start, 1 hold, 2 go on, 3 stop, 4 fade out
+
+= 0x214738 | Music: starts number a0 out of STR/BGM/3000.PFP
+
+= 0x2145B0 | Music: puts the music of stage a0 on the list, 1 to 11
+
+= 0x2147A0 | Music: stops it
+
+= 0x214830 | Music: holds it, for a pause
+
+= 0x214850 | Music: lets it go on after a pause
+
+= 0x214870 | Music: fades it out
+
+= 0x214DE8 | Voices: does what the list asks for: 0 start, 1 hold, 2 go on, 3 stop, 4 fade out, 11 prepare
+
+= 0x214AD0 | Voices: starts number a0
+Comes from the disc while it plays: STR/3000.AFP in the Japanese game, STR/3100.AFP in the others.
+If it was prepared (0x214938) it starts at once.
+
+= 0x214938 | Voices: prepares number a0, so it can start without waiting for the disc
+
+= 0x214A08 | Voices: tells if the prepared voice is ready; gives up after 181 frames
+
+= 0x214C48 | Voices: stops it
+
+= 0x214CC8 | Voices: holds it
+
+= 0x214D28 | Voices: lets it go on
+
+= 0x214D88 | Voices: fades it out
+
+= 0x214EC0 | Effects: does what the list asks for: 0 start, 3 stop, 11 prepare
+Bank 5 goes to the voices.
+
+= 0x215090 | Effects: starts one at once
+
+= 0x215140 | Effects: starts one only if it does not play yet
+
+= 0x215270 | Effects: stops one, or all if a0 is below 0
+
+= 0x215308 | Effects: tells if one still plays
+
+= 0x215CC8 | Effects: sends the start of one to the sound chip
+
+= 0x215D48 | Effects: sends the stop of all to the sound chip
+
+= 0x215D78 | Effects: sends the stop of one to the sound chip
+The other part starts a stream, used for music.
+
+= 0x213C28 | Sound: gets everything ready at the start of the game
+
+= 0x213D48 | Sound: loads the banks 0 and 1, the ones that always stay (cmn/3100 and game/3100)
+
+= 0x213E00 | Sound: gets the file name of a bank
+a0 = number of the fighter or stage, a1 = bank. Returns 1 if it is loaded already. What is loaded is kept at 0x408D08.
+Files with 30 in the name are for the Japanese game, 31 for the others (0x3EFC84); stages have only 30.
+
+= 0x214270 | Sound: tells if a bank is loaded
+
+= 0x214290 | Sound: loads a bank
+a0 = number of the fighter or stage, a1 = bank.
+
+= 0x2156B8 | Sound: loads the first bank
+
+= 0x215998 | Sound: loads one of the other banks
+A bank has two files: .cfg tells how each sound is played, .wfp has the sounds.
+
+= 0x214658 | Sound: looks up where the music and the voices are on the disc
+
+= 0x2143C8 | Sound: sets the volume of the music in percent, below 0 = as in the options (0x3EFD1C)
+
+= 0x214428 | Sound: sets the volume of the effects in percent, below 0 = as in the options (0x3EFD1A)
+
+= 0x214488 | Sound: stereo or mono
+
+= 0x214500 | Sound: turns the echo on: a0 = kind, 0 to 9, then its strength
+
+= 0x2144B0 | Sound: turns the echo off (0x2144D0)
+
+= 0x2144D0 | Sound: turns the echo off
+
+= 0x215370 | Sound: sets what is allowed (0x408D1C)
+2 = effects and voices are loaded, 16 = music is loaded, 4 = effects and voices are off, 32 = music is off.
+
+= 0x215380 | Sound: turns switches of the sound on (0x408D1C)
+
+= 0x215398 | Sound: takes away from what is allowed
+The other parts ask for it, and stop all effects.
+
+= 0x215908 | Sound: waits until the sound chip is done
+
+= 0x215F30 | Sound: connects to the program on the second processor that plays the sounds (SSM.IRX)
+
+= 0x215FF8 | Sound: sends one command to the program that plays the sounds
+a2 = command: 256 start up, 258 what is it doing, 260 echo, 261 stereo or mono, 266 load a bank;
+768 start an effect, 769 stop it, 771 does it play, 782 volume of the effects;
+1024 start music, 1025 stop it, 1029 volume of the music, 1030 hold or go on;
+1280 start a voice, 1281 stop it, 1282 is it ready, 1286 hold or go on.
+
+= 0x216958 | Sound: starts the thread that listens to the second processor
+
+= 0x216BE8 | Sound: the thread that listens to the second processor
+
+= 0x216C40 | Sound: does what the second processor asks for
+
+= 0x216E38 | SOUND MENU of the developers: runs it until it ends
+
+= 0x216ED8 | SOUND MENU of the developers: one step
+
+= 0x217080 | SOUND MENU of the developers: writes and changes each line (volumes, music, voices, effects, packs)
+
+= 0x127D88 | Voices: a fighter is hurt by a counter hit, or loses the last health
+a0 = the fighter, a1 = its marks +0x11C, a2 = 1 if the health is gone.
+The numbers come from the fighter's own list (+0x48). Bank 2 becomes bank 3 for the second fighter.
++0x00 counter hit, +0x04 counter hit of a special move, +0x08 health gone, +0x0C beast hurt, +0x10 on the floor,
++0x14 beast, health gone, +0x18 +0x1C change into the beast, +0x20 +0x24 +0x28 steps of human, beast, strongest beast,
++0x2C +0x30 one of the two at random.
+Sound 0x101A is a counter hit, 0x101B a counter hit of a special move.
+
+= 0x2191A0 | Plays a video
+a0 = number of the video: 0 logo, 1 intro.
+
+= 0x219290 | Video: gets the memory, plays it, gives the memory back
+
+= 0x2194D8 | Video: opens it, plays it, closes it
+
+= 0x219530 | Video: reads it from the disc piece by piece until it ends
+@0x2196C0: the intro can be stopped with START or X after 31 pictures, the logo cannot
+@0x21961C: the disc has an error or the lid is open: waits
+
+= 0x219918 | Video: opens the file, starts the threads for picture and sound
+
+= 0x219B58 | Video: closes everything
+
+= 0x21A078 | Video: opens the file
+
+= 0x21A398 | Video: reads a piece of the file
+
+= 0x219C40 | Video: gets a piece of picture out of the file
+
+= 0x219D68 | Video: gets a piece of sound out of the file
+
+= 0x21B818 | Video: the thread that unpacks the pictures
+
+= 0x21B890 | Video: unpacks one picture after the other
+
+= 0x218BA8 | Video: copies an unpacked picture to the graphics
+
+= 0x218F28 | Video: shows the next picture when it is time for it
+
+= 0x217FD0 | Video: gets the sound ready
+
+= 0x218190 | Video: starts the sound
+
+= 0x2180A0 | Video: holds the sound, then lets it go on
+
+= 0x218270 | Video: stops the sound
+
+= 0x218528 | Video: sends the next piece of sound to the second processor
+
+= 0x21BE60 | MOVIE MENU of the developers: runs it until it ends
+
+= 0x21BF00 | MOVIE MENU of the developers: one step
+
+= 0x21BFF0 | MOVIE MENU of the developers: writes the number and plays the video

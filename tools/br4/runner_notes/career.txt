@@ -1,0 +1,45 @@
+# Career mode: abilities of a fighter, saved fighters.
+
+= 0x151010 | Career: turns the abilities that are switched on into the settings of a fighter
+a0 = 0 or 1, the side, a1 = list of what is switched on. Writes 572 bytes at 0x4000F8 + side * 572.
+Most settings are 0 or 1. Some are strengths, 256 is normal: 384 for the damage bonuses, 320 for the longer stall,
+512 for scratch damage and for the time to throw.
+
+= 0x150EB0 | Abilities: sets all settings of a fighter to 0, 572 bytes
+
+= 0x150F10 | Abilities: copies the settings of a fighter
+
+= 0x150F78 | Abilities: sets what every fighter has outside of career mode
+@0x150FC4: a1 = marks of the fighter, for the few that have more or less than others
+
+= 0x125668 | Fighter: gets the settings at the start of a round
+Career: copies them from the side (+0x170 of its data). All other modes: 0x150F78.
+They are at +0x134 of the fighter, 572 bytes. The functions of the fight read them there.
+
+= 0x129238 | Abilities: tells if a move of one kind may be followed by a command move
+a1 = 0 to 2 and 10 to 14, the kind. Reads fighter +0x1F0 to +0x20C.
+
+= 0x1292E0 | Abilities: puts a learned combo or beast drive in the place of a move
+Reads fighter +0x244 to +0x258.
+
+= 0x13AAE0 | Damage: scratch damage, what a hit does through a block
+A tenth of the damage, or half of it for hits with mark 0x20000. Only in beast form.
+@0x13AB18: scratch bonus of career mode (fighter +0x1E8), 512 doubles it
+
+= 0x13ACB8 | Beast gauge: sets it, but not in hyper beast mode (fighter +0x2B8)
+
+= 0x13AD00 | Beast gauge: empties it, but not in hyper beast mode (fighter +0x2B8)
+
+= 0x129ED8 | Fighter: takes the weight, speed and more of its form
+@0x12A0F0: weight up (fighter +0x2D8): weight times 2
+@0x12A110: weight down (+0x2DC): weight times 0.5
+@0x12A148: faster human form (+0x2E0): times 1.5
+@0x12A180: faster beast form (+0x2E4): times 1.5
+@0x12A1B8: faster hyper beast form (+0x2E8): times 1.5
+
+= 0x207088 | Scripts: commands for something that was taken out (group 0x35)
+All functions behind it are empty (0x142FF0 to 0x143148).
+
+= 0x142FB0 | Taken out: starts a task that does nothing any more
+
+= 0x143000 | Taken out: the task that does nothing any more

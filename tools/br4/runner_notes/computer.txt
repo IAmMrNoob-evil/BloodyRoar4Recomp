@@ -1,0 +1,100 @@
+# The computer opponent: its scripts chr/<fighter>/0010.seq, its strength and how it reacts.
+
+= 0x12FD08 | Computer opponent: starts the script chr/<fighter>/0010.seq
+Not for a player with a controller. Fighter +0x44 is the memory of the computer opponent, called brain below.
+
+= 0x12FE38 | Computer opponent: random number from 0 to 32767
+It has its own row of random numbers in brain +0x10, so it does not change the ones of the game.
+
+= 0x12FE90 | Computer opponent: random number from a1 up to a2, without a2
+
+= 0x207B58 | Scripts: group 0x37, the computer opponent (241 commands)
+Only the scripts chr/<fighter>/0010.seq use it. The buttons it wants to press are at brain +0x14, the number of frames
+left to wait at brain +0x18. The strength is a number from 0 to 255 at match +0x20.
+0: goes on at one of two places, yes or no
+1: goes on at one of three places: more, less or the same
+2: picks one place at random, each has a chance
+3: picks the place by strength: the first one whose number is not smaller than the strength
+4: picks one place at random, some chances grow with the strength
+8: like 0, but comes back later
+9: like 1, but comes back later
+10: like 2, but comes back later
+11: like 3, but comes back later
+12: like 4, but comes back later
+32: holds buttons for a number of frames
+33: holds buttons for a number of frames and may guard when the opponent attacks
+34: holds buttons for a random time, shorter with more strength
+35: presses only these buttons
+36: lets go of these buttons
+37: presses these buttons too
+38: keeps only these of the pressed buttons
+39: guards or answers when the attack of the opponent is about to hit
+40: holds buttons for a random time up to a number of frames
+48: waits a number of frames
+49: waits a random time up to a number of frames
+50: waits a random time, shorter with more strength
+51,52: waits for a height in a jump
+53: waits a random time, longer with more strength
+192: how far away the opponent is, compared to a number
+195: compares a number to the strength
+196: how high the opponent is, compared to a number
+198: is the opponent in front, inside an angle
+209: beast gauge of the own fighter in percent, compared to a number
+211: health and beast gauge of the own fighter together in percent
+212: health of the own fighter in percent
+213: does the own fighter do this move
+217: beast gauge of the opponent in percent
+219: health and beast gauge of the opponent together in percent
+220: health of the opponent in percent
+221: does the opponent do this move
+224: thinks for one frame (0x209B18)
+225: takes the tables that all fighters share (0x209880)
+226: clears the brain
+229: plays back a list of buttons
+240: buttons for special cases like lying on the floor (0x20C388)
+
+= 0x2074A8 | List of buttons: clears it and gets it ready
+
+= 0x2097F8 | Computer opponent: clears the brain
+
+= 0x209880 | Computer opponent: takes the tables that all fighters share
+They start at 0x3086C8. Each has 16 numbers, one for every 16 points of strength.
+Brain +0x30 the three distances (1.5, 2.5, 3.5), +0x34 how long it waits, +0x38 react, +0x3C guard, +0x40 heavy guard,
++0x44 landing on the feet, +0x48 and +0x4C escape, +0x50 and +0x54 getting up, +0x58 answer in the air.
+
+= 0x209918 | Computer opponent: gets a chance out of a table, by strength
+a1 says which table: 1 react, 2 guard, 4 heavy guard, 8 landing on the feet, 16 and 32 escape, 64 and 128 getting up,
+256 answer in the air. The answer is compared to a random number from 0 to 255.
+
+= 0x209B18 | Computer opponent: thinks for one frame
+Brain +0x8 is what it does now, +0x20 what the opponent does, +0x22 how far away the opponent is (0 to 3).
+The rest is text for the developers. It shows the tables and what the brain does now. The switch is at 0x308828.
+0: takes a new time to wait, out of the table at brain +0x34
+1: waits and looks what the opponent does
+2: does nothing for now, may guard
+3: guards
+4: a last wait, then the script picks a move for what the opponent does
+5: the move is running, may still guard
+6: thrown or on the floor
+7: about to fall, shakes the stick
+8: flying, may land on the feet
+
+= 0x209AD0 | Computer opponent: guard buttons together with the direction it lies in
+
+= 0x20C388 | Computer opponent: buttons for special cases
+Getting up, landing on the feet, guarding, staying in beast form. The training settings for the dummy also end up here.
+
+= 0x1448E8 | Computer opponent: strength at the start of a fight
+Strength is at 0x3FEF20. In arcade every opponent has its own start number out of the list. It can grow by 31 over it,
+and it only goes below it after a continue, by up to 50.
+The start numbers for each difficulty are at 0x2FE988.
+@0x144900: survival: 12 more for each win
+@0x14491C: COM battle: always the full strength, 255
+
+= 0x1449A0 | Computer opponent: makes the strength bigger or smaller, 0 to 255
+a1 = 1 remembers that the player used a continue (adds 256).
+
+= 0x133CF0 | Computer opponent: changes the strength after a round
+Only if a player fought against the computer.
+@0x133D90: the player won: 10 more, or 15 more after one kind of win
+@0x133DA0: the player lost: 10 less

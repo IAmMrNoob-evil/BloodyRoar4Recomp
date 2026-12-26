@@ -1,0 +1,91 @@
+# Small functions of the loose parts: hair, tails, clothes, eyes.
+
+= 0x1C0C70 | Loose parts: sets all switches for everyone (0x406D98)
+
+= 0x1C0C80 | Loose parts: turns switches for everyone on
+
+= 0x1C0CA0 | Loose parts: tells which switches for everyone are on
+
+= 0x1C0E50 | Loose parts: turns switches of one bone on
+
+= 0x1C0E98 | Loose parts: turns switches of one bone off
+
+= 0x1C0EE0 | Loose parts: tells which switches of one bone are on
+
+= 0x1C0F30 | Loose parts: turns a part of a fighter on, for Ryoho and Mana only on the one who has it
+
+= 0x1C0F90 | Loose parts: turns a part of a fighter off
+
+= 0x1C0FE0 | Loose parts: marks all loose bones of a model again, when its form changes
+
+= 0x1C1850 | Loose parts: random number from 0 to 1
+
+= 0x1C18A8 | Loose parts: the task for the wind
+
+= 0x1C1E90 | Loose parts: turns off the switch of one part, so that its bone is worked out again
+
+= 0x1C6010 | Loose parts: looks up the bone and the one it hangs on
+
+= 0x1C6058 | Loose parts: sets the place of a matrix to 0
+
+= 0x1C6070 | Loose parts: gets two angles and the length of a direction
+
+= 0x1C6110 | Loose parts: gets the direction of two angles, the other way of 0x1C6070
+
+= 0x1C61C0 | Loose parts: makes a turning that points in a direction
+
+= 0x1C63E8 | Loose parts: sets the place of a matrix
+
+= 0x1C63F8 | Loose parts: gives a direction the length 1; when it has none it takes x, y or z, by a letter
+
+= 0x1C64E8 | Loose parts: gets the place of a matrix
+
+= 0x1C6508 | Loose parts: sets the place of a matrix to a place
+
+= 0x1C6528 | Loose parts: a place between two places
+
+= 0x1C6568 | Loose parts: a place between two places, with the fourth number
+
+= 0x1C65A8 | Loose parts: takes away from a number, tells when it is at 0
+
+= 0x1C65F0 | Loose parts: adds to a number, tells when it is at the end
+
+= 0x1C6628 | Loose parts: gives a bone a place, a size and a turning
+
+= 0x1C6668 | Loose parts: gives a bone a turning out of a matrix, and its place
+
+= 0x1C6768 | Loose parts: turns angles of the game into degrees
+
+= 0x1C6798 | Loose parts: turns degrees into angles of the game
+
+= 0x1C67D8 | Loose parts: gets two angles in degrees from a direction, seen from above
+
+= 0x1C6868 | Loose parts: gets the direction of two angles in degrees, the other way of 0x1C67D8
+
+= 0x1C6930 | Loose parts: turns a matrix so that it points in a direction
+
+= 0x1D7788 | Loose parts of Long: part 38, follows its bone softly; when the round starts again it goes there at once
+
+= 0x1D7C48 | Loose parts of Long: part 38, the pieces in a row, also pushed away by the body
+
+= 0x1DCF28 | Loose parts of Nagi: part 48, one of the pieces: follows its bone, with wind
+
+= 0x1DF318 | Loose parts of Reiji: part 53, moves in 5 steps from one place to the other
+
+= 0x1E06E0 | Loose parts: the eyes: gets or makes them, then turns them
+
+= 0x1E0760 | Loose parts: the eyes: gets memory and looks for the head and the bones of the eyes
+
+= 0x1E0838 | Loose parts: the eyes: starts again from the middle
+
+= 0x1E08D0 | Loose parts: the eyes: turns both to the head of the other fighter
+
+= 0x1E7B78 | Loose parts of Uranus: part 80, the first piece: follows its bone softly
+
+= 0x1E80E0 | Loose parts of Uranus: part 80, the other pieces, one after the other, pushed away by the body
+
+= 0x1E8480 | Loose parts of Uranus: a piece of 0x1E80E0: keeps the direction inside its limits
+
+= 0x1C0C98 | Does nothing
+
+= 0x1C1070 | Does nothing

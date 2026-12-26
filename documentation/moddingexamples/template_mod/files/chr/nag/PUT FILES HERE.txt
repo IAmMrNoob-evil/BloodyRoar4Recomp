@@ -1,0 +1,19 @@
+A mod to copy, for models, textures and moves you changed. It needs no code.
+
+1. Copy the folder template_mod and give it your mod's name.
+2. Change the name, author and description in mod.ini.
+3. Put your files here, with the names they have in the game:
+       0000_ps2.dff    Nagi's first outfit (0100: the second, 0200: the third, 0010: her beast form)
+       mune.png        a texture you painted, next to the model
+       0000.mot        her fight moves
+   Only the files you changed. The Blender plugin saves them with the right names.
+4. Put your mod's folder into "mods" and start the game again.
+   F2, Mods switches it on and off.
+
+"nag" is Nagi. For another fighter, make a folder next to it:
+   ali Alice    bak Bakuryu   bus Busuzima   dra Dragon   gad Gado     jen Jenny   koh Kohryu
+   lon Long     man Mana      mar Shina      rei Reiji    ryo Ryoho    she Shenlong
+   stu Stun     uli Uriko     ura Uranus     xio Xion     yug Yugo
+
+Stages are in files\stg\001 to 011, scenes in files\demo. It is the same tree as in extracted\files.
+Text files like this one are ignored.

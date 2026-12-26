@@ -1,0 +1,97 @@
+# Drawing pictures and Japanese text, and the crash screen.
+
+= 0x19D738 | Effect program: frees the billboard; behind it the start of the crash screen
+@0x19D75C: the console jumps here when the program does something forbidden: all numbers of the processor are saved
+
+= 0x19D898 | Threads: waits until bits of a flag are on, with a time limit; behind it one that turns bits on
+
+= 0x19DB60 | Threads: waits some time
+
+= 0x19DC28 | Threads: writes the list of all of them, how much of their memory is free, and who called whom
+For the one that runs it goes through its memory and writes everything that looks like an address of the program.
+0x19DDF8: sets a function that writes more
+
+= 0x19DE98 | Threads: ends one, checks its memory and says that it is gone (thread %s: die)
+
+= 0x19DF08 | Threads: gets an empty place in the list of all threads
+
+= 0x19DF88 | Threads: the first function of each one: calls the real one, then ends it
+
+= 0x19DFB8 | Threads: starts one with a name and its own memory
+
+= 0x19E0A0 | Threads: gets the list ready and starts the one that watches
+
+= 0x19E1A8 | Crash screen: sends drawing commands to the drawing chip and waits
+
+= 0x19E208 | Crash screen: gets the commands for one letter ready, small and big
+
+= 0x19E2B8 | Crash screen: draws a text with small letters
+
+= 0x19E448 | Crash screen: draws a text with big letters
+
+= 0x19E628 | Crash screen: writes like printf, small letters
+
+= 0x19E680 | Crash screen: writes like printf, big letters, at a place
+
+= 0x19E6F0 | Crash screen: stops everything that still runs to the drawing chip
+
+= 0x19E808 | Crash screen: sets the picture that the television gets
+
+= 0x19E880 | Crash screen: gets the picture memory ready and clears it
+
+= 0x19EA08 | Crash screen: writes what happened and all numbers of the processor
+EXCEPTION with its name, CAUSE, EPC (where it happened), VAD (the address), STA, PC, gp, sp, fp, ra.
+
+= 0x19EB18 | Crash screen: keeps the last 16 texts that the program wrote, in 2 KB
+
+= 0x19EBA0 | Crash screen: gets one of those texts
+
+= 0x19EC00 | Crash screen: writes those texts under the numbers
+
+= 0x19ECA8 | Crash screen: sets a function that runs too
+
+= 0x19ECB8 | Crash screen: shows it; when it crashes itself it only writes "double exception!!"
+
+= 0x19ED58 | Crash screen: tells the console to jump to it for all kinds of errors
+
+= 0x19EE20 | Crash screen: writes that it is there; behind it one that sets the function that gets every text (0x3060C0)
+
+= 0x19EE58 | Text output: writes like printf to the computer of the developers
+
+= 0x19EEB8 | Text output: writes like printf and keeps the text for the crash screen
+
+= 0x19EF58 | Text output: writes on the picture with small letters and keeps the text
+
+= 0x19EFD0 | Threads: puts the memory of a new one into the list and fills it with a mark
+
+= 0x19F080 | Threads: how much memory of one was never used, by the mark
+
+= 0x19F0D8 | Threads: takes the memory of one out of the list, says so when it was used up (Wrong STACK !!)
+
+= 0x19F1C8 | Threads: checks if the memory of the one that runs was used up
+
+= 0x19F310 | Drawing pictures: gets memory (18,368 bytes) and sets all numbers to the start
+
+= 0x19F9C8 | Drawing pictures: takes a picture file and gets the picture with a name out of it
+
+= 0x1A0EA8 | Drawing pictures: gives each of the four corners its own colour
+
+= 0x1A0F40 | Drawing pictures: gets a picture by its name out of file number a0
+
+= 0x1A2588 | Japanese text: makes the number of a letter out of its two bytes (Shift JIS)
+
+= 0x1A2618 | Japanese text: paints one letter into the picture, with room around it
+
+= 0x1A27C8 | Japanese text: looks if a letter is in the picture already, else gives it a new place
+
+= 0x1A2838 | Japanese text: gets the place of a letter in the picture
+
+= 0x1A29D8 | FUMI: gets the picture, the lists and the light ready
+
+= 0x1A2A30 | FUMI: frees everything
+
+= 0x1A2AA0 | FUMI: starts the test with the name entry
+
+= 0x1A2C10 | FUMI: ends the test and frees the pictures
+
+= 0x19F6C0 | Does nothing, always gives 0

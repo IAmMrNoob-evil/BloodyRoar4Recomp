@@ -1,0 +1,44 @@
+# Never share anything of the game: the disc, its files, the code made from it, the built game, saves.
+/game/
+*.iso
+*.bin
+*.cue
+*.img
+SLUS_*
+PS2Recomp/ps2xRuntime/src/runner/
+ps2_recompiled_*.h
+recomp/work/
+extracted/
+mc0/
+mc1/
+sessions/
+*.exe
+*.dll
+!third_party/**/*.dll
+!mods/**/*.dll
+
+# Made by Install.cmd
+PS2Recomp/out/
+logs/
+
+# Written by the game
+ps2x_settings.ini
+imgui.ini
+/gs_cache/
+/mods/mods.ini
+/mods/*/qol.ini
+/mods/*/fighters.ini
+/mods/*/memory.txt
+/mods/*/layout.ini
+/mods/*/freecam.txt
+/mods/*/mcp.ini
+/mods/*/card_backups/
+/mods/*/memory/
+ps2_log.txt
+ps2_debug_dumps/
+__pycache__/
+
+# Made by editors; they have the paths of your PC in them
+.vscode/
+.vs/
+/PS2Recomp/build/

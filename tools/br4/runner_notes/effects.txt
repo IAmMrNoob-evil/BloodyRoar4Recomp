@@ -1,0 +1,1326 @@
+# Effects: sparks, trails and flashes, loose parts of the fighters, moving things in the stages.
+
+= 0x18B568 | Effects: starts one of the 32 effects of the table at 0x304F90
+a1 = 0 to 9 the row, a2 = number, then the fighter and the script. The effect reads its own numbers out of the script.
+
+= 0x1FEBA0 | Scripts: commands for effects (group 0x3A)
+0: starts an effect from the first table (0x18B568)
+1: starts an effect from the second table at 0x304FC0, for a fighter; it can hold two lists, one for the human and one for the beast
+5: starts one of the trails or rings with its own times (0x1913F0, 0x191160)
+6: goes to another place if this effect was not meant for this fighter
+7: ends shaking
+10: gets everything ready for a fight (0x1692D8)
+11: frees it after the fight (0x169368)
+21: sets and clears marks on a piece of a model
+
+= 0x1FF4B8 | Scripts: commands for effects made of models and bands (group 0x3B)
+0: tells the running effects of a fighter to end (message 2048)
+1: starts an effect that is a tree of parts (0x16A070)
+2, 3, 4: the same, tied to other things (0x16A558, 0x16AB40, 0x16A788)
+10, 11, 12: loads and frees banks of pictures for effects (0x169B18, 0x169B98, 0x169CA0)
+13: gets a picture out of a bank (0x169F20)
+18, 19: makes and frees a copy of the screen (0x169968, 0x169AC0)
+20, 21: starts and ends the marks on the floor and walls (0x1852C8, 0x185DC0), 22: their picture, 23: three numbers of them
+
+= 0x200308 | Scripts: commands for particles (group 0x3C)
+0, 1, 2: puts a particle file to use (0x1602B0, 0x160260)
+3: makes the particles visible (0x163AB0)
+4: throws all particles away
+6, 10: throws away the particles of some files (0x176070), 7, 11: ends the sources of some files (0x176120)
+12, 14: makes one particle
+13, 15 to 22: makes a source of particles, at a place or on a bone
+23: gives a source a group, 24: puts a source into a group, 25: gets the place of a bone
+
+= 0x1692D8 | Effects: gets everything ready for a fight
+Sets 0x2FF21C to 1: a fight is running. The memory for all effects is made here, so an effect never has to ask for more.
+
+= 0x169368 | Effects: frees everything after a fight, 0x2FF21C is 0 again
+
+= 0x169398 | Effects: makes the lists of free places
+How many can be there at once: 8 colors, 60 trees of parts, 24 bands, 32 trails, 20 lightnings, 24, 16, 24 and 16 rings and
+swings, 6 and 8 auras. If a list is empty, the effect does not appear.
+
+= 0x1696E8 | Effects: frees the lists of free places
+
+= 0x169CA0 | Effects: loads the pictures of bank a0 out of a file
+Bank 0 is chr/cmn/1100.
+
+= 0x169B18 | Effects: empties a bank of pictures
+
+= 0x169B98 | Effects: frees a bank of pictures
+
+= 0x169F20 | Effects: gets a picture: bank a0, group a1, number a2
+
+= 0x169968 | Effects: makes a small copy of the screen, for effects that bend the picture
+
+= 0x169AC0 | Effects: frees the copy of the screen
+
+= 0x195A98 | Effects: gets the bone of a fighter that an effect belongs to
+Human and beast have different bones for the same number.
+
+= 0x104E78 | Tasks: tells all tasks of row a0 a message (a1)
+Behind it are functions that move a task to another place in the row.
+
+= 0x177730 | Effects: a fighter flashes in one color
+
+= 0x1777A8 | Effects: task for the flash in one color
+
+= 0x177CD8 | Effects: a band between two places
+
+= 0x177DD8 | Effects: task for the band
+
+= 0x179278 | Effects: the trail of a hand, a foot or a weapon
+a0 = options, a1 = how many places it keeps.
+
+= 0x179420 | Effects: task for the trail: keeps the places of the last frames
+
+= 0x179A48 | Effects: draws the trail
+
+= 0x17A148 | Effects: a trail with a picture on it, for the whole body
+
+= 0x17A348 | Effects: task for the trail with a picture
+
+= 0x17BDB0 | Effects: a net of points that moves
+
+= 0x17BFC8 | Effects: task for the net of points
+
+= 0x17D0E0 | Effects: a tube along a line of places
+
+= 0x17D300 | Effects: task for the tube
+
+= 0x17E288 | Effects: a round shape: ring, disc or ball
+
+= 0x17E428 | Effects: task for the round shape
+
+= 0x17FAB0 | Effects: an aura that rises from a place
+
+= 0x17FC18 | Effects: task for the aura at a place
+
+= 0x181748 | Effects: an aura around a fighter
+A round picture that breaks into small pieces, which fly off. It only gives the memory; 0x18F4A8 fills it in and 0x104AF8 starts it.
++0x10 the way it lies, +0x40 place, +0x50 way the pieces fly, +0x60 fighter, +0x68 pull up or down per frame, +0x6C size (1.5 m),
++0x70 corners around (12, at least 4), +0x72 rings (4), +0x74 frames to wait, +0x76 longest time a piece flies (each half to all of it),
++0x78 steps of going away after that, 3 frames each, +0x7C +0x80 slowest and fastest speed, +0x84 +0x88 turning, in degrees,
++0x8C how far the pieces spread, in degrees, +0x96 frames between two rings, +0x9C picture, +0xA0 color at the start, +0xA4 at the end.
+
+= 0x181840 | Effects: task for the aura around a fighter
+
+= 0x182F90 | Effects: pieces of the body that fly away
+
+= 0x183328 | Effects: task for the pieces that fly away
+
+= 0x183118 | Effects: frees the pieces that fly away
+
+= 0x1852C8 | Effects: starts the task for the marks on the floor and on walls (0x185828)
+
+= 0x185E48 | Effects: particles that come out of the body for a time
+
+= 0x1861D8 | Effects: task for particles out of the body
+
+= 0x187328 | Effects: a round wave
+
+= 0x187490 | Effects: task for the round wave
+
+= 0x18A350 | Effects: a jagged line, like lightning
+
+= 0x18A520 | Effects: task for the jagged line
+
+= 0x18FDB0 | Effects: a trail with a picture, with the numbers out of a script
+
+= 0x18BE28 | Effects: hit sparks, bigger the harder the hit was
+
+= 0x18F9F8 | Effects: a light that flashes for some frames
+
+= 0x18F1A8 | Effects: the round wave of an attack that breaks a guard (0x190A38), with the sound 0x1024
+Only when an ability of the fighter gives this to the punch, the kick or the beast attack.
+
+= 0x16A070 | Effects: starts an effect that is a tree of parts
+Each part has a place, a size and a color of its own, and moves with the part it hangs on.
+
+= 0x16B408 | Effects: task for such a tree
+
+= 0x16AF48 | Effects: changes the numbers that run over time in such a tree
+
+= 0x16C0D8 | Effects: writes such a tree, for the developers
+
+= 0x16B9F8 | Effects: reads two values out of the script of a tree
+
+= 0x16B8A8 | Effects: reads one value out of the script of a tree
+
+= 0x174F80 | Effects: commands for particles in the script of a tree
+
+= 0x160260 | Particles: puts a file into place a0, 0 to 63
+
+= 0x1602B0 | Particles: puts a file into the place that is written in it
+
+= 0x160B38 | Particles: turns the numbers in a file into addresses and finds its pictures
+
+= 0x160D50 | Particles: writes down where the parts of a file are
+
+= 0x160350 | Particles: makes one particle: a1 = layer, a2 = file, a3 = number
+
+= 0x160420 | Particles: makes one particle that belongs to a source
+
+= 0x160500 | Particles: makes one particle, the function that all others use
+@0x1605C0: looks for a group with room: same picture, same way of drawing
+@0x1606B4: takes a free place, 0 if there is none
+
+= 0x1619F0 | Particles: one step for all sources
+
+= 0x1619B0 | Particles: frees all sources
+
+= 0x160A00 | Particles: throws all particles away, in all 16 layers
+
+= 0x160A68 | Particles: throws one away
+
+= 0x160FA8 | Particles: makes room for a0 sources, 192 bytes each
+
+= 0x161190 | Particles: makes a source: a1 = file, a2 = number
+A source: +0x04 options, +0x14 how long it lives, +0x16 shape in the low 4 bits, +0x20 place, +0x54 number of the file.
+
+= 0x161150 | Particles: makes a source that follows a place
+
+= 0x161090 | Particles: a source takes over the place it follows
+
+= 0x161BD0 | Particles: ends one source if it has to
+
+= 0x161D30 | Particles: one step for the sources: makes new particles
+
+= 0x1635C0 | Particles: a source gets an empty group, a1 = kind
+
+= 0x163628 | Particles: puts a source into a group and counts it
+
+= 0x176070 | Particles: throws away the particles of the files a0 to a1
+
+= 0x176120 | Particles: ends the sources of the files a0 to a1; behind it two that hold them and let them go on
+
+= 0x176020 | Particles: frees everything after a fight
+
+= 0x175F70 | Particles: gets everything ready: 1280 particles, 120 groups, 120 sources
+
+= 0x176210 | Particles: task that moves and draws them
+
+= 0x195B20 | Effects: a program of its own to look at effects, left over from the developers
+It shows files out of ./data/saho/. The game never starts it; the mod dev_menus does.
+
+= 0x1FE1F0 | Scripts: commands for loose parts: hair, tails, clothes, eyes (group 0x38)
+0: gets the parts of a fighter ready (0x1BF348)
+1, 4: frees them, 2: makes one bone loose, 3: one step per frame (0x1BFE38)
+5: sets the wind: options, number, frames, strength (0x1C1590)
+9: gives the body boxes, so clothes do not go through it (0x1C1378)
+10: sets, clears and asks marks: 0 to 3 for all, 4 to 6 for a bone, 7 to 9 for the second marks of a bone
+11 to 14, 19: sets the place, direction or limits of a loose bone
+18: moves a face or a hand for some frames, 20: makes a bone loose with options
+22: starts the task of the wind
+40, 41, 42: sets one number, one direction, one time of a loose bone
+50: changes the size of a bone over some frames
+52: starts the moving background of the title and the main menu, with a picture (title_bg00.png, menu_bg00.png)
+
+= 0x1BF348 | Loose parts: gets all parts of a fighter ready
+Goes by the fighter (+0x18), the costume (+0x1C) and human or beast. Fighters 4, 5 and 7 have nothing here.
+This is why a changed model with other bones can hang wrong: the numbers of the bones are written into the code.
+
+= 0x1BFE38 | Loose parts: one step per frame for a fighter
+First head (0x1C1DE0), eyes that follow (0x1C2500), blinking (0x1C2AF0) and all loose bones (0x1C2DB8), then the parts
+that only this fighter has.
+
+= 0x1C0B38 | Loose parts: frees all parts of a model
+
+= 0x1C1078 | Loose parts: puts a part on the list of a model, at +0x174
+
+= 0x1C10D0 | Loose parts: finds the part of kind a1 on a model
+
+= 0x1C1128 | Loose parts: finds the loose bone a2 on a model
+
+= 0x1BFD98 | Loose parts: lets a bone go back to its normal place
+
+= 0x1C0CB0 | Loose parts: sets marks of a bone
+
+= 0x1C0D60 | Loose parts: clears marks of a bone
+
+= 0x1C0DD8 | Loose parts: asks marks of a bone
+
+= 0x1C1178 | Loose parts: sets one of the times of a loose bone
+
+= 0x1C11F8 | Loose parts: sets one of the numbers of a loose bone
+
+= 0x1C1260 | Loose parts: sets the direction of a loose bone
+
+= 0x1C1378 | Loose parts: gives the body boxes for clothes to rest on
+
+= 0x1C1590 | Loose parts: sets the wind: direction and strength, reached after some frames
+
+= 0x1C1710 | Loose parts: starts the task of the wind
+
+= 0x1C1948 | Loose parts: one step of the wind
+
+= 0x1C1750 | Loose parts: gets the wind, a little different each time
+
+= 0x1C1DE0 | Loose parts: turns the head to the other fighter
+
+= 0x1C1EC0 | Loose parts: works out how far the head turns, at most 20 up or down and 40 to a side
+
+= 0x1C1D50 | Loose parts: gets the head ready, bones 6 and 21
+
+= 0x1C2500 | Loose parts: turns the eyes to the other fighter
+
+= 0x1C2440 | Loose parts: gets the eyes ready
+
+= 0x1C2AF0 | Loose parts: blinking, after a time that is never the same
+
+= 0x1C2A68 | Loose parts: gets the blinking ready
+
+= 0x1C2C68 | Loose parts: makes a bone loose
+
+= 0x1C2DB8 | Loose parts: one step for all loose bones
+
+= 0x1C3120 | Loose parts: one step for one loose bone: swings, falls and stops at its limits
+
+= 0x1F16F0 | Loose parts: a part that several fighters have, two bones that move by chance
+
+= 0x1F17B8 | Loose parts: moves that part
+
+= 0x1F2968 | Loose parts: moves a face or a hand for some frames
+
+= 0x1F2A90 | Loose parts: one step of that
+
+= 0x1E0FD8 | Loose parts: changes the size of a bone over some frames
+
+= 0x1E1110 | Loose parts: one step of that change
+
+= 0x201220 | Scripts: commands for the things in a stage (group 0x3F), table at 0x3E3208
+The script stg/<stage>/0100.seq makes them when the stage loads: trains, cars, steam, glows, sounds.
+
+= 0x2011C0 | Scripts: commands to move, turn and size a piece of a model (group 0x3E), table at 0x3E31E0
+
+= 0x1A9398 | Script commands 34, 52, 53 of group 0x3F: starts the things in a stage, hides them, shows them
+
+= 0x1AA960 | Things in a stage: starts the task that all of them belong to, at 0x406C84
+
+= 0x1AAAC8 | Things in a stage: tells if one has to be there now
+By the part of the stage, and if they are hidden.
+
+= 0x1BB3C8 | Scripts: finds the piece of the model for group 0x3E
+
+= 0x1A3AA0 | Things in a stage: draws a glow
+
+= 0x1A4050 | Things in a stage: makes one weaker when the camera looks at it from the side
+
+= 0x1A43B8 | Things in a stage: draws a model the way its switches say: 512 the farthest part first, 256 with its own mix, else normal
+
+= 0x1A50F0 | Things in a stage: gets the pictures that a model changes through, by name and number
+
+= 0x1A5688 | Things in a stage: puts the next picture on
+
+= 0x1C6BD0 | Loose parts of Alice: gets part 5 ready
+Bones: 110, 111.
+
+= 0x1C6C58 | Loose parts of Alice: moves part 5
+One step per frame. Made by 0x1C6BD0.
+
+= 0x1C7198 | Loose parts of Alice: gets part 6 ready
+Bones: 6, 114, 115, 116, 117.
+
+= 0x1C7250 | Loose parts of Alice: moves part 6
+One step per frame. Made by 0x1C7198.
+
+= 0x1C7A50 | Loose parts of Alice: gets part 8 ready
+Bones: 113, 114, 115, 116, 117, 118.
+
+= 0x1C7B18 | Loose parts of Alice: moves part 8
+One step per frame. Made by 0x1C7A50.
+The wind moves it (0x1C1750).
+
+= 0x1C8450 | Loose parts of Alice: gets part 7 ready
+Bones: 112.
+
+= 0x1C84C8 | Loose parts of Alice: moves part 7
+One step per frame. Made by 0x1C8450.
+
+= 0x1C89C8 | Loose parts of Alice: gets part 9 ready
+Bones: 16, 19, 126, 127.
+
+= 0x1C8A70 | Loose parts of Alice: moves part 9
+One step per frame. Made by 0x1C89C8.
+The wind moves it (0x1C1750).
+
+= 0x1C90A8 | Loose parts of Alice: gets part 10 ready
+Bones: 121, 122, 123, 124.
+
+= 0x1C9150 | Loose parts of Alice: moves part 10
+One step per frame. Made by 0x1C90A8.
+The wind moves it (0x1C1750).
+
+= 0x1C9760 | Loose parts of Alice: gets part 11 ready
+Bones: 113, 115, 116, 118.
+
+= 0x1C9808 | Loose parts of Alice: moves part 11
+One step per frame. Made by 0x1C9760.
+The wind moves it (0x1C1750).
+
+= 0x1C9FA0 | Loose parts of Alice: gets part 12 ready
+Bones: 113, 119, 120.
+
+= 0x1CA038 | Loose parts of Alice: gets part 12 ready
+Bones: 116, 121, 122.
+
+= 0x1CA0D0 | Loose parts of Alice: moves part 12
+One step per frame. Made by 0x1C9FA0, 0x1CA038.
+The wind moves it (0x1C1750).
+
+= 0x1CA8E8 | Loose parts of Alice: gets part 40 ready
+Bones: 111, 129, 130, 131.
+
+= 0x1CA990 | Loose parts of Alice: gets part 40 ready
+Bones: 124, 193.
+
+= 0x1CAA18 | Loose parts of Alice: moves part 40
+One step per frame. Made by 0x1CA8E8, 0x1CA990.
+
+= 0x1CB000 | Loose parts of Alice: gets part 14 ready
+Bones: 116, 117, 118, 119, 120.
+
+= 0x1CB108 | Loose parts of Alice: moves part 14
+One step per frame. Made by 0x1CB000.
+
+= 0x1CB780 | Loose parts of Alice: gets part 15 ready
+Bones: 112, 206.
+
+= 0x1CB808 | Loose parts of Alice: gets part 15 ready
+Bones: 206, 207, 208.
+
+= 0x1CB8A0 | Loose parts of Alice: moves part 15
+One step per frame. Made by 0x1CB780, 0x1CB808.
+The wind moves it (0x1C1750).
+
+= 0x1CBE50 | Loose parts of Alice: moves part 15
+One step per frame. Made by 0x1CB780, 0x1CB808.
+The wind moves it (0x1C1750).
+
+= 0x1CC508 | Loose parts of Bakuryu: gets part 16 ready
+Bones: 122, 123, 125, 129.
+
+= 0x1CC5B0 | Loose parts of Bakuryu: moves part 16
+One step per frame. Made by 0x1CC508.
+The wind moves it (0x1C1750).
+
+= 0x1CCCB8 | Loose parts of Bakuryu: gets part 17 ready
+Bones: 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121.
+
+= 0x1CCE18 | Loose parts of Bakuryu: moves part 17
+One step per frame. Made by 0x1CCCB8.
+The wind moves it (0x1C1750).
+
+= 0x1CD8C8 | Loose parts of Busuzima: gets part 18 ready
+Bones: 3, 111, 112.
+
+= 0x1CD960 | Loose parts of Busuzima: moves part 18
+One step per frame. Made by 0x1CD8C8.
+
+= 0x1CE060 | Loose parts of Busuzima: gets part 19 ready
+Bones: 133, 134, 137, 138, 141, 142, 206.
+
+= 0x1CE138 | Loose parts of Busuzima: moves part 19
+One step per frame. Made by 0x1CE060.
+It cannot go through the body (boxes).
+
+= 0x1CE990 | Loose parts of Busuzima: gets part 20 ready
+Bones: 6, 93, 113, 114, 115, 116, 117.
+
+= 0x1CEA68 | Loose parts of Busuzima: moves part 20
+One step per frame. Made by 0x1CE990.
+
+= 0x1CF470 | Loose parts of Busuzima: gets part 21 ready
+Bones: 119, 132.
+
+= 0x1CF4F8 | Loose parts of Busuzima: moves part 21
+One step per frame. Made by 0x1CF470.
+
+= 0x1CF968 | Loose parts of Busuzima: gets part 22 ready
+Bones: 119.
+
+= 0x1CFA18 | Loose parts of Busuzima: moves part 22
+One step per frame. Made by 0x1CF968.
+
+= 0x1CFFD0 | Loose parts of Busuzima: gets part 23 ready
+Bones: 5, 110.
+
+= 0x1D0058 | Loose parts of Busuzima: moves part 23
+One step per frame. Made by 0x1CFFD0.
+
+= 0x1D0520 | Loose parts of Gado: gets part 24 ready
+Bones: 5, 6, 21, 111, 120, 124.
+
+= 0x1D0608 | Loose parts of Gado: gets part 25 ready
+Bones: 127, 128, 131.
+
+= 0x1D1138 | Loose parts of Gado: gets part 26 ready
+Bones: 111, 112, 113, 114, 115, 116, 117, 126.
+
+= 0x1D1220 | Loose parts of Gado: moves part 26
+One step per frame. Made by 0x1D1138.
+
+= 0x1D1930 | Loose parts of Jenny: gets part 27 ready
+Bones: 126, 127, 128, 129.
+
+= 0x1D19D8 | Loose parts of Jenny: moves part 27
+One step per frame. Made by 0x1D1930.
+
+= 0x1D1E10 | Loose parts of Jenny: gets part 28 ready
+Bones: 115, 116, 117, 118, 119.
+
+= 0x1D1EC8 | Loose parts of Jenny: moves part 28
+One step per frame. Made by 0x1D1E10.
+The wind moves it (0x1C1750).
+
+= 0x1D2610 | Loose parts of Jenny: gets part 29 ready
+Bones: 114.
+
+= 0x1D2688 | Loose parts of Jenny: gets part 29 ready
+Bones: 112.
+
+= 0x1D2700 | Loose parts of Jenny: moves part 29
+One step per frame. Made by 0x1D2610, 0x1D2688.
+
+= 0x1D2B20 | Loose parts of Jenny: gets part 30 ready
+Bones: 31, 33, 36, 38, 41, 47, 113, 120, 122, 123, 124, 125, 126, 127.
+
+= 0x1D2C68 | Loose parts of Jenny: moves part 30
+One step per frame. Made by 0x1D2B20.
+
+= 0x1D3268 | Loose parts of Kohryu: gets part 33 ready
+Bones: 3, 40, 46, 111, 112, 113, 115, 116, 117.
+
+= 0x1D3360 | Loose parts of Kohryu: moves part 33
+One step per frame. Made by 0x1D3268.
+The wind moves it (0x1C1750).
+
+= 0x1D3B18 | Loose parts of Kohryu: gets part 31 ready
+Bones: 6, 119, 120.
+
+= 0x1D3BB0 | Loose parts of Kohryu: moves part 31
+One step per frame. Made by 0x1D3B18.
+The wind moves it (0x1C1750).
+
+= 0x1D4268 | Loose parts of Kohryu: gets part 32 ready
+Bones: 93, 121.
+
+= 0x1D42F0 | Loose parts of Kohryu: moves part 32
+One step per frame. Made by 0x1D4268.
+The wind moves it (0x1C1750).
+
+= 0x1D47F0 | Loose parts of Long: gets part 34 ready
+Bones: 4, 15, 18, 147, 148, 150, 152, 154.
+
+= 0x1D48D8 | Loose parts of Long: moves part 34
+One step per frame. Made by 0x1D47F0.
+
+= 0x1D4F30 | Loose parts of Long: gets part 35 ready
+Bones: 4, 15, 18, 121, 122, 123, 124, 127, 128, 129, 130.
+
+= 0x1D5048 | Loose parts of Long: moves part 35
+One step per frame. Made by 0x1D4F30.
+The wind moves it (0x1C1750).
+
+= 0x1D5AD8 | Loose parts of Long: moves part 35
+One step per frame. Made by 0x1D4F30.
+The wind moves it (0x1C1750).
+
+= 0x1D63C0 | Loose parts of Long: gets part 36 ready
+Bones: 4, 133, 134, 135, 136, 137, 140, 141, 142, 143, 144.
+
+= 0x1D64D8 | Loose parts of Long: moves part 36
+One step per frame. Made by 0x1D63C0.
+The wind moves it (0x1C1750).
+
+= 0x1D6E80 | Loose parts of Long: gets part 37 ready
+Bones: 4, 133, 134, 135, 136, 139, 140, 141, 142.
+
+= 0x1D6F78 | Loose parts of Long: moves part 37
+One step per frame. Made by 0x1D6E80.
+The wind moves it (0x1C1750).
+
+= 0x1D7660 | Loose parts of Long: gets part 38 ready
+Bones: 110, 111, 112, 113, 116, 118.
+
+= 0x1D7728 | Loose parts of Long: moves part 38
+One step per frame. Made by 0x1D7660.
+
+= 0x1D8348 | Loose parts of Long: gets part 39 ready
+Bones: 3, 112, 113, 114, 115.
+
+= 0x1D8400 | Loose parts of Long: moves part 39
+One step per frame. Made by 0x1D8348.
+
+= 0x1D8BC0 | Loose parts of Shina: gets part 43 ready
+Bones: 6, 111.
+
+= 0x1D8C48 | Loose parts of Shina: gets part 45 ready
+Bones: 5, 21, 117, 118, 124, 125.
+
+= 0x1D9980 | Loose parts of Shina: gets part 46 ready
+Bones: 111, 112, 113, 114, 115, 116, 126.
+
+= 0x1D9A58 | Loose parts of Shina: moves part 46
+One step per frame. Made by 0x1D9980.
+
+= 0x1DA228 | Loose parts of Shina: gets part 44 ready
+Bones: 5, 123.
+
+= 0x1DA2B0 | Loose parts of Shina: moves part 44
+One step per frame. Made by 0x1DA228.
+
+= 0x1DA6D8 | Loose parts of number 20, not on character select: gets part 40 ready
+Bones: 113, 114, 115, 116, 117.
+
+= 0x1DA7E0 | Loose parts of number 20, not on character select: moves part 40
+One step per frame. Made by 0x1DA6D8.
+
+= 0x1DAFD8 | Loose parts of number 20, not on character select: gets part 41 ready
+Bones: 34, 39, 120, 121, 122, 123, 124, 125.
+
+= 0x1DB0C0 | Loose parts of number 20, not on character select: moves part 41
+One step per frame. Made by 0x1DAFD8.
+The wind moves it (0x1C1750).
+It cannot go through the body (boxes).
+
+= 0x1DB928 | Loose parts of Nagi: gets part 49 ready
+Bones: 111, 112.
+
+= 0x1DB9B0 | Loose parts of Nagi: moves part 49
+One step per frame. Made by 0x1DB928.
+
+= 0x1DBEA0 | Loose parts of Nagi: gets part 47 ready
+Bones: 131, 132.
+
+= 0x1DBF68 | Loose parts of Nagi: moves part 47
+One step per frame. Made by 0x1DBEA0.
+
+= 0x1DC5B8 | Loose parts of Nagi: gets part 48 ready
+Bones: 6, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128.
+
+= 0x1DC6F0 | Loose parts of Nagi: moves part 48
+One step per frame. Made by 0x1DC5B8.
+The wind moves it (0x1C1750).
+It cannot go through the body (boxes).
+
+= 0x1DD540 | Loose parts of Nagi: gets part 50 ready
+Bones: 5, 114, 115, 116.
+
+= 0x1DD5E8 | Loose parts of Nagi: moves part 50
+One step per frame. Made by 0x1DD540.
+The wind moves it (0x1C1750).
+
+= 0x1DDCE0 | Loose parts of Reiji: gets part 51 ready
+Bones: 111, 112, 113.
+
+= 0x1DDD78 | Loose parts of Reiji: gets part 51 ready
+Bones: 6, 112, 113.
+
+= 0x1DDE10 | Loose parts of Reiji: moves part 51
+One step per frame. Made by 0x1DDCE0, 0x1DDD78.
+
+= 0x1DE478 | Loose parts of Reiji: gets part 52 ready
+Bones: 117, 118, 119, 120, 121, 122, 125, 126, 127, 128, 129, 130.
+
+= 0x1DE5C0 | Loose parts of Reiji: moves part 52
+One step per frame. Made by 0x1DE478.
+
+= 0x1DECA8 | Loose parts of Reiji: gets part 53 ready
+Bones: 115, 116, 117, 118, 119, 121, 123, 124, 125, 126, 127, 129.
+
+= 0x1DEDD0 | Loose parts of Reiji: moves part 53
+One step per frame. Made by 0x1DECA8.
+
+= 0x1DFAF8 | Loose parts of Reiji: gets part 54 ready
+Bones: 6, 114.
+
+= 0x1DFB80 | Loose parts of Reiji: moves part 54
+One step per frame. Made by 0x1DFAF8.
+The wind moves it (0x1C1750).
+
+= 0x1E0128 | Loose parts of Ryoho and Mana: gets part 55 ready
+Bones: 111, 126.
+
+= 0x1E01C8 | Loose parts of Ryoho and Mana: moves part 55
+One step per frame. Made by 0x1E0128.
+The wind moves it (0x1C1750).
+
+= 0x1E0E18 | Loose parts of Ryoho and Mana: gets part 57 ready
+Bones: 239, 240.
+
+= 0x1E0EA0 | Loose parts of Ryoho and Mana, Ryoho as a dragon: moves part 57
+One step per frame. Made by 0x1E0E18.
+
+= 0x1E1250 | Loose parts of Ryoho and Mana: gets part 59 ready
+Bones: 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226.
+
+= 0x1E1418 | Loose parts of Ryoho and Mana, Ryoho as a dragon: moves part 59
+One step per frame. Made by 0x1E1250.
+
+= 0x1E1D78 | Loose parts of Ryoho as a dragon: gets part 60 ready
+Bones: 227, 228, 229, 230.
+
+= 0x1E1E20 | Loose parts of Ryoho as a dragon: moves part ?
+One step per frame.
+
+= 0x1E26B8 | Loose parts of Shenlong: gets part 61 ready
+Bones: 9, 13, 120, 121, 122, 123, 128, 129, 138, 139, 140, 141, 146, 147.
+
+= 0x1E2820 | Loose parts of Shenlong: moves part 61
+One step per frame. Made by 0x1E26B8.
+The wind moves it (0x1C1750).
+
+= 0x1E3110 | Loose parts of Shenlong: gets part 62 ready
+Bones: 15, 18, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121.
+
+= 0x1E3238 | Loose parts of Shenlong: moves part 62
+One step per frame. Made by 0x1E3110.
+
+= 0x1E3EB8 | Loose parts of Shenlong: gets part 64 ready
+Bones: 124, 125.
+
+= 0x1E3F40 | Loose parts of Shenlong: moves part 64
+One step per frame. Made by 0x1E3EB8.
+
+= 0x1E42D0 | Loose parts of Shenlong: gets part 65 ready
+Bones: 3, 112, 113, 114, 115.
+
+= 0x1E4388 | Loose parts of Shenlong: moves part 65
+One step per frame. Made by 0x1E42D0.
+
+= 0x1E4BD8 | Loose parts of Stun: gets part 67 ready
+Bones: 119, 120, 121, 126.
+
+= 0x1E4C80 | Loose parts of Stun: moves part 67
+One step per frame. Made by 0x1E4BD8.
+The wind moves it (0x1C1750).
+
+= 0x1E5498 | Loose parts of Stun: gets part 68 ready
+Bones: 114, 115, 116, 117, 118, 119, 120, 121.
+
+= 0x1E5580 | Loose parts of Stun: moves part 68
+One step per frame. Made by 0x1E5498.
+
+= 0x1E5C40 | Loose parts of Stun: gets part 69 ready
+Bones: 15, 18, 111, 112, 113, 114, 115, 116, 117, 118, 126.
+
+= 0x1E5D58 | Loose parts of Stun: moves part 69
+One step per frame. Made by 0x1E5C40.
+The wind moves it (0x1C1750).
+
+= 0x1E6670 | Loose parts of Stun: gets part 66 ready
+Bones: 6, 122, 123, 124.
+
+= 0x1E6718 | Loose parts of Stun: moves part 66
+One step per frame. Made by 0x1E6670.
+The wind moves it (0x1C1750).
+
+= 0x1E6DA8 | Loose parts of Stun: gets part 70 ready
+Bones: 111, 112, 113.
+
+= 0x1E6E40 | Loose parts of Stun: moves part 70
+One step per frame. Made by 0x1E6DA8.
+
+= 0x1E72D8 | Loose parts of Uranus: gets part 79 ready
+Bones: 112, 113, 114, 115, 116, 117.
+
+= 0x1E73A0 | Loose parts of Uranus: moves part 79
+One step per frame. Made by 0x1E72D8.
+
+= 0x1E7A48 | Loose parts of Uranus: gets part 80 ready
+Bones: 116, 117, 118, 120, 121, 122, 123.
+
+= 0x1E7B20 | Loose parts of Uranus: moves part 80
+One step per frame. Made by 0x1E7A48.
+
+= 0x1E86A8 | Loose parts of Uranus: gets part 81 ready
+Bones: 5, 111.
+
+= 0x1E8730 | Loose parts of Uranus: moves part 81
+One step per frame. Made by 0x1E86A8.
+
+= 0x1E8AA0 | Loose parts of Uranus: gets part 83 ready
+Bones: 9, 13, 112, 114.
+
+= 0x1E8B48 | Loose parts of Uranus: moves part 83
+One step per frame. Made by 0x1E8AA0.
+
+= 0x1E9078 | Loose parts of Uranus: gets part 82 ready
+Bones: 121, 122, 123, 127, 128.
+
+= 0x1E9130 | Loose parts of Uranus: moves part 82
+One step per frame. Made by 0x1E9078.
+It cannot go through the body (boxes).
+
+= 0x1E9938 | Loose parts of Uriko: gets part 71 ready
+Bones: 15, 18, 135, 136, 137, 139, 140, 141, 143, 144, 145, 147, 148, 149, 150.
+
+= 0x1E9A90 | Loose parts of Uriko: moves part 71
+One step per frame. Made by 0x1E9938.
+
+= 0x1EA2F0 | Loose parts of Uriko: gets part 73 ready
+Bones: 111, 112, 113, 114, 115, 138.
+
+= 0x1EA3B8 | Loose parts of Uriko: moves part 73
+One step per frame. Made by 0x1EA2F0.
+
+= 0x1EAB90 | Loose parts of Uriko: gets part 74 ready
+Bones: 5, 134.
+
+= 0x1EAC18 | Loose parts of Uriko: moves part 74
+One step per frame. Made by 0x1EAB90.
+
+= 0x1EAF70 | Loose parts of Uriko: gets part 75 ready
+Bones: 9, 13, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125.
+
+= 0x1EB098 | Loose parts of Uriko: moves part 75
+One step per frame. Made by 0x1EAF70.
+The wind moves it (0x1C1750).
+
+= 0x1EB990 | Loose parts of Uriko: gets part 76 ready
+Bones: 41, 47, 126, 127, 130, 131.
+
+= 0x1EBA58 | Loose parts of Uriko: moves part 76
+One step per frame. Made by 0x1EB990.
+The wind moves it (0x1C1750).
+
+= 0x1EC1D8 | Loose parts of Uriko: gets part 77 ready
+Bones: 116, 117, 118, 150.
+
+= 0x1EC280 | Loose parts of Uriko: moves part 77
+One step per frame. Made by 0x1EC1D8.
+
+= 0x1EC978 | Loose parts of Uriko: gets part 78 ready
+Bones: 21, 110.
+
+= 0x1ECA00 | Loose parts of Uriko: moves part 78
+One step per frame. Made by 0x1EC978.
+
+= 0x1ECE88 | Loose parts of Xion: gets part 84 ready
+Bones: 110.
+
+= 0x1ECF68 | Loose parts of Xion: moves part 84
+One step per frame. Made by 0x1ECE88.
+The wind moves it (0x1C1750).
+
+= 0x1ED958 | Loose parts of Xion: gets part 85 ready
+Bones: 126, 127.
+
+= 0x1ED9E0 | Loose parts of Xion: moves part 85
+One step per frame. Made by 0x1ED958.
+
+= 0x1EDE68 | Loose parts of Xion: gets part 87 ready
+Bones: 6.
+
+= 0x1EDF48 | Loose parts of Xion: moves part 87
+One step per frame. Made by 0x1EDE68.
+The wind moves it (0x1C1750).
+
+= 0x1EE700 | Loose parts of Xion: gets part 86 ready
+Bones: 128, 129, 130, 131, 132, 133.
+
+= 0x1EE7C8 | Loose parts of Xion: moves part 86
+One step per frame. Made by 0x1EE700, 0x1EF120.
+The wind moves it (0x1C1750).
+
+= 0x1EF120 | Loose parts of Xion: gets part 86 ready
+Bones: 128, 129, 131, 132, 133.
+
+= 0x1EF1D8 | Loose parts of Xion: moves part 86
+One step per frame. Made by 0x1EE700, 0x1EF120.
+The wind moves it (0x1C1750).
+
+= 0x1EFA08 | Loose parts of Xion: gets part 88 ready
+Bones: 150, 151, 152, 153, 154.
+
+= 0x1EFAC0 | Loose parts of Xion: moves part 88
+One step per frame. Made by 0x1EFA08.
+
+= 0x1F0030 | Loose parts of Xion: gets part 89 ready
+Bones: 15, 18, 110, 117, 124.
+
+= 0x1F00E8 | Loose parts of Xion: moves part 89
+One step per frame. Made by 0x1F0030.
+
+= 0x1F0600 | Loose parts of Xion: gets part 90 ready
+Bones: 150, 151.
+
+= 0x1F0688 | Loose parts of Xion: moves part 90
+One step per frame. Made by 0x1F0600.
+
+= 0x1F0B98 | Loose parts of Xion: gets part 91 ready
+Bones: 110, 117.
+
+= 0x1F0C20 | Loose parts of Xion: moves part 91
+One step per frame. Made by 0x1F0B98.
+
+= 0x1F1120 | Loose parts of Yugo: gets part 93 ready
+Bones: 10, 14, 34, 39, 118, 119, 120, 121.
+
+= 0x1F1200 | Loose parts of Yugo: moves part 93
+One step per frame. Made by 0x1F1120.
+
+= 0x1F1CA8 | Loose parts of Yugo: gets part 94 ready
+Bones: 43, 49.
+
+= 0x1F1DA0 | Loose parts of Yugo: moves part 94
+One step per frame. Made by 0x1F1CA8.
+
+= 0x1F22F8 | Loose parts of Yugo: gets part 95 ready
+Bones: 15, 18, 122, 123.
+
+= 0x1F2398 | Loose parts of Yugo: moves part 95
+One step per frame. Made by 0x1F22F8.
+
+= 0x1F2C48 | Loose parts of Yugo: gets part 97 ready
+Bones: 112, 113, 114, 115, 116, 117.
+
+= 0x1F2D10 | Loose parts of Yugo: moves part 97
+One step per frame. Made by 0x1F2C48.
+
+= 0x1F30E8 | Loose parts of Yugo: gets part 98 ready
+
+= 0x1F3330 | Loose parts of Yugo: moves part 98
+One step per frame. Made by 0x1F30E8.
+
+= 0x1F3920 | Loose parts of Yugo: gets part 99 ready
+Bones: 114, 115, 116, 117.
+
+= 0x1F39C8 | Loose parts of Yugo: moves part 99
+One step per frame. Made by 0x1F3920.
+
+= 0x1A9430 | Script command 0 of group 0x3F: makes a glow
+Used by stage 1, 2, 3, 5, 6, 7, 8.
+
+= 0x1AB4A0 | Things in a stage: makes a glow
+Command 0 of group 0x3F. Used by stage 1, 2, 3, 5, 6, 7, 8. The task is 0x1AB558.
+
+= 0x1AB558 | Things in a stage: first step of the task for a glow
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A94A8 | Script command 1 of group 0x3F: makes thing 1
+No stage uses it.
+
+= 0x1AB7F0 | Things in a stage: makes thing 1
+Command 1 of group 0x3F. No stage uses it.
+
+= 0x1A9538 | Script command 2 of group 0x3F: makes a model whose picture moves
+Used by stage 2, 4, 6, 9, 10, 11.
+
+= 0x1AB7F8 | Things in a stage: makes a model whose picture moves
+Command 2 of group 0x3F. Used by stage 2, 4, 6, 9, 10, 11. The task is 0x1AB870.
+
+= 0x1AB870 | Things in a stage: first step of the task for a model whose picture moves
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9CF8 | Script command 3 of group 0x3F: makes the model 0401 with its sound
+Used by stage 3.
+
+= 0x1B0D50 | Things in a stage: makes the model 0401 with its sound
+Command 3 of group 0x3F. Used by stage 3. The task is 0x1B0DA8.
+
+= 0x1B0DA8 | Things in a stage: first step of the task for the model 0401 with its sound
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA1A0 | Script command 4 of group 0x3F: makes a model with an animation
+Used by stage 6.
+
+= 0x1B57B0 | Things in a stage: makes a model with an animation
+Command 4 of group 0x3F. Used by stage 6. The task is 0x1B5948.
+
+= 0x1B5948 | Things in a stage: first step of the task for a model with an animation
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA218 | Script command 5 of group 0x3F: makes thing 5
+No stage uses it.
+
+= 0x1B5BC8 | Things in a stage: makes thing 5
+Command 5 of group 0x3F. No stage uses it. The task is 0x1B5C50.
+
+= 0x1B5C50 | Things in a stage: first step of the task for thing 5
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA498 | Script command 6 of group 0x3F: makes the train, with its light and sound
+Used by stage 8.
+
+= 0x1B7F98 | Things in a stage: makes the train, with its light and sound
+Command 6 of group 0x3F. Used by stage 8. The task is 0x1B8020.
+
+= 0x1B8020 | Things in a stage: first step of the task for the train, with its light and sound
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9AC0 | Script command 7 of group 0x3F: makes a row of glows
+Used by stage 2.
+
+= 0x1AF270 | Things in a stage: makes a row of glows
+Command 7 of group 0x3F. Used by stage 2. The task is 0x1AF308.
+
+= 0x1AF308 | Things in a stage: first step of the task for a row of glows
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9598 | Script command 8 of group 0x3F: makes a model whose pictures change
+Used by stage 3, 4, 6.
+
+= 0x1ABB00 | Things in a stage: makes a model whose pictures change
+Command 8 of group 0x3F. Used by stage 3, 4, 6. The task is 0x1ABBD8.
+
+= 0x1ABBD8 | Things in a stage: first step of the task for a model whose pictures change
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9630 | Script command 9 of group 0x3F: makes thing 9
+No stage uses it.
+
+= 0x1ABDF8 | Things in a stage: makes thing 9
+Command 9 of group 0x3F. No stage uses it. The task is 0x1ABE48.
+
+= 0x1ABE48 | Things in a stage: first step of the task for thing 9
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9738 | Script command 10 of group 0x3F: makes thing 10
+No stage uses it.
+
+= 0x1ABFB0 | Things in a stage: makes thing 10
+Command 10 of group 0x3F. No stage uses it. The task is 0x1AC038.
+
+= 0x1AC038 | Things in a stage: first step of the task for thing 10
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9D28 | Script command 11 of group 0x3F: makes thing 11
+No stage uses it.
+
+= 0x1B1038 | Things in a stage: makes thing 11
+Command 11 of group 0x3F. No stage uses it. The task is 0x1B1088.
+
+= 0x1B1088 | Things in a stage: first step of the task for thing 11
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9920 | Script command 12 of group 0x3F: makes four models that come by now and then, with a sound
+Used by stage 1.
+
+= 0x1AE3C8 | Things in a stage: makes four models that come by now and then, with a sound
+Command 12 of group 0x3F. Used by stage 1. The task is 0x1AE4F0.
+
+= 0x1AE4F0 | Things in a stage: first step of the task for four models that come by now and then, with a sound
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA678 | Script command 13 of group 0x3F: makes the background that changes its pictures
+Used by stage 11.
+
+= 0x1B9F88 | Things in a stage: makes the background that changes its pictures
+Command 13 of group 0x3F. Used by stage 11. The task is 0x1BA258.
+
+= 0x1BA258 | Things in a stage: first step of the task for the background that changes its pictures
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9B10 | Script command 14 of group 0x3F: makes the hanging lanterns
+Used by stage 2.
+
+= 0x1AF5B0 | Things in a stage: makes the hanging lanterns
+Command 14 of group 0x3F. Used by stage 2.
+
+= 0x1AA798 | Script command 15 of group 0x3F: makes a sound that comes again and again
+Used by stage 1, 2, 3, 4, 5, 6, 7, 8, 10.
+
+= 0x1BAD30 | Things in a stage: makes a sound that comes again and again
+Command 15 of group 0x3F. Used by stage 1, 2, 3, 4, 5, 6, 7, 8, 10. The task is 0x1BADB0.
+
+= 0x1BADB0 | Things in a stage: first step of the task for a sound that comes again and again
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9DE0 | Script command 16 of group 0x3F: makes thing 16
+No stage uses it.
+
+= 0x1B19C8 | Things in a stage: makes thing 16
+Command 16 of group 0x3F. No stage uses it. The task is 0x1B1AF8.
+
+= 0x1B1AF8 | Things in a stage: first step of the task for thing 16
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA278 | Script command 17 of group 0x3F: makes a light whose picture changes
+Used by stage 6.
+
+= 0x1B5F28 | Things in a stage: makes a light whose picture changes
+Command 17 of group 0x3F. Used by stage 6. The task is 0x1B5FB0.
+
+= 0x1B5FB0 | Things in a stage: first step of the task for a light whose picture changes
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA6D8 | Script command 18 of group 0x3F: makes the blue flames
+Used by stage 11.
+
+= 0x1BA548 | Things in a stage: makes the blue flames
+Command 18 of group 0x3F. Used by stage 11.
+
+= 0x1AA020 | Script command 19 of group 0x3F: makes the model 0401
+Used by stage 5.
+
+= 0x1B3D20 | Things in a stage: makes the model 0401
+Command 19 of group 0x3F. Used by stage 5. The task is 0x1B3D90.
+
+= 0x1B3D90 | Things in a stage: first step of the task for the model 0401
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA050 | Script command 20 of group 0x3F: makes the model 0402
+Used by stage 5.
+
+= 0x1B4178 | Things in a stage: makes the model 0402
+Command 20 of group 0x3F. Used by stage 5. The task is 0x1B41E8.
+
+= 0x1B41E8 | Things in a stage: first step of the task for the model 0402
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA080 | Script command 21 of group 0x3F: makes the lamps with their shadows
+Used by stage 5.
+
+= 0x1B4510 | Things in a stage: makes the lamps with their shadows
+Command 21 of group 0x3F. Used by stage 5. The task is 0x1B45C0.
+
+= 0x1B45C0 | Things in a stage: first step of the task for the lamps with their shadows
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9B70 | Script command 22 of group 0x3F: makes a model whose pictures change
+Used by stage 2.
+
+= 0x1AFA70 | Things in a stage: makes a model whose pictures change
+Command 22 of group 0x3F. Used by stage 2. The task is 0x1AFB18.
+
+= 0x1AFB18 | Things in a stage: first step of the task for a model whose pictures change
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA3E0 | Script command 23 of group 0x3F: makes thing 23
+No stage uses it.
+
+= 0x1B7428 | Things in a stage: makes thing 23
+Command 23 of group 0x3F. No stage uses it. The task is 0x1B74F0.
+
+= 0x1B74F0 | Things in a stage: first step of the task for thing 23
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9E38 | Script command 24 of group 0x3F: makes the road barriers with blinking lamps
+Used by stage 4.
+
+= 0x1B20B0 | Things in a stage: makes the road barriers with blinking lamps
+Command 24 of group 0x3F. Used by stage 4. The task is 0x1B2180.
+
+= 0x1B2180 | Things in a stage: first step of the task for the road barriers with blinking lamps
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9EB0 | Script command 25 of group 0x3F: makes cars that drive by
+Used by stage 4.
+
+= 0x1B2958 | Things in a stage: makes cars that drive by
+Command 25 of group 0x3F. Used by stage 4. The task is 0x1B2A48.
+
+= 0x1B2A48 | Things in a stage: first step of the task for cars that drive by
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9D88 | Script command 26 of group 0x3F: makes the foam that drifts
+Used by stage 3.
+
+= 0x1B1190 | Things in a stage: makes the foam that drifts
+Command 26 of group 0x3F. Used by stage 3. The task is 0x1B1240.
+
+= 0x1B1240 | Things in a stage: first step of the task for the foam that drifts
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9F08 | Script command 27 of group 0x3F: makes the street lights
+Used by stage 4.
+
+= 0x1B3538 | Things in a stage: makes the street lights
+Command 27 of group 0x3F. Used by stage 4. The task is 0x1B35C0.
+
+= 0x1B35C0 | Things in a stage: first step of the task for the street lights
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA440 | Script command 28 of group 0x3F: makes a model whose pictures change
+Used by stage 7.
+
+= 0x1B78A8 | Things in a stage: makes a model whose pictures change
+Command 28 of group 0x3F. Used by stage 7. The task is 0x1B79A8.
+
+= 0x1B79A8 | Things in a stage: first step of the task for a model whose pictures change
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA0E8 | Script command 29 of group 0x3F: makes the model 0405
+Used by stage 5.
+
+= 0x1B4AC8 | Things in a stage: makes the model 0405
+Command 29 of group 0x3F. Used by stage 5. The task is 0x1B4B60.
+
+= 0x1B4B60 | Things in a stage: first step of the task for the model 0405
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9798 | Script command 30 of group 0x3F: makes the model 0404
+Used by stage 8.
+
+= 0x1AC250 | Things in a stage: makes the model 0404
+Command 30 of group 0x3F. Used by stage 8. The task is 0x1AC2D0.
+
+= 0x1AC2D0 | Things in a stage: first step of the task for the model 0404
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA140 | Script command 31 of group 0x3F: makes the light beams
+Used by stage 5.
+
+= 0x1B4F60 | Things in a stage: makes the light beams
+Command 31 of group 0x3F. Used by stage 5. The task is 0x1B5030.
+
+= 0x1B5030 | Things in a stage: first step of the task for the light beams
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9F68 | Script command 32 of group 0x3F: makes the light of a patrol car
+Used by stage 4.
+
+= 0x1B36E8 | Things in a stage: makes the light of a patrol car
+Command 32 of group 0x3F. Used by stage 4. The task is 0x1B3788.
+
+= 0x1B3788 | Things in a stage: first step of the task for the light of a patrol car
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A99A0 | Script command 33 of group 0x3F: makes thing 33
+No stage uses it.
+
+= 0x1AE990 | Things in a stage: makes thing 33
+Command 33 of group 0x3F. No stage uses it. The task is 0x1AEA18.
+
+= 0x1AEA18 | Things in a stage: first step of the task for thing 33
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A97F8 | Script command 35 of group 0x3F: makes the small lamps
+Used by stage 1, 2, 3, 8.
+
+= 0x1AC780 | Things in a stage: makes the small lamps
+Command 35 of group 0x3F. Used by stage 1, 2, 3, 8. The task is 0x1AC860.
+
+= 0x1AC860 | Things in a stage: first step of the task for the small lamps
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA4F8 | Script command 36 of group 0x3F: makes the sheets of paper that fly up
+Used by stage 8.
+
+= 0x1B8AE8 | Things in a stage: makes the sheets of paper that fly up
+Command 36 of group 0x3F. Used by stage 8.
+
+= 0x1A9A00 | Script command 37 of group 0x3F: makes steam
+Used by stage 1.
+
+= 0x1AEB40 | Things in a stage: makes steam
+Command 37 of group 0x3F. Used by stage 1. The task is 0x1AEBE0.
+
+= 0x1AEBE0 | Things in a stage: first step of the task for steam
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9A60 | Script command 38 of group 0x3F: makes cold air
+Used by stage 1.
+
+= 0x1AEF98 | Things in a stage: makes cold air
+Command 38 of group 0x3F. Used by stage 1. The task is 0x1AF038.
+
+= 0x1AF038 | Things in a stage: first step of the task for cold air
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9BD8 | Script command 39 of group 0x3F: makes the ring of clouds
+Used by stage 2.
+
+= 0x1AFD28 | Things in a stage: makes the ring of clouds
+Command 39 of group 0x3F. Used by stage 2. The task is 0x1AFDA0.
+
+= 0x1AFDA0 | Things in a stage: first step of the task for the ring of clouds
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9C38 | Script command 40 of group 0x3F: makes the green light that floats around
+Used by stage 2.
+
+= 0x1B0390 | Things in a stage: makes the green light that floats around
+Command 40 of group 0x3F. Used by stage 2.
+
+= 0x1AA558 | Script command 41 of group 0x3F: makes a train car
+Used by stage 8.
+
+= 0x1B92F8 | Things in a stage: makes a train car
+Command 41 of group 0x3F. Used by stage 8. The task is 0x1B9398.
+
+= 0x1B9398 | Things in a stage: first step of the task for a train car
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9860 | Script command 42 of group 0x3F: makes a lens flare
+No stage uses it.
+
+= 0x1ACFB0 | Things in a stage: makes a lens flare
+Command 42 of group 0x3F. No stage uses it. The task is 0x1AD0B8.
+
+= 0x1AD0B8 | Things in a stage: first step of the task for a lens flare
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A9FC8 | Script command 43 of group 0x3F: makes the model 0406
+Used by stage 4.
+
+= 0x1B3A18 | Things in a stage: makes the model 0406
+Command 43 of group 0x3F. Used by stage 4. The task is 0x1B3AA0.
+
+= 0x1B3AA0 | Things in a stage: first step of the task for the model 0406
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1A98C0 | Script command 44 of group 0x3F: makes the lens flare of the train's headlight
+Used by stage 8.
+
+= 0x1AD8F8 | Things in a stage: makes the lens flare of the train's headlight
+Command 44 of group 0x3F. Used by stage 8. The task is 0x1ADA00.
+
+= 0x1ADA00 | Things in a stage: first step of the task for the lens flare of the train's headlight
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA2D8 | Script command 45 of group 0x3F: makes a huge fish
+Used by stage 6.
+
+= 0x1B6610 | Things in a stage: makes a huge fish
+Command 45 of group 0x3F. Used by stage 6. The task is 0x1B6688.
+
+= 0x1B6688 | Things in a stage: first step of the task for a huge fish
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA338 | Script command 46 of group 0x3F: makes the bubbles
+Used by stage 6.
+
+= 0x1B68F8 | Things in a stage: makes the bubbles
+Command 46 of group 0x3F. Used by stage 6.
+
+= 0x1AA738 | Script command 47 of group 0x3F: makes the blur
+Used by stage 11.
+
+= 0x1BAA20 | Things in a stage: makes the blur
+Command 47 of group 0x3F. Used by stage 11.
+
+= 0x1AA5B8 | Script command 48 of group 0x3F: makes the dark shapes that pass by
+Used by stage 8.
+
+= 0x1B9618 | Things in a stage: makes the dark shapes that pass by
+Command 48 of group 0x3F. Used by stage 8. The task is 0x1B96C8.
+
+= 0x1B96C8 | Things in a stage: first step of the task for the dark shapes that pass by
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA618 | Script command 49 of group 0x3F: makes the car lights that pass by
+Used by stage 8.
+
+= 0x1B9A38 | Things in a stage: makes the car lights that pass by
+Command 49 of group 0x3F. Used by stage 8. The task is 0x1B9B28.
+
+= 0x1B9B28 | Things in a stage: first step of the task for the car lights that pass by
+Gets it ready, then puts the function for all other frames into the task.
+
+= 0x1AA398 | Script command 50 of group 0x3F: makes the schools of fish
+Used by stage 6.
+
+= 0x1B6EF8 | Things in a stage: makes the schools of fish
+Command 50 of group 0x3F. Used by stage 6.
+
+= 0x1A9C98 | Script command 51 of group 0x3F: makes the wooden boards with a moving shine
+Used by stage 2.
+
+= 0x1B08E0 | Things in a stage: makes the wooden boards with a moving shine
+Command 51 of group 0x3F. Used by stage 2. The task is 0x1B09B0.
+
+= 0x1B09B0 | Things in a stage: first step of the task for the wooden boards with a moving shine
+Gets it ready, then puts the function for all other frames into the task.

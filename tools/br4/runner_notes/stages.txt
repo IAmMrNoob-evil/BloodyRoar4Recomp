@@ -1,0 +1,241 @@
+# Stages: walls, floor, boxes, light, fog and shadows.
+
+= 0x203BB0 | Scripts: commands for the stage (group 0x33)
+0: makes the stage object (0x149B90)
+1: frees it
+2: one step per frame (0x14AD58)
+3: writes its numbers, for the developers
+5: a wall was hit: strength, kind (0x14A8E0)
+6: sets the walls back to the start (0x149D28)
+8: counts up to 2000 and then sets a mark (0x14A7C8)
+12, 15: hides or shows a part, by the direction the camera looks in (0x14B5E0, 0x14B9A8)
+14: gets which of the two fighters or the camera is nearest to a part, and how far away
+20: lays a color over the picture (0x14AFA0)
+21: ties a wall to a script
+
+= 0x149B90 | Stage: sets a new stage object to its start
+The stage object is at [0x3FFE24]+0x30. +0x78 number of walls, +0x7C the walls, 64 bytes each,
++0x80 +0x84 +0x88 three sets of boxes: solid things, walls that can be hit, the edge of the arena, +0x8C frames between two swings of a hit wall,
++0xA0 height of the floor, +0xF0 center.
+A wall: +0x00 kind, +0x0C health, +0x0E damage so far (-1 = broken), +0x1C sound, +0x24 frames, +0x30 how far it swings.
+Bits of the kind: 1 = swings now, 8 = cannot be hurt, 0x40 = never breaks, 0x800 = leads to the other part.
+The two parts after it make a breakable thing and a piece of the stage empty.
+
+= 0x149C40 | Stage: frees the stage object with its models and boxes
+
+= 0x149D28 | Stage: sets the walls back to the start, for a new round
+a1 = 2: all walls one hit before they break; 3 and 6: all walls broken already; others: whole.
+
+= 0x14A8E0 | Walls: damage to the walls that are touched
+a0 = stage object, a1 = strength, a2 = kind: 0 and 1 stop one point before the wall breaks, 2 and 3 can break it.
+@0x14A938: goes through all walls; only those with a touched box count
+@0x14AAF0: strong hit
+@0x14AC2C: broken: if it leads to another part, tells all tasks (message 512, number 14)
+
+= 0x14A868 | Walls: plays the sound of a wall: 0 touched, 1 hit, 2 broken
+
+= 0x14AD58 | Stage: one step per frame
+Lets hit walls swing, a fifth weaker each time, turns off the boxes of broken walls, and gets the height of the floor.
+
+= 0x14A5F8 | Floor: gets the height of the floor at a place, 0 if nothing is there
+
+= 0x14A550 | Stage: gets the height nobody can jump above
+
+= 0x14A5B0 | Floor: gets the height of the floor of the stage
+
+= 0x14A5D0 | Stage: gets the center, place and direction
+
+= 0x14A7C8 | Stage: counts up to 2000 and then sets a mark
+Does not count while the stage waits.
+
+= 0x14A820 | Stage: tells if that mark is set
+
+= 0x149F98 | Stage: tells it that somebody steps or falls on the floor (message 512, number 7)
+a0 = 0 to 6, the kind of step. The script of the stage plays the sound for it.
+
+= 0x149FC8 | Stage: tells it that somebody fell down hard (message 512, number 6)
+The other part shows a breakable thing as whole, damaged or broken: one of three models.
+
+= 0x14AFA0 | Stage: lays the color of the background over the whole picture, a1 = strength
+
+= 0x14AFF8 | Stage: hides a part when the camera looks through it from behind
+a0 = model, a1 = part, a2 = how far to the side, a3 = options.
+
+= 0x14B5E0 | Stage: hides or shows a part, by the direction from the center to it
+
+= 0x14B9A8 | Stage: hides or shows a part, by the direction the part looks in
+
+= 0x14B998 | Stage: gets the direction the camera looks in, as it was at the start of the frame
+
+= 0x14BC68 | Stage: writes its walls, for the developers
+The second part makes a task for four colors that go up and down.
+
+= 0x14BD88 | Stage: task for four colors that go up and down, for lights that blink
+
+= 0x14BEA8 | Stage: one step of such a color: between 0 and 1, once, back and forth, or again from the start
+
+= 0x14BF98 | Stage: one step of all four colors
+
+= 0x1FB688 | Scripts: commands for boxes that touch each other (group 0x14)
+0, 1: makes a set of boxes, at the end or at the front of a list
+2: frees it
+4: sets a box to a ball: number, bone, x y z, size
+5: sets a box to a ball that is drawn out from where it was in the last frame
+6: sets a box to a box: number, bone, lowest x y z, highest x y z
+7: sets a box to a box that stands upright
+8, 9: turns a whole set on or off
+10: turns one box off
+11: turns one box on
+12: draws them, for the developers
+13: tests one box against a list
+14, 15, 16, 17: gets the deepest touch, all touches together, the sum with directions, the nearest touch
+18: ties the boxes to the bones of a model
+19 to 22: like 4 to 7, tied to a place and not to a bone
+23: turns the boxes of one kind on or off
+All lengths are centimeters in the script and meters in memory.
+
+= 0x11C4C0 | Boxes: makes N empty lists
+
+= 0x11C4F8 | Boxes: makes a set of a0 boxes, at the front of the list a1
+A set: +0x0C next one that was touched, +0x30 +0x34 what it is, number of boxes, +0x3C the boxes, 64 bytes each.
+A box: +0x00 kind and options, +0x04 place of the bone, +0x08 number of the bone, +0x10 way out of the touch,
++0x1C how deep it is touched (0 = not), +0x20 first corner or center, +0x30 second corner, +0x2C size of a ball.
+Options: 1 = on, 2 = out of use, 4 = ball, 8 = ball drawn out, 16 = box, 32 = box that stands upright.
+
+= 0x11C618 | Boxes: makes a set of a0 boxes, at the end of the list a1
+
+= 0x11C740 | Boxes: takes a set off its list and frees it
+
+= 0x11C790 | Boxes: turns a set off (0), turns its boxes that have a kind on (1), or empties it (2)
+
+= 0x11C890 | Boxes: ties the boxes of a set to the bones of a model
+
+= 0x11C9D0 | Boxes: turns the boxes of one kind on or off
+
+= 0x11CB50 | Boxes: draws one, for the developers
+
+= 0x11CF60 | Boxes: draws a set, for the developers
+
+= 0x11D018 | Boxes: gets the places of the bones for all sets of a list
+
+= 0x11D100 | Boxes: gets the deepest touch in a list
+
+= 0x11D190 | Boxes: gets all touches in a list together, so a fighter can be pushed out of them
+
+= 0x11D290 | Boxes: the same for touches of a box, by the side it was touched at (0x120F00)
+
+= 0x11D3A0 | Boxes: gets the nearest touch in a list
+
+= 0x11D520 | Boxes: gets the nearest touch below a place, for the floor
+
+= 0x11D840 | Boxes: tests one box of a set against a whole list
+a2, a3 = what the other sets must be and must not be. What was touched hangs together at +0x0C of the list.
+
+= 0x11D988 | Boxes: tests one box against one set
+
+= 0x11DA28 | Boxes: tests a box that is in no set against a whole list
+
+= 0x11DB18 | Boxes: finds the first touch of a box in a list and stops there
+
+= 0x11DBD0 | Boxes: tests a box against a set and stops at the first touch
+
+= 0x11DE70 | Boxes: tests a box against a set, writes down all touches
+Picks the function for the two shapes: 0x11E138 ball and ball, 0x11E3C8 ball and box, 0x11ECD8 ball and upright box,
+0x11F110 with a ball that is drawn out, 0x11FB80 and 0x120540 a ball that is drawn out and a box.
+
+= 0x11E138 | Boxes: tests ball and ball
+
+= 0x11E3C8 | Boxes: tests ball and box
+
+= 0x11ECD8 | Boxes: tests ball and upright box
+
+= 0x11F110 | Boxes: tests a ball that is drawn out with a ball
+
+= 0x11FB80 | Boxes: tests a ball that is drawn out with a box
+
+= 0x120540 | Boxes: tests a ball that is drawn out with an upright box
+
+= 0x120F00 | Boxes: moves a place to the side of the box that was touched
+
+= 0x1FD4F0 | Scripts: commands for light, fog and shadows (group 0x1A)
+0: makes a light, 5: frees it, 6: frees all lights
+3, 4: one step for one light or all
+7: kind of a light, 8: gets light number N, 9: color, 10: direction, 11: place, 12: gets the main light
+20: makes a fog, 21: turns it on, 22: takes it off the list, 23: gets fog number N
+24, 25, 26: where the fog starts, where it is full, its color
+50: gives a model a shadow, 51: takes it away
+52: draws all shadows, 53: sets the light that throws them, 54: how dark they are
+55: size of a shadow and the bone it belongs to
+56, 57, 60: gets a shadow ready, frees it, both
+58: makes the picture of a shadow, 59: draws one shadow
+61: sets the floor that shadows fall on
+
+= 0x1FDD58 | Scripts: gets the camera, whose color is the background (group 0x1B)
+
+= 0x117A30 | Lights: sets everything up, with one light for all sides and one with a direction that are always there
+
+= 0x117B00 | Lights: makes one
+A light: +0x00 kind, +0x14 the light of the graphics, +0x20 place, +0x30 color, +0x34 +0x38 direction.
+Kinds: 8 from one direction, 16 from all sides, 32 a point, 64 a flash that gets weaker.
+
+= 0x117C18 | Lights: frees one
+
+= 0x1181B0 | Lights: frees all
+
+= 0x117CF8 | Lights: one step: hands over color and place, lets a flash get weaker
+
+= 0x118148 | Lights: one step for all
+
+= 0x1181F0 | Lights: sets the kind
+
+= 0x1182F8 | Lights: gets number N
+
+= 0x118358 | Lights: gets number N of one kind
+
+= 0x118498 | Lights: takes the main light for the shadows
+
+= 0x1183D8 | Lights: gets the lights that shine on something, at most four of each kind
+
+= 0x118528 | Lights: sets the color: red, green, blue, 0 to 255
+
+= 0x1185E0 | Lights: sets the direction, two angles
+
+= 0x1186D8 | Lights: sets the place
+
+= 0x118D58 | Fog: empties the list
+
+= 0x118D80 | Fog: makes one
+A fog: +0x18 color, +0x1C where it starts, +0x20 where it is full, in meters from the camera.
+
+= 0x118E20 | Fog: turns it on if something changed
+
+= 0x118DF0 | Fog: takes one off the list
+
+= 0x118EA0 | Fog: gets number N
+
+= 0x1223E8 | Shadows: gives a model a shadow
+A shadow: +0x14 the model, +0x20 middle, +0x2C size, +0x40 the light, +0x44 a camera that looks from the light,
++0x48 the picture of the shadow.
+
+= 0x1224D8 | Shadows: takes the shadow of a model away
+
+= 0x122558 | Shadows: draws all, if they are turned on (0x3EFCA4 bit 32)
+
+= 0x1225D0 | Shadows: sets the light that throws them
+
+= 0x122648 | Shadows: sets how dark they are
+
+= 0x122658 | Shadows: sets the floor they fall on
+
+= 0x122680 | Shadows: sets size and middle of one
+
+= 0x122780 | Shadows: gets the camera and the picture for one
+
+= 0x122868 | Shadows: frees camera and picture of one
+
+= 0x122CC8 | Shadows: makes camera and picture of one new
+
+= 0x1228E8 | Shadows: makes the picture: draws the model in one color, seen from the light
+A shadow can be set to only every fourth frame, to save time.
+
+= 0x1229F8 | Shadows: draws one on the floor

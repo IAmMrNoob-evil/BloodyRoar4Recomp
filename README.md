@@ -1,0 +1,187 @@
+# Bloody Roar 4 on PC
+
+Bloody Roar 4 (PS2, US version) as a normal Windows program, with support for mods.
+
+The game's code is translated from PS2 code to PC code instead of being emulated. That is done with
+[PS2Recomp](https://github.com/ran-j/PS2Recomp), and the picture is drawn by the graphics code of
+[PCSX2](https://github.com/PCSX2/pcsx2).
+
+**This recomp was made with AI.** The changes to PS2Recomp, the mod support, the mods, the installer and the documentation
+were written with Claude, an AI by Anthropic, with a person deciding what to make and testing it in the game.
+
+> **Tested on one PC so far.** The installer ran from start to finish there, and the game started and played. If it does not
+> work on yours, please say so.
+
+**You need your own copy of the game.** Nothing of it is in here: no game files, and no code made from them either.
+The installer makes the game on your PC, from your disc.
+
+## What you need
+
+- Windows 10 or 11, 64-bit, and a graphics card with Vulkan or Direct3D 11/12.
+- Your own copy of Bloody Roar 4, **US version (SLUS-20795)**, as an `.iso`. Other versions do not work, because the
+  translation and the mods are made for this exact one. The installer checks it.
+- About 3 GB of free space, and room for the compiler.
+- Microsoft's C++ compiler, which is free. To install it, open a terminal (right-click the Start button, then Terminal)
+  and run this. It is a download of several GB:
+
+      winget install -e --id Microsoft.VisualStudio.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+
+  Or [download it](https://aka.ms/vs/stable/vs_buildtools.exe) and tick "Desktop development with C++". If you have Visual
+  Studio already, tick the same in its installer.
+
+  Tested with Visual Studio Community 2026. The Build Tools and Visual Studio 2022 should work too, but nobody tried
+  them yet.
+
+Everything else is in this download.
+
+## Installing
+
+1. **Get this folder.** On GitHub, click **Code > Download ZIP**, then unpack it. Put it somewhere with a short path and no
+   special letters, such as `C:\BR4`. The installer stops if the path is longer than 90 characters.
+2. **Install the C++ compiler**, if you don't have it: see [What you need](#what-you-need). Restart the PC after that.
+3. **Double-click `Install.cmd`** and choose your `.iso` in the window that opens. You can also drop the `.iso` onto
+   `Install.cmd`. If Windows shows a blue warning, that is because the file comes from the internet: **More info > Run anyway**.
+4. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory. Slower PCs, or
+   ones with less memory, need longer. The PC is busy during that time. It does not need the internet.
+5. **When it says "Ready"**, start the game with **`Play.cmd`**.
+
+### What Install.cmd does
+
+You don't have to do any of this yourself. The window shows which step it is at:
+
+| It says | What happens |
+|---|---|
+| `Programs needed` | Looks for the C++ compiler and CMake, which comes with it. If one is missing, it tells you what to install |
+| `Your copy of the game` | Checks that it is the right version, then copies the disc's files into `game`. Your `.iso` is not changed |
+| `Recompiler` | Builds PS2Recomp, the program that translates PS2 code |
+| `Translating the game to C++` | Turns the game's program into about 4,860 files of C++ code, on your PC, from your copy |
+| `Building the game (the long part)` | Compiles those files, the graphics code and the mod support into one program. It counts the files it has done |
+| `Ready` | Done. The mods are there, switched off |
+
+The game is then `PS2Recomp\out\build\ps2xRuntime\Release\ps2EntryRunner.exe`. Start it with `Play.cmd`, which tells it where the
+game's files and the mods are. **Don't share the finished program or the `game` folder**: they have the game's own code and files in them.
+
+### If something goes wrong
+
+After fixing the cause, run `Install.cmd` again. It skips what is done already; with nothing left to do it takes about a minute.
+
+| It says | Do this |
+|---|---|
+| `Please install these first` | Install what it lists, restart the PC, run it again |
+| `this is not the US version` or `is not the original one` | You need an unchanged US disc, SLUS-20795 |
+| `Windows could not open this .iso` | Unpack it with 7-Zip and give the folder instead, see below |
+| `please give an .iso` | A `.bin` with a `.cue` has to be turned into an `.iso` first |
+| `the path of this folder is too long` or `special letters` | Move the folder to a place like `C:\BR4` |
+| `the game is running` | Close the game first |
+| `... did not work` | The file in `logs` that it names has the details |
+
+To give it a folder, open a terminal in this one (right-click an empty spot, then **Open in Terminal**) and type:
+
+    .\Install.cmd "C:\the folder with SLUS_207.95 in it"
+
+If the PC gets too slow or runs out of memory while it builds, let it compile fewer files at once, 4 for example:
+
+    powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Jobs 4
+
+**To update**, download the new version, copy its files over the old ones and run `Install.cmd` again. Your saves, settings and mods stay.
+
+**To remove it**, delete the folder. Your saves are in `game\mc0`, so copy those first if you want to keep them.
+
+## Playing
+
+| PS2 | Keyboard |
+|---|---|
+| D-pad | arrow keys or WASD |
+| Cross, circle, square, triangle | X, C, Z, V |
+| L1, R1, L2, R2 | Q, E, left Shift, right Shift |
+| Start, select | Enter, Tab |
+
+Controllers work as well. **F2** opens the settings: buttons for both players, the renderer (Vulkan, Direct3D 11,
+Direct3D 12, or one of two that draw on the processor) and the mods. **F1** opens a debugger that shows what the game does inside.
+
+**Player 2 starts switched off.** Turn them on in **F2 > Controls** with `Player 2 controls on`. Each player has such a switch;
+when it is off, neither their keys nor their controller do anything in the game.
+
+**F2 > Settings** also has:
+
+- **Unlock VPS**: how fast the game runs. 60 is normal; type a number or use the slider (50% to 200%). The sound follows.
+- **Resolution**: draws the game up to 8 times as wide and high. For Vulkan and Direct3D. Built-in graphics manage about 2x to 4x.
+- **Widescreen (16:9)**: shows more on the left and right. Health bars and menus get wider too.
+- **Anti-aliasing**: Smooth edges, FXAA, SMAA, SSAA (2x, 4x or 8x) or FSR 1 with a quality slider. Off by default.
+- **Only take input while the window is focused**: on by default.
+
+Saves are in `game\mc0`.
+
+## Mods
+
+These are in the `mods` folder, ready to use. They start switched off: turn them on in **F2 > Mods**, then start the game
+again.
+
+| Mod | What it does |
+|---|---|
+| QoL mod | Skips the Hudson logo and the intro, goes back to the main menu instead of the start screen when you leave character select, and adds MAIN MENU to the pause menu. Each has its own switch in the mod's settings |
+| Secret fighters | Locks or unlocks the five secret fighters. Your save is not changed |
+| Developer menus fixed | Adds the makers' hidden test menus to the main menu, with model, stage and effect viewers. Select goes back |
+| More memory | Gives the game up to 256 MB instead of the 32 MB of a PS2, for big models, partners and stages. It gives room, not speed. Set how much in its settings; 128 MB if you don't |
+| Freecam | Fly the camera around in a fight, with the keyboard, mouse or controller |
+| Session recorder | Keeps a log, the button presses of both players and a copy of the memory card of the last 10 times you played, in `sessions` on your PC. Helps to find out why something went wrong |
+
+To keep your mods somewhere else, choose a folder with **F2 > Mods > Change the folder...**. It counts from the next start; move
+the mods there yourself. If the mods folder is missing when the game starts, the game makes it.
+
+To add another mod, put its folder into `mods` (or the folder you chose) too. Only use mods from people you trust: one with a `.dll` can do anything
+a program can.
+
+### Making one
+
+Everything in the game is an object that a mod can read and change:
+
+```cpp
+if (match.players[0].health < 20)
+    match.players[0].health = 100;
+```
+
+The [modding API documentation](documentation/moddingapi/README.md) explains everything a mod can do, starting with
+[your first mod](documentation/moddingapi/first-mod.md).
+
+[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 24 example mods with their code. Change one, drop its folder
+onto `BuildMod.cmd` there, and it is in the game. New characters, costumes and stages, and changed
+models, textures, animations and fight moves, need no code at all.
+
+Mods can change menus, the HUD, character select, costumes, stages, fight moves, pictures and health, draw over the game, and hook the game's own
+functions. Several mods can change the same thing without overwriting each other.
+
+`tools\br4` has scripts to look into the game's files: `fpk.py` (archives), `txd.py` (textures), `seqdis.py` (menu
+scripts) and `select_pictures.py` (the pictures of character select). They need [Python](https://www.python.org/downloads/).
+
+## What is in this folder
+
+| | |
+|---|---|
+| `Install.cmd`, `Play.cmd` | Make the game, start the game |
+| `mods` | The mods, and where to put more |
+| `documentation/moddingapi` | How to make mods, one page per object, with code to copy |
+| `documentation/moddingexamples` | Example mods with their code |
+| `self` | How this project went, hidden things found in the game, and a guide for other PS2 games |
+| `PS2Recomp` | PS2Recomp with the changes for this game and the mod support |
+| `PS2Recomp\ps2xGSBridge` | Connects it to PCSX2's graphics code |
+| `recomp` | The settings for translating the game: addresses and names of functions |
+| `third_party` | The parts of PCSX2 and other projects that are used, with their licenses |
+| `tools` | The installer and the scripts above |
+
+It is based on PS2Recomp `a25c97a` and PCSX2 `13d12a0`. PS2Recomp's parts for Android and PS Vita, its Studio,
+its analyzer and its tests are left out; get them from its own repository if you want them.
+
+The installer adds `game`, `logs`, `recomp\work`, `PS2Recomp\out` and `PS2Recomp\ps2xRuntime\src\runner`.
+
+## License and credits
+
+GPL-3.0, like PS2Recomp and PCSX2; see [LICENSE](LICENSE).
+
+- [PS2Recomp](https://github.com/ran-j/PS2Recomp) by ran-j and contributors: the recompiler and the runtime
+- [PCSX2](https://github.com/PCSX2/pcsx2) by the PCSX2 team: the graphics code
+- [SMAA](https://github.com/iryoku/smaa) by Jorge Jimenez and others, [FSR 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR) by AMD and FXAA by Timothy Lottes: anti-aliasing
+- paul_met: the number for widescreen, from [PCSX2's patches](https://github.com/PCSX2/pcsx2_patches)
+- raylib, Dear ImGui, SDL, FFmpeg, shaderc and the other libraries in [third_party](third_party/README.md)
+
+Bloody Roar 4 was made by Eighting and published by Hudson Soft and Konami. This project has nothing to do with them.

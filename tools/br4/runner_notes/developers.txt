@@ -1,0 +1,208 @@
+# Leftovers of the developers: test programs, viewers, menus in the pause. The game never opens them.
+
+= 0x1004C0 | Test programs 0: GAME, a fight straight away
+The 14 test programs belong to main screen 12 (0x3EE764), the number is at 0x3EE768.
+0 GAME, 1 ISSHI, 2 SAHO, 3 FUMI, 4 TOMO, 5 TAGA, 6 MODEL, 7 MOTION, 8 WORLD, 9 TXD, 10 MAKE TXD, 11 and 12 GAME, 13 SOUND.
+Names like FUMI and TAGA are most likely those of the people who made them.
+
+= 0x1004D0 | Test programs 1: ISSHI, empty
+
+= 0x1004E0 | Test programs 2: SAHO, looks at effects
+
+= 0x1004F0 | Test programs 3: FUMI, name entry and things in stages
+
+= 0x100500 | Test programs 4: TOMO, empty
+
+= 0x100510 | Test programs 5: TAGA, memory card
+
+= 0x100520 | Test programs 6: looks at a model
+
+= 0x100538 | Test programs 7: looks at animations
+
+= 0x100550 | Test programs 8: looks at a stage
+
+= 0x100568 | Test programs 9: looks at pictures
+
+= 0x100580 | Test programs 10: makes picture files
+
+= 0x100598 | Test programs 11: menus GAME MENU 0 and 1, then a fight
+
+= 0x1005B8 | Test programs 12: the same as number 0
+
+= 0x1005C8 | Test programs 13: SOUND, plays sounds by number
+
+= 0x13B578 | GAME MENU 0 and 1 of the developers: runs one until it ends
+
+= 0x156A88 | Test fight: opens both menus and starts it
+
+= 0x157778 | Test fight: runs until it ends
+
+= 0x1575A8 | Test fight: loads the fighters and the stage out of the settings at 0x3EFCA0
+
+= 0x157730 | Test fight: frees everything
+
+= 0x1574A0 | Viewers: runs one until it ends
+a0 = 0 model, 1 animation, 2 stage, 3 pictures, 4 makes picture files.
+
+= 0x156AE0 | Viewers: loads the files for one and starts its task
+The names are made out of the settings at 0x3EFCF6 to 0x3EFCFE. It looks for loose files, but the disc only has packs.
+So it waits forever unless a mod opens the pack first.
+
+= 0x157460 | Viewers: frees everything
+
+= 0x13C8B8 | VIEWER MENU: writes and changes each line: what kind, body, number
+
+= 0x15DD80 | Viewers: gets a stage ready
+
+= 0x15E0D8 | Viewers: gets a model ready
+
+= 0x15E4A0 | Viewers: gets a model with an animation ready
+
+= 0x15D898 | Viewers: gets the pictures ready for MAKE TXD
+
+= 0x15E960 | TXD VIEWER: starts it
+
+= 0x15E9E0 | TXD VIEWER: its task: shows one picture and its size
+Left and right change the picture.
+
+= 0x15FE10 | Viewers: task for the lights
+
+= 0x1600B8 | Viewers: task for the fog
+
+= 0x1578B0 | Viewers: makes the three menus MODEL MENU, WORLD MENU and MOTION MENU
+
+= 0x157A88 | Viewers: changes between the three menus, moves the model with the sticks
+
+= 0x158400 | MODEL MENU: writes and changes each line
+
+= 0x159390 | WORLD MENU: writes and changes each line
+
+= 0x159940 | MOTION MENU: writes and changes each line: again and again, backwards, moves along, speed
+
+= 0x157C18 | Viewers: draws bones, boxes and lines of a model
+
+= 0x15C6F0 | Viewers: draws the skeleton
+
+= 0x158268 | Viewers: writes everything about the place of a model
+
+= 0x15AFA0 | Viewers: writes everything about a model
+
+= 0x15B098 | Viewers: writes everything about one piece of a model
+
+= 0x15B288 | Viewers: writes everything about the shape of a piece
+
+= 0x15B4E8 | Viewers: writes everything about a material
+
+= 0x15B968 | Viewers: writes everything about a skeleton
+
+= 0x15BE60 | Viewers: writes everything about one bone
+
+= 0x15BB70 | Viewers: writes everything about a place in the tree of a model
+
+= 0x121C10 | Viewers: writes what is in a picture file
+
+= 0x121CB8 | Viewers: writes everything about one picture
+
+= 0x121E10 | Viewers: writes size and kind of a picture
+
+= 0x191668 | Effect viewer (SAHO): writes the menu: folder, file, how many
+
+= 0x192188 | Effect viewer (SAHO): loads a file
+
+= 0x1915D0 | Effect viewer (SAHO): makes the menu "effect view"
+
+= 0x1A2870 | FUMI: runs it; L1 of any controller has to be held at the start
+
+= 0x1A2AE0 | FUMI: starts the name entry with numbers that are always the same
+
+= 0x1A2B88 | FUMI: writes the headline and two numbers
+
+= 0x1BC370 | Milk Shake Debug Menu
+The program TOMO ends at once with 0, so the part with the menu is never reached.
+
+= 0x1BB468 | TAGA: runs the test of the memory card
+
+= 0x1BBF40 | TAGA: the ten lines of the menu, 0x406C90 is the line
+Each one tries out one of the scripts that save and load.
+
+= 0x1BB778 | TAGA: TOOL MODE, checks, formats or fills a memory card
+
+= 0x1BBCE0 | TAGA: fills a memory card until there is no room
+
+= 0x14C888 | DEBUG PAUSE: opens the page GAME
+
+= 0x14C8D0 | DEBUG PAUSE, page GAME DISP: its task
+
+= 0x14CA88 | DEBUG PAUSE, page GAME DISP: writes and changes each line
+Text over the fight about the place, the move, the combo, the life, the last hit and the computer.
+Also shows the boxes that touch each other (TOUCH) and turns gauge, effects, shadow, light, fog and computer off.
+@0x14D180: TOUCH: B, D and A are three kinds of boxes: body, damage, attack
+
+= 0x14C6E8 | DEBUG PAUSE, page GAME DISP: gets the lines of the page out of the settings at 0x3EFCA0
+
+= 0x14D890 | DEBUG PAUSE: opens the page CAMERA
+
+= 0x14D8D8 | DEBUG PAUSE, page CAMERA: its task
+
+= 0x14DA00 | DEBUG PAUSE, page CAMERA: writes and changes each line
+
+= 0x14D510 | DEBUG PAUSE, page CAMERA: gets the numbers out of the camera
+
+= 0x14D610 | DEBUG PAUSE, page CAMERA: puts the numbers into the camera
+
+= 0x14E258 | DEBUG PAUSE: opens the page LIGHT
+
+= 0x14E2A0 | DEBUG PAUSE, page LIGHT: its task
+
+= 0x14E3C8 | DEBUG PAUSE, page LIGHT: writes and changes each line
+Can also write the lights into a file on the computer of the developers.
+
+= 0x14DE48 | DEBUG PAUSE, page LIGHT: gets the numbers out of a light
+
+= 0x14E190 | DEBUG PAUSE, page LIGHT: puts the numbers into a light
+
+= 0x118730 | DEBUG PAUSE, page LIGHT: writes one light
+
+= 0x118980 | DEBUG PAUSE, page LIGHT: makes the text of the lights for a script
+
+= 0x14E958 | DEBUG PAUSE: opens the page FOG
+
+= 0x14E9A0 | DEBUG PAUSE, page FOG: its task
+
+= 0x14EAC8 | DEBUG PAUSE, page FOG: writes and changes each line
+
+= 0x14E7C0 | DEBUG PAUSE, page FOG: gets the numbers out of the fog
+
+= 0x14E840 | DEBUG PAUSE, page FOG: puts the numbers into the fog
+
+= 0x14ED30 | DEBUG PAUSE: opens the page ETC
+
+= 0x14ED78 | DEBUG PAUSE, page ETC: its task
+
+= 0x14EEA0 | DEBUG PAUSE, page ETC: writes one line, does nothing
+
+= 0x14EF60 | DEBUG PAUSE: opens the page OBJECT
+
+= 0x1BC828 | DEBUG PAUSE, page OBJECT: its task
+
+= 0x1BC9E8 | DEBUG PAUSE, page OBJECT: writes and changes each line: hides, moves and turns any model of the fight
+
+= 0x13AE98 | Developer text: life and beast gauge of a fighter
+
+= 0x133030 | Developer text: rules of the match
+
+= 0x1077D8 | Developer menus: writes On or Off
+
+= 0x107430 | Developer menus: changes a number with ten steps at once
+
+= 0x106FF8 | Developer menus: writes all lines
+
+= 0x1070A0 | Developer menus: moves the cursor
+
+= 0x1060E0 | Developer text: writes on the screen like printf, a0 = kind of letters, 0 to 4 (0x106078 always takes 0)
+
+= 0x105CD8 | Developer text: sets the place for the next letters
+
+= 0x105990 | Developer text: draws all letters of this frame
+
+= 0x1057F0 | Developer text: gets the letters ready

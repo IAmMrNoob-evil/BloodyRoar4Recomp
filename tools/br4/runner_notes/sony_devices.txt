@@ -1,0 +1,665 @@
+# Sony's libraries: vector math, disc, controllers, video, memory cards and the settings of the console.
+
+= 0x2D5EA0 | sceVu0MulMatrix: multiplies two matrices
+Not translated: the port has its own code for it (sceVu0MulMatrix).
+
+= 0x2D5F30 | sceVu0OuterProduct: the direction that stands upright on two others
+Not translated: the port has its own code for it (sceVu0OuterProduct).
+
+= 0x2D5FA0 | sceVu0InnerProduct: how much two directions are alike
+Not translated: the port has its own code for it (sceVu0InnerProduct).
+
+= 0x2D6010 | sceVu0Normalize: gives a direction the length 1
+Not translated: the port has its own code for it (sceVu0Normalize).
+
+= 0x2D6090 | sceVu0TransposeMatrix: swaps rows and columns of a matrix
+Not translated: the port has its own code for it (sceVu0TransposeMatrix).
+
+= 0x2D6118 | sceVu0InversMatrix: the way back of a matrix
+Not translated: the port has its own code for it (sceVu0InversMatrix).
+
+= 0x2D61C8 | sceVu0DivVector: divides all four numbers by one
+Not translated: the port has its own code for it (sceVu0DivVector).
+
+= 0x2D6238 | sceVu0DivVectorXYZ: divides three numbers by one
+Not translated: the port has its own code for it (sceVu0DivVectorXYZ).
+
+= 0x2D62A8 | sceVu0InterVector: a place between two places
+Not translated: the port has its own code for it (sceVu0InterVector).
+
+= 0x2D6330 | sceVu0AddVector: adds two places
+Not translated: the port has its own code for it (sceVu0AddVector).
+
+= 0x2D6398 | sceVu0SubVector: subtracts two places
+Not translated: the port has its own code for it (sceVu0SubVector).
+
+= 0x2D6400 | sceVu0MulVector: multiplies two places, number by number
+Not translated: the port has its own code for it (sceVu0MulVector).
+
+= 0x2D6468 | sceVu0ScaleVector: multiplies a place with a number
+Not translated: the port has its own code for it (sceVu0ScaleVector).
+
+= 0x2D64D0 | sceVu0TransMatrix: moves a matrix
+Not translated: the port has its own code for it (sceVu0TransMatrix).
+
+= 0x2D6550 | sceVu0CopyVector: copies a place
+Not translated: the port has its own code for it (sceVu0CopyVector).
+
+= 0x2D65A0 | sceVu0CopyMatrix: copies a matrix
+Not translated: the port has its own code for it (sceVu0CopyMatrix).
+
+= 0x2D6608 | sceVu0FTOI4Vector: numbers with a point to whole numbers with 4 bits behind the point, as the graphics chip wants them
+Not translated: the port has its own code for it (sceVu0FTOI4Vector).
+
+= 0x2D6658 | sceVu0FTOI0Vector: numbers with a point to whole numbers
+Not translated: the port has its own code for it (sceVu0FTOI0Vector).
+
+= 0x2D66A8 | sceVu0ITOF4Vector: whole numbers with 4 bits behind the point to numbers with a point
+Not translated: the port has its own code for it (sceVu0ITOF4Vector).
+
+= 0x2D66F8 | sceVu0ITOF0Vector: whole numbers to numbers with a point
+Not translated: the port has its own code for it (sceVu0ITOF0Vector).
+
+= 0x2D6748 | sceVu0UnitMatrix: makes a matrix that changes nothing
+Not translated: the port has its own code for it (sceVu0UnitMatrix).
+
+= 0x2D67A0 | _sceVu0ecossin: sine and cosine of an angle
+Not translated: the port has its own code for it (sceVu0ecossin).
+
+= 0x2D6818 | sceVu0RotMatrixZ: turns a matrix around z
+Not translated: the port has its own code for it (sceVu0RotMatrixZ).
+
+= 0x2D6908 | sceVu0RotMatrixX: turns a matrix around x
+Not translated: the port has its own code for it (sceVu0RotMatrixX).
+
+= 0x2D6A00 | sceVu0RotMatrixY: turns a matrix around y
+Not translated: the port has its own code for it (sceVu0RotMatrixY).
+
+= 0x2D6AF8 | sceVu0RotMatrix: turns a matrix around all three
+Not translated: the port has its own code for it (sceVu0RotMatrix).
+
+= 0x2D6B48 | sceVu0ClampVector: keeps numbers between two limits
+Not translated: the port has its own code for it (sceVu0ClampVector).
+
+= 0x2D6BD0 | sceVu0CameraMatrix: makes the matrix of a camera
+Not translated: the port has its own code for it (sceVu0CameraMatrix).
+
+= 0x2D6C80 | sceVu0NormalLightMatrix: makes the matrix with the directions of three lights
+Not translated: the port has its own code for it (sceVu0NormalLightMatrix).
+
+= 0x2D6D40 | sceVu0LightColorMatrix: makes the matrix with the colours of three lights
+Not translated: the port has its own code for it (sceVu0LightColorMatrix).
+
+= 0x2D6DA8 | sceVu0ViewScreenMatrix: makes the matrix from the camera to the picture
+Not translated: the port has its own code for it (sceVu0ViewScreenMatrix).
+
+= 0x2D6EB0 | sceVu0DropShadowMatrix: makes the matrix that throws a shadow onto a floor
+Not translated: the port has its own code for it (sceVu0DropShadowMatrix).
+
+= 0x2D7040 | sceVu0RotTransPersN: brings many points into the picture
+Not translated: the port has its own code for it (sceVu0RotTransPersN).
+
+= 0x2D7108 | sceVu0RotTransPers: brings one point into the picture
+Not translated: the port has its own code for it (sceVu0RotTransPers).
+
+= 0x2D71D0 | sceVu0InterVectorXYZ: a place between two places, only three numbers
+Not translated: the port has its own code for it (sceVu0InterVectorXYZ).
+
+= 0x2D7260 | sceVu0ScaleVectorXYZ: multiplies three numbers with one
+Not translated: the port has its own code for it (sceVu0ScaleVectorXYZ).
+
+= 0x2D72C8 | sceVu0ClipScreen: tells if a point is outside the picture
+Not translated: the port has its own code for it (sceVu0ClipScreen).
+
+= 0x2D7348 | sceVu0ClipScreen3: tells if a triangle is outside the picture
+Not translated: the port has its own code for it (sceVu0ClipScreen3).
+
+= 0x2D73F8 | sceVu0ClipAll: tells if a point is outside, with limits of its own
+Not translated: the port has its own code for it (sceVu0ClipAll).
+
+= 0x2D74E8 | sceVpu0Reset: resets the first math unit
+Not translated: the port has its own code for it (sceVpu0Reset).
+
+= 0x2D7568 | sceCdCallback: sets a function that runs when the disc is done
+Not translated: the port has its own code for it (sceCdCallback).
+
+= 0x2D75D0 | Disc: runs when a command is done: wakes the threads that wait
+
+= 0x2D7670 | Disc: makes the thread for those functions, or changes its importance
+@0x2D7740: sceCdInitEeCB
+
+= 0x2D7810 | _sceCd_cd_read_intr: Disc: runs after reading: copies the first and last bytes that did not fit
+
+= 0x2D78C8 | cmd_sem_init: Disc: makes the semaphores
+
+= 0x2D7980 | cdvd_exit: Disc: ends everything
+@0x2D7A20: sceCdPOffCallback
+
+= 0x2D7AA0 | _sceCd_Poff_Intr: Disc: runs when the console gets turned off
+
+= 0x2D7AF8 | PowerOffCB: Disc: tells the program that the console gets turned off
+
+= 0x2D7B70 | sceCdLayerSearchFile: looks for a file on the disc, on one of two layers
+Not translated: the port has its own code for it (sceCdLayerSearchFile).
+
+= 0x2D7E88 | Disc: looks for a file on the disc, on the first layer (sceCdSearchFile)
+
+= 0x2D7EA8 | Disc: checks if a big command can go out now, connects first if needed
+
+= 0x2D8018 | sceCdNcmdDiskReady: tells if the disc is ready for a big command
+Not translated: the port has its own code for it (sceCdNcmdDiskReady).
+
+= 0x2D80B0 | sceCdSync: waits for the disc, or tells if it works
+Not translated: the port has its own code for it (sceCdSync).
+
+= 0x2D8150 | sceCdSyncS: the same for small commands
+Not translated: the port has its own code for it (sceCdSyncS).
+
+= 0x2D81C0 | Disc: checks if a small command can go out now, connects first if needed
+@0x2D8330: _sceCdSC
+
+= 0x2D83E0 | sceCdInit: gets the disc ready, or ends it
+Not translated: the port has its own code for it (sceCdInit).
+
+= 0x2D86C0 | Disc: tells if the disc drive is ready, old version
+
+= 0x2D88B8 | sceCdDiskReady: tells if the disc drive is ready
+Not translated: the port has its own code for it (sceCdDiskReady).
+
+= 0x2D8AC0 | sceCdRead: reads pieces of 2,048 bytes from the disc
+Not translated: the port has its own code for it (sceCdRead).
+
+= 0x2D8CA0 | sceCdStandby: lets the disc spin so it can read at once
+Not translated: the port has its own code for it (sceCdStandby).
+
+= 0x2D8D50 | sceCdGetError: the last error of the disc
+Not translated: the port has its own code for it (sceCdGetError).
+
+= 0x2D8DE8 | sceCdStatus: what the disc drive does now
+Not translated: the port has its own code for it (sceCdStatus).
+
+= 0x2D8EA0 | sceCdMmode: sets if the disc is a CD or a DVD
+Not translated: the port has its own code for it (sceCdMmode).
+
+= 0x2D8F70 | sceCdReadClock: reads the clock of the console
+Not translated: the port has its own code for it (sceCdReadClock).
+
+= 0x2D9068 | sceCdStInit: Disc, reading all the time: sets the buffer
+Not translated: the port has its own code for it (sceCdStInit).
+
+= 0x2D9098 | sceCdStStart: Disc, reading all the time: starts at a place
+Not translated: the port has its own code for it (sceCdStStart).
+
+= 0x2D90D0 | sceCdStSeekF: Disc, reading all the time: goes to another place, quicker
+Not translated: the port has its own code for it (sceCdStSeekF).
+
+= 0x2D9100 | sceCdStSeek: Disc, reading all the time: goes to another place
+Not translated: the port has its own code for it (sceCdStSeek).
+
+= 0x2D9130 | sceCdStStop: Disc, reading all the time: stops
+Not translated: the port has its own code for it (sceCdStStop).
+
+= 0x2D9168 | sceCdStRead: Disc, reading all the time: gets what was read
+Not translated: the port has its own code for it (sceCdStRead).
+
+= 0x2D92F0 | sceCdStPause: Disc, reading all the time: holds
+Not translated: the port has its own code for it (sceCdStPause).
+
+= 0x2D9340 | sceCdStResume: Disc, reading all the time: goes on
+Not translated: the port has its own code for it (sceCdStResume).
+
+= 0x2D9398 | sceCdStStat: Disc, reading all the time: how much is in the buffer
+Not translated: the port has its own code for it (sceCdStStat).
+
+= 0x2D93E0 | sceCdStream: Disc, reading all the time: sends one of these commands
+Not translated: the port has its own code for it (sceCdStream).
+
+= 0x2D9548 | _send_to_iop: Controllers: sends a command to the second processor
+
+= 0x2D9660 | scePadInit: gets the controllers ready
+Not translated: the port has its own code for it (scePadInit).
+
+= 0x2D97A0 | scePadInit2: the same with a mode
+Not translated: the port has its own code for it (scePadInit2).
+
+= 0x2D9840 | scePadEnd: ends the controllers
+Not translated: the port has its own code for it (scePadEnd).
+
+= 0x2D98C0 | scePadPortOpen: opens one plug for a controller
+Not translated: the port has its own code for it (scePadPortOpen).
+
+= 0x2D9AA8 | scePadPortClose: closes one plug
+Not translated: the port has its own code for it (scePadPortClose).
+
+= 0x2D9B60 | scePadGetDmaStr: Controllers: gets the newest of the two copies of the data
+Not translated: the port has its own code for it (scePadGetDmaStr).
+
+= 0x2D9BC0 | scePadGetFrameCount: counts how often the controller was read
+Not translated: the port has its own code for it (scePadGetFrameCount).
+
+= 0x2D9C10 | scePadRead: gets the buttons and sticks of a controller
+Not translated: the port has its own code for it (scePadRead).
+
+= 0x2D9D78 | scePadGetState: tells if a controller is there and ready
+Not translated: the port has its own code for it (scePadGetState).
+
+= 0x2D9DF0 | scePadStateIntToStr: the name of that state as a text
+Not translated: the port has its own code for it (scePadStateIntToStr).
+
+= 0x2D9E28 | scePadSetReqState: sets the state of a request
+Not translated: the port has its own code for it (scePadSetReqState).
+
+= 0x2D9E90 | scePadGetReqState: tells if a request is done
+Not translated: the port has its own code for it (scePadGetReqState).
+
+= 0x2D9F18 | scePadInfoAct: tells which motors a controller has
+Not translated: the port has its own code for it (scePadInfoAct).
+
+= 0x2DA038 | scePadInfoComb: tells which motors can run at the same time
+Not translated: the port has its own code for it (scePadInfoComb).
+
+= 0x2DA158 | scePadInfoMode: tells which kinds of controller it can be
+Not translated: the port has its own code for it (scePadInfoMode).
+
+= 0x2DA290 | scePadSetMainMode: changes the kind, for example to sticks, and locks it
+Not translated: the port has its own code for it (scePadSetMainMode).
+
+= 0x2DA348 | scePadSetActDirect: sets how strong the motors run
+Not translated: the port has its own code for it (scePadSetActDirect).
+
+= 0x2DA408 | scePadSetActAlign: sets which motor listens to which number
+Not translated: the port has its own code for it (scePadSetActAlign).
+
+= 0x2DA4E0 | scePadGetButtonMask: tells which buttons can feel how hard they are pressed
+Not translated: the port has its own code for it (scePadGetButtonMask).
+
+= 0x2DA598 | scePadSetButtonInfo: sets which buttons send how hard they are pressed
+Not translated: the port has its own code for it (scePadSetButtonInfo).
+
+= 0x2DA648 | scePadInfoPressMode: tells if the controller can feel how hard buttons are pressed
+Not translated: the port has its own code for it (scePadInfoPressMode).
+
+= 0x2DA6A8 | scePadEnterPressMode: turns that on for all buttons
+Not translated: the port has its own code for it (scePadEnterPressMode).
+
+= 0x2DA700 | scePadExitPressMode: turns that off
+Not translated: the port has its own code for it (scePadExitPressMode).
+
+= 0x2DA758 | scePadSetVrefParam: sets a number for controllers with special parts
+Not translated: the port has its own code for it (scePadSetVrefParam).
+
+= 0x2DA828 | scePadGetPortMax: how many plugs there are
+Not translated: the port has its own code for it (scePadGetPortMax).
+
+= 0x2DA890 | scePadGetSlotMax: how many places a plug has, with a multitap
+Not translated: the port has its own code for it (scePadGetSlotMax).
+
+= 0x2DA8F8 | scePadGetModVersion: which version the program for the controllers has
+Not translated: the port has its own code for it (scePadGetModVersion).
+
+= 0x2DA960 | scePadSetWarningLevel: sets which warnings are written
+Not translated: the port has its own code for it (scePadSetWarningLevel).
+
+= 0x2DA9C8 | _type2id: Video: makes the number of a stream out of its kind
+
+= 0x2DAC50 | sceMpegDemuxPssRing: takes picture and sound of a video apart, out of a ring
+Not translated: the port has its own code for it (sceMpegDemuxPssRing).
+
+= 0x2DAF80 | sceMpegAddStrCallback: sets a function for one kind of data in a video
+Not translated: the port has its own code for it (sceMpegAddStrCallback).
+
+= 0x2DB078 | _pack_header: Video: reads the head of a pack
+
+= 0x2DB1C8 | _system_header: Video: reads the head of the whole video
+
+= 0x2DB238 | _PES_packet: Video: reads one packet and gives it to the function for it
+
+= 0x2DB7E8 | sceMpegInit: gets the video decoder ready
+Not translated: the port has its own code for it (sceMpegInit).
+
+= 0x2DB898 | sceMpegCreate: makes a decoder
+Not translated: the port has its own code for it (sceMpegCreate).
+The format of the videos is MPEG 2. A chip (IPU) does the hard part, these functions tell it what to do.
+
+= 0x2DBAA8 | Video: ends a decoder (sceMpegDelete); behind it one that gives data to the chip (sceMpegAddBs)
+@0x2DBAB0: sceMpegAddBs
+
+= 0x2DBAF0 | sceMpegGetPicture: makes the next picture
+Not translated: the port has its own code for it (sceMpegGetPicture).
+
+= 0x2DBB38 | sceMpegGetPictureRAW8: makes the next picture without changing the kind of colours
+Not translated: the port has its own code for it (sceMpegGetPictureRAW8).
+
+= 0x2DBB80 | sceMpegGetPictureRAW8xy: the same with a size
+Not translated: the port has its own code for it (sceMpegGetPictureRAW8xy).
+
+= 0x2DBBE0 | Video: sets and gets which kinds of pictures are made (sceMpegSetDecodeMode)
+@0x2DBBF8: sceMpegGetDecodeMode
+
+= 0x2DBC18 | Video: tells if the video is at its end (sceMpegIsEnd)
+
+= 0x2DBC28 | Video: tells if the reference pictures are empty (sceMpegIsRefBuffEmpty)
+
+= 0x2DBC38 | sceMpegReset: starts the decoder again
+Not translated: the port has its own code for it (sceMpegReset).
+
+= 0x2DBC98 | sceMpegClearRefBuff: empties the pictures that others are made from
+Not translated: the port has its own code for it (sceMpegClearRefBuff).
+
+= 0x2DBCF0 | sceMpegAddCallback: sets a function that the decoder calls
+Not translated: the port has its own code for it (sceMpegAddCallback).
+
+= 0x2DBD28 | _dispatchMpegCallback: calls one of those functions
+
+= 0x2DBDA0 | _dispatchMpegCbNodata: calls the function for "no more data"
+
+= 0x2DBE70 | Video, memory of the decoder: sets where it is
+
+= 0x2DBE88 | Video, memory of the decoder: remembers how much is used
+
+= 0x2DBE98 | Video, memory of the decoder: goes back to that
+
+= 0x2DBEA8 | Video, memory of the decoder: gets a piece
+
+= 0x2DBF30 | _getpic: makes one picture
+
+= 0x2DC0E8 | _decodeOrSkipFrame: makes or skips a picture
+
+= 0x2DC208 | _decodeOrSkip: makes or skips a picture, whole or half
+
+= 0x2DC250 | _decodeOrSkipField: makes or skips a picture made of two halves
+
+= 0x2DC3C8 | _sceMpegFlush: gives out what is left at the end
+Not translated: the port has its own code for it (sceMpegFlush).
+
+= 0x2DC430 | Video: starts anew for the first picture
+
+= 0x2DC440 | _lastFrame: gives out the last picture
+
+= 0x2DC4C0 | _clearOnce: sets everything to the start, once
+
+= 0x2DC520 | _clearEach: sets everything to the start, for each picture
+
+= 0x2DC5E8 | Video: writes an error
+
+= 0x2DC5F8 | _Error1: writes an error with a number
+
+= 0x2DC630 | _Error: writes an error and calls the function for errors
+
+= 0x2DC688 | _sendDataToIPU: sends data to the chip
+
+= 0x2DC788 | _RefImageInit: sets a picture that others are made from to the start
+
+= 0x2DC7A8 | _sequenceHeader: reads the head of a row of pictures: size, speed
+@0x2DC8D0: _initSeq
+
+= 0x2DCB78 | _initRefImages: gets memory for the pictures that others are made from
+
+= 0x2DCC58 | _setDefaultQM: sets the usual tables for how fine a picture is
+
+= 0x2DCD38 | _sequenceExtension: reads more of the head
+
+= 0x2DCE68 | _sequenceDisplayExtension: reads which part of the picture is shown
+
+= 0x2DCEF8 | Video: writes an error: something it does not know
+
+= 0x2DCF08 | Video: writes an error: something it does not know
+
+= 0x2DCF18 | Video: writes an error: something it does not know
+
+= 0x2DCF28 | Video: writes an error: something it does not know
+
+= 0x2DCF38 | Video: holds the data for the chip
+
+= 0x2DCF60 | Video: lets the data for the chip go on
+
+= 0x2DCF90 | _motionComp0: builds a block out of older pictures, by how it moved
+
+= 0x2DD1E0 | _getAllRefs: gets the pieces of the older pictures that are needed
+
+= 0x2DD8E8 | _getRef0: gets one such piece
+
+= 0x2DDD08 | _doMC: puts the pieces together
+Behind it are eight versions, for whole and half points and for a mix of two pictures.
+@0x2DDF28: _rix_000
+@0x2DDFA0: _ri0_000
+@0x2DE038: _rix_001
+@0x2DE0F0: _ri0_001
+@0x2DE1C0: _rix_010
+@0x2DE270: _ri0_010
+@0x2DE328: _rix_011
+@0x2DE420: _ri0_011
+@0x2DE520: _rix_100
+@0x2DE5C0: _ri0_100
+@0x2DE670: _rix_101
+@0x2DE750: _ri0_101
+@0x2DE838: _rix_110
+@0x2DE910: _ri0_110
+@0x2DE9E0: _rix_111
+@0x2DEB00: _ri0_111
+@0x2DEC18: _copyAddRefImage
+@0x2DEC78: _copyRefImage
+
+= 0x2DECD8 | _ipuSetMPEG1: tells the chip if it is MPEG 1
+
+= 0x2DED00 | _waitBdecOut: waits until a block is ready
+
+= 0x2DEF98 | Video: reads a small number from the data
+
+= 0x2DEFB8 | _dualPrimeVector: works out the way of a block for two halves
+
+= 0x2DF140 | _mbAddressIncrement: how many blocks are left out
+
+= 0x2DF250 | _pictureData0: goes over the slices of a picture
+
+= 0x2DF368 | _sliceA0: one slice, first part
+
+= 0x2DF498 | _slice0: one slice: all its blocks
+
+= 0x2DF698 | _skipMB0: a block that is left out: copies it from the last picture
+
+= 0x2DF758 | _decMB0: one block of 16 by 16 points
+
+= 0x2DFC00 | Video: works out how far a block moved
+
+= 0x2DFC88 | _motionVectors: reads all ways of a block
+
+= 0x2DFE28 | _motionVector: reads one way
+
+= 0x2DFF78 | _sendIpuCommand: sends a command to the chip
+
+= 0x2DFFA8 | _waitIpuIdle: waits until the chip is done
+
+= 0x2E0110 | _waitIpuIdle64: the same, and gets 8 bytes
+
+= 0x2E0298 | _ipuVdec: lets the chip read a number that is packed
+
+= 0x2E0508 | _peepBit: looks at the next bits
+
+= 0x2E0628 | _flushBuf: leaves out some bits
+
+= 0x2E0738 | _nextBit: gets the next bits
+
+= 0x2E08A8 | _nextStartCode: goes to the next mark in the data
+
+= 0x2E0928 | _sliceB: a slice in a picture made from two others
+
+= 0x2E0990 | _nextHeader: reads heads until a picture comes
+
+= 0x2E0AB0 | _pictureHeader: reads the head of a picture
+
+= 0x2E0B78 | _extensionAndUserData: reads extra data
+
+= 0x2E0CA0 | _pictureCodingExtension: reads how a picture is packed
+
+= 0x2E0E90 | _extrainfo: leaves out extra data
+@0x2E0ED8: _updateTempTackData
+
+= 0x2E0F50 | _groupOfPicturesHeader: reads the head of a group of pictures
+
+= 0x2E0FF0 | _quantMatrixExtension: reads tables for how fine a picture is
+
+= 0x2E10B8 | _pictureDisplayExtension: reads which part of a picture is shown
+
+= 0x2E11B0 | _copyrightExtension: reads who owns the video
+
+= 0x2E1240 | _decPicture: makes a picture and works out its time
+
+= 0x2E1310 | _outputFrame: gives a picture out
+
+= 0x2E13A0 | _updateRefImage: changes which pictures others are made from
+
+= 0x2E1658 | _isOutSizeOK: checks the size of the picture
+
+= 0x2E16F8 | _cpr8: copies blocks of points
+@0x2E1988: _markOutput
+
+= 0x2E19B0 | _getPtsDtsFlags: gets the times of a picture
+
+= 0x2E1B28 | _dispRefImage: gives a picture to the program
+
+= 0x2E1C38 | _dispRefImageField: gives a picture made of two halves to the program
+
+= 0x2E1DF0 | dmaRefImage: brings an older picture into the fast memory
+
+= 0x2E1F60 | receiveDataFromIPU: gets data from the chip
+
+= 0x2E1FE8 | _doCSC: changes the kind of colours with the chip, so the graphics chip can use them
+
+= 0x2E2110 | _ch3dmaCSC: runs when a piece of that is done
+
+= 0x2E2258 | _doCSC2: the same for a picture in pieces
+
+= 0x2E2418 | _ch4dma: runs when the chip took a piece
+
+= 0x2E24F0 | _csc_storeRefImage: runs when the chip gave a piece
+
+= 0x2E2778 | _sysbitInit: Video, bits: starts at an address
+
+= 0x2E27B0 | Video, bits: looks at the next ones
+
+= 0x2E27D0 | _sysbitFlush: Video, bits: leaves out some
+
+= 0x2E2868 | _sysbitGet: Video, bits: gets some
+
+= 0x2E28B8 | _sysbitMarker: Video, bits: gets one that must be 1
+
+= 0x2E2900 | _sysbitJump: Video, bits: leaves out many
+
+= 0x2E2958 | _sysbitPtr: Video, bits: the address now
+
+= 0x2E2988 | setD3_CHCR: sets the switch for data from the chip, with everything held
+
+= 0x2E2A00 | setD4_CHCR: sets the switch for data to the chip, with everything held
+
+= 0x2E2A78 | sceIpuStopDMA: holds the data to and from the chip
+Not translated: the port has its own code for it (sceIpuStopDMA).
+
+= 0x2E2B60 | sceIpuRestartDMA: lets it go on
+Not translated: the port has its own code for it (sceIpuRestartDMA).
+
+= 0x2E2CB0 | sceIpuSync: waits until the chip is done
+Not translated: the port has its own code for it (sceIpuSync).
+
+= 0x2E2D18 | setD4_CHCR: sets the switch for data to the chip, with everything held
+
+= 0x2E2D90 | sceIpuInit: gets the chip ready
+Not translated: the port has its own code for it (sceIpuInit).
+
+= 0x2E2FC8 | sceMcInit: Memory card: gets it ready
+Not translated: the port has its own code for it (sceMcInit).
+
+= 0x2E3198 | sceMcEnd: Memory card: ends it
+Not translated: the port has its own code for it (sceMcEnd).
+
+= 0x2E3218 | Memory card: tells the second processor how important its thread is (sceMcChangeThreadPriority)
+@0x2E3228: sceMcChangeThreadPriority
+@0x2E32E8: sceMcGetSlotMax
+
+= 0x2E33B0 | sceMcOpen: Memory card: opens a file
+Not translated: the port has its own code for it (sceMcOpen).
+
+= 0x2E34D8 | sceMcMkdir: Memory card: makes a folder
+Not translated: the port has its own code for it (sceMcMkdir).
+
+= 0x2E3510 | sceMcClose: Memory card: closes a file
+Not translated: the port has its own code for it (sceMcClose).
+
+= 0x2E35D0 | sceMcSeek: Memory card: goes to a place in a file
+Not translated: the port has its own code for it (sceMcSeek).
+
+= 0x2E36B0 | mceIntrReadFixAlign: Memory card: runs after reading: copies the first and last bytes that did not fit
+Not translated: the port has its own code for it (mceIntrReadFixAlign).
+
+= 0x2E3748 | sceMcRead: Memory card: reads
+Not translated: the port has its own code for it (sceMcRead).
+
+= 0x2E3860 | sceMcWrite: Memory card: writes
+Not translated: the port has its own code for it (sceMcWrite).
+
+= 0x2E39D8 | sceMcSync: Memory card: waits, or tells if a command is done, and how it went
+Not translated: the port has its own code for it (sceMcSync).
+
+= 0x2E3AA0 | mceGetInfoApdx: Memory card: runs after asking for the kind of card: writes the answers
+Not translated: the port has its own code for it (mceGetInfoApdx).
+
+= 0x2E3AF8 | sceMcGetInfo: Memory card: kind, free room and if it has a format
+Not translated: the port has its own code for it (sceMcGetInfo).
+
+= 0x2E3CE8 | sceMcGetDir: Memory card: lists the files of a folder
+Not translated: the port has its own code for it (sceMcGetDir).
+
+= 0x2E3E38 | mceStorePwd: Memory card: runs after changing the folder: keeps its name
+Not translated: the port has its own code for it (mceStorePwd).
+
+= 0x2E3EC8 | sceMcChdir: Memory card: changes the folder
+Not translated: the port has its own code for it (sceMcChdir).
+
+= 0x2E4008 | sceMcFormat: Memory card: gives it a format. Everything on it is lost
+Not translated: the port has its own code for it (sceMcFormat).
+
+= 0x2E40D8 | sceMcDelete: Memory card: deletes a file
+Not translated: the port has its own code for it (sceMcDelete).
+
+= 0x2E41F8 | sceMcFlush: Memory card: writes everything that waits
+Not translated: the port has its own code for it (sceMcFlush).
+
+= 0x2E42B8 | sceMcSetFileInfo: Memory card: changes time and switches of a file
+Not translated: the port has its own code for it (sceMcSetFileInfo).
+
+= 0x2E4488 | sceMcRename: Memory card: gives a file another name
+Not translated: the port has its own code for it (sceMcRename).
+
+= 0x2E45E8 | sceMcUnformat: Memory card: takes the format away. Everything on it is lost
+Not translated: the port has its own code for it (sceMcUnformat).
+
+= 0x2E46B8 | sceMcGetEntSpace: Memory card: how many more files a folder can have
+Not translated: the port has its own code for it (sceMcGetEntSpace).
+
+= 0x2E47C8 | GetRomName: which version the console has
+
+= 0x2E4838 | IsT10K: tells if it is one of the consoles for developers
+@0x2E4878: sceScfGetLanguage
+@0x2E48F8: sceScfGetAspect
+@0x2E4938: sceScfGetSpdif
+
+= 0x2E4978 | sceScfGetTimeZone: Settings of the console: the time zone
+@0x2E49C8: sceScfGetDateNotation
+
+= 0x2E4A30 | sceScfGetSummerTime: Settings of the console: summer time
+@0x2E4A98: sceScfGetTimeNotation
+
+= 0x2E4B00 | tobcd: Clock: a number to the way the clock writes it
+
+= 0x2E4B30 | frombcd: Clock: the other way back
+
+= 0x2E4B50 | Clock: adds minutes to a time, also over the end of a month and a year
+@0x2E4C20: adddate
+@0x2E4CD8: subdate
+
+= 0x2E4D80 | addhour: Clock: one hour more
+
+= 0x2E4DB0 | subhour: Clock: one hour less
+@0x2E4DD8: AdjustTime
+
+= 0x2E4E70 | sceScfGetLocalTimefromRTC: Clock: makes the time of the player out of the time of the console, which is Japan's

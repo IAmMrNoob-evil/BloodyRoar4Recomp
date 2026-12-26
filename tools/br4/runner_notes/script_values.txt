@@ -1,0 +1,101 @@
+# Script commands for math, text, files and memory, and how scripts start.
+
+= 0x1F3DB8 | Scripts: starts one at the end of the list, from a place in a file that is loaded
+
+= 0x1F3E40 | Scripts: starts one at the front of the list, from a place in a file that is loaded
+
+= 0x1F3EC8 | Scripts: loads a file .seq and starts it at the end of the list
+
+= 0x1F3F60 | Scripts: loads a file .seq and starts it at the front of the list
+
+= 0x1F3FF8 | Scripts: gets the numbers and the threads of a new one ready
+
+= 0x1F4220 | Script commands: writes a text for the developers, when the script asks for it
+
+= 0x1F4850 | Scripts: the task of each one: runs its commands, or tells it a message
+Bit 16 at +0x08 of its data holds it. Message 1 ends it.
+
+= 0x1F67C0 | Script commands, group 0x05: sums with whole numbers of 1 byte
+0: writes the number for the developers, 1: x = y, 2: x = 0, 3: test: x and y, 4: bits of y off, 5: x + 1, 6: x - 1
+7: x + y, 8: x - y, 9: x * y, 10: x / y, 11: x << y, 12: x >> y, 13: x and y, 14: x or y, 15: x xor y, 16: not y, 17: compares x and y
+20: limits x, 21: random number from y up to z
+The groups 0x04 (4 bytes) and 0x06 (2 bytes) have the same commands.
+
+= 0x1F73F0 | Script commands, group 0x07: empty, stops the game with an error
+
+= 0x1F8018 | Script commands, group 0x0A: sums with whole places of three numbers
+0: writes the three numbers for the developers, 1: x = y, from numbers with a point, 2: x = y, 3: x = y + z, 4: x = y - z
+5: puts x on the pile, 6: takes x from the pile
+In 1 and 2 the three numbers of y are 16 bytes apart.
+
+= 0x1F8348 | Script commands, group 0x0B: sums with places and directions, three numbers with a point
+: writes them for the developers, 1: x = y, from whole numbers, 2: x = y, 3: x = y + z, 4: x = y - z, 5: x = y * z
+: x = 0, 7: x = y * number, 8: from one place to another, 9: x = -y, 10: x = three numbers from the pile
+1: gives y the length 1, 12: length of y, 13: length of y without the root, 14: how far two places are apart
+5: the same without the root, 16: the direction that stands upright on two others, 17: how much two directions are alike
+8: a place between two places, 19: a place seen from a matrix, 20: limits all three numbers, 21: three random numbers
+4: puts x on the pile, 25: x = four whole numbers from the pile, 27: a place between two places, the part comes from the pile
+
+= 0x1F8D48 | Script commands, group 0x0C: matrices
+: writes one for the developers, 1: x = y, 2: x = y * z, 3: swaps rows and columns, 4: the way back of a turning and its place
+: the turning of y with a place from the pile, 6: one that changes nothing, 7: puts one on the pile, 8: x = 12 whole numbers from the pile
+
+= 0x1F9480 | Script commands, group 0x0D: 0 to 10 do nothing, all others stop the game with an error
+
+= 0x1F94C8 | Script commands, group 0x0E: memory
+0: gets a piece from the front, 1: gets a piece from the end, 2: gets the biggest piece, 3: gets one with a border
+4: gives a piece back, 5: copies, 6: fills with a number, 7: looks for a piece by its name, 8: the same with a number
+9: writes all pieces for the developers and waits for a button
+
+= 0x1FA048 | Script commands, group 0x10: empty, does nothing
+
+= 0x1FA050 | Script commands, group 0x11: files that are loaded
+0,1: loads one and gives its address, 2: frees all that can go, 3,4: frees one by its name, 5: frees one by its address
+6: frees all of one kind, 7: gives the address of what is in it
+
+= 0x1FA330 | Scripts: copies a number of 4 bytes that is not at an even place
+
+= 0x1FCAE8 | Script commands, group 0x17: empty, stops the game with an error
+
+= 0x1FCD90 | Script commands, group 0x19: text for the developers
+0: place of the next letter, or a new place from here, 1: colour, 2: size
+3: writes a text or a number, 4: the same in a colour, 5: the same at a place, 6: the same at a place and in a colour
+
+= 0x1FDDB8 | Script commands, group 0x1C: scene animations (.anm)
+0,1: loads one, 2,3,10: frees one, 11: puts it on a model, 12: puts it at a time, 13: speed, 14: goes on, 15: stops
+16: tells if it is at the end, 17,18: loads one and saves one
+
+= 0x1FEA50 | Script commands, group 0x39: empty, stops the game with an error
+@0x1FEA74: a second small function: a word of a script waits here, up to a number
+
+= 0x1FEAA8 | Commands for effects of models: looks for a picture by its name, in the materials of a part
+
+= 0x1FFE28 | Commands for effects of models: gets the settings of all pictures of a part, to move them
+
+= 0x1FFF18 | Commands for effects of models: gives those settings back
+
+= 0x1FFFD8 | Scripts: the first lines of 0x1FFFF0, no function of its own
+
+= 0x1FFFF0 | Commands for effects of models: gets the pictures that a part changes through
+Looks at the number at the end of the name of each picture: "name01", then "name02" and on, up to 17.
+
+= 0x2072B8 | Script commands, group 0x36: a number for each letter of a text, most likely for a mouth that speaks
+: takes the next letter: A, I, U, E and O have a number each, N and "." have 0
+: builds a fighter from numbers in the script, 2: tells every task message 256 with number 23, 3: builds a fighter from values
+Other letters change nothing.
+
+= 0x207390 | Script commands, group 0x36: the rest of 0x2072B8
+
+= 0x20C998 | Menu scripts: loads a file .seq and starts it at the end of the list, with an empty place for its pictures
+
+= 0x20C9C8 | Menu scripts: the same at the front of the list
+
+= 0x20DC78 | Menu scripts: loads a file and starts its task at the end of the list
+
+= 0x20DD10 | Menu scripts: loads a file and starts its task at the front of the list
+
+= 0x1F4260 | Does nothing
+
+= 0x1F4268 | Does nothing
+
+= 0x1F4848 | Does nothing

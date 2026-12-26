@@ -1,0 +1,423 @@
+# What a fighter does: the steps of one frame, how buttons become moves, the commands in the move scripts (chr/X/0000.seq).
+
+= 0x202460 | Script commands, group 0x30: the steps of a fighter
+0: gets a fighter ready for a round
+1: takes the buttons
+2: decides what the fighter does next
+3: counts its times and works out how it moves
+4: works out where all bones are
+5: puts it on the floor, tests hits and walls
+6: empty
+7: frees a fighter
+8: writes numbers for the developers
+9: finds a fighter by its number
+10: finds the next opponent
+11: sets the opponent
+12: draws the boxes for the developers
+13: gets ready for drawing: lights, near or far model
+20,21,22,23,24,25: scene animations of one piece of the model
+
+= 0x141478 | Fighter: gets ready for a round
+
+= 0x141760 | Fighter: decides what it does next, once per frame
+Order: marks, throws, damage, turning, what the opponent does, the next move, sounds of getting hit.
+
+= 0x141800 | Fighter: counts its times and works out how it moves, once per frame
+
+= 0x1418B0 | Fighter: works out where all bones are
+
+= 0x141920 | Fighter: puts both on the floor, tests hits, pushes them apart and out of walls
+It does both fighters together, so it runs only once per frame for a pair.
+
+= 0x141CF8 | Fighter: gets ready for drawing
+Far away it uses simpler hands and other pieces.
+
+= 0x141C58 | Fighter: how far it is from the camera
+
+= 0x142538 | Fighter: frees models, players of moves and boxes
+
+= 0x142748 | Fighter: finds the one that has this fighter as its opponent
+
+= 0x1427C0 | Fighter: sets the opponent
+
+= 0x142008 | Fighter: gives one piece a scene animation
+
+= 0x142058 | Fighter: sets the time of the scene animation of one piece
+
+= 0x1420D8 | Fighter: starts the scene animation of one piece
+
+= 0x142120 | Fighter: stops the scene animation of one piece
+
+= 0x1421C0 | Fighter: tells if the scene animation of one piece runs
+
+= 0x142280 | Developer text: everything about a fighter
+
+= 0x126438 | Fighter: clears marks of the last frame
+
+= 0x1264E8 | Fighter: marks what the opponent does now: attacks, lies on the floor
+
+= 0x1265F0 | Fighter: gets the next move (0x12DD58) and starts it
+The number wanted is kept at fighter +0x470, the one before at +0x474.
+
+= 0x12DD58 | Fighter: picks the next move
+Asks one function after the other. The first one that knows a move wins:
+@0x12DECC: 1. forced: throws, and being changed into the beast or back
+@0x12DEE4: 2. getting hit
+@0x12DEFC: 3. guard, while still in another guard
+@0x12DF34: 4. guards
+@0x12DFC8: 5. thrown into the air by a hit
+@0x12E018: 6. lies on the floor
+@0x12E198: up pressed only for a moment: side step (action 30) instead of a jump
+@0x12E1C4: 7. jumps: getting ready, in the air and landing
+@0x12E1F8: 8. side step
+@0x12E214: 9. runs
+@0x12E230: 10. crouches
+@0x12E268: 11. stands or walks
+@0x12E2A4: last: attacks. They can stop most of the things above. Attack number N is move 144 + N.
+
+= 0x12ABF8 | Fighter, next move: forced ones, like throws
+
+= 0x12B0B8 | Fighter, next move: getting hit
+Picks how it falls, by the kind of hit (fighter +0x128) and the side it came from.
+
+= 0x12B778 | Fighter, next move: guard out of another guard
+
+= 0x12BDB0 | Fighter, next move: while it guards
+
+= 0x12B7F0 | Fighter, next move: which guard: high, low, in the air, heavy
+
+= 0x12C010 | Fighter, next move: thrown into the air by a hit, until it lies on the floor
+
+= 0x12C578 | Fighter, next move: on the floor, getting up in four directions
+@0x12C61C: a button in time: lands on its feet
+
+= 0x12C8F8 | Fighter, next move: during a jump
+
+= 0x12C9E8 | Fighter, next move: side step, and stepping on
+
+= 0x12CB58 | Fighter, next move: running
+
+= 0x12CCF0 | Fighter, next move: crouching
+
+= 0x12CD10 | Fighter, next move: standing, walking, starting to jump or run
+
+= 0x12D198 | Fighter, next move: attacks
+@0x12D230: ability air cancel: UP during an attack in the air
+@0x12D2F0: does nothing if the fighter is hit, lies or is held
+@0x12D3DC: punch + kick + beast together: changes into the beast in the middle of an attack
+@0x12D544: goes on with a combo
+
+= 0x12A9F0 | Fighter: tells if it starts to guard now, and which way
+
+= 0x12A600 | Fighter: tells if a guard is possible now: an attack is coming and the opponent is near
+
+= 0x12A848 | Fighter: reads the guard button: high or low
+
+= 0x12A900 | Fighter: guards an attack in the last moment
+
+= 0x12F630 | Combos: looks through all combos of the fighter for the buttons pressed now
+A combo is a list of steps: move, wait, button. The list is at fighter +0xA64, how far each one is at +0x794.
+
+= 0x12F5C8 | Combos: starts all from the first step
+
+= 0x12F5F8 | Combos: forgets the one that runs
+
+= 0x144A88 | Special moves: looks through all inputs of the fighter, like down, forward, punch
+The list is at fighter +0x788, how far each one is at +0x608. The one that is complete goes to +0x790.
+
+= 0x1449F0 | Special moves: starts all from the first step
+
+= 0x144A20 | Special moves: forgets the one that is complete
+
+= 0x1293A0 | Special moves: gives out the one that is complete, if it is allowed now
+There are separate ones for standing, crouching and in the air.
+
+= 0x1292C0 | Fighter: tells if a move is allowed
+
+= 0x129220 | Fighter: gets ability number N of the pair (+0x170)
+
+= 0x145900 | Throws: tests both fighters, and starts the throw
+If both throw at once, nobody is thrown.
+
+= 0x1454B0 | Throws: tells if one fighter can throw the other now
+Has to be near enough, look at the other one, and both on the floor (or both in the air).
+Not while the other one gets up or attacks.
+@0x1455AC: ability: throws in cases that are not allowed otherwise
+
+= 0x145288 | Throws: how far the fighters are apart, seen from above
+
+= 0x145440 | Throws: how much farther a big fighter can be grabbed
+
+= 0x144A50 | Throws: forgets the throw that was asked for
+
+= 0x144A68 | Throws: forgets the answer to a throw
+
+= 0x125BC0 | Fighter: counts down how long inputs are remembered
+
+= 0x126710 | Fighter: takes the wanted move as the one that runs, and clears its marks
+Number 144 and up are attacks, their number without the 144 goes to +0x484.
+These are numbers of actions in 0000.seq. Numbers of animations in 0000.mot are others.
+
+= 0x126C20 | Fighter: counts its times, once per frame
+All times are frames x 256 and count by the speed of the fighter (+0x46C, 256 is normal).
++0x48C time in the move, +0x4E4 until the hit, +0x4E0 how long it can hit, +0x4E8 since then.
+@0x126CE8: the attack can hit from now on
+@0x126D64: the attack can not hit any more
+@0x126E78: abilities that make attacks harder to guard or to answer
+@0x12728C: voice or sound that was set for later
+
+= 0x1275E0 | Fighter: sets when an attack can hit: first and last frame
+
+= 0x127388 | Fighter: sets the damage of an attack
+@0x127424: in a combo the later hits do less
+@0x127504: sets the sound of the hit: 0x1000 human, 0x100B beast; 1 more for medium, 2 more for strong
+@0x127530: sets the sound of the swing by the strength: 0x1010 weak, 0x1011 medium, 0x1012 strong
+
+= 0x1275B0 | Fighter: sets the direction an attack pushes to
+
+= 0x1276F0 | Fighter: makes the trail, light and sound of an attack on a bone
+@0x127CC4: attacks that can not be guarded: a wave and the sound 0x1024
+@0x127D1C: attacks that break a guard: a round wave and the same sound
+
+= 0x1276D8 | Fighter: forgets own times for the trail
+
+= 0x126A40 | Fighter: sets the time a guarding opponent can not move
+
+= 0x126A50 | Fighter: sets the time a hit opponent can not move
+
+= 0x126A70 | Fighter: makes the hit reaction as long as the attacker's hit stun
+It changes the speed of the animation.
+
+= 0x126900 | Fighter: part of a move with another speed: none
+
+= 0x126910 | Fighter: part of a move with another speed: from one time to another, in a number of frames
+
+= 0x126958 | Fighter: part of a move with another speed: a number of frames longer
+
+= 0x126BA8 | Fighter: sets its speed during an attack
+
+= 0x1269A0 | Fighter: turns invisible, or visible again (message 20)
+a1 = how much per frame, 255 is all of it: above 0 = invisible, below 0 = visible again, -256 = visible at once.
+a2 = frames to wait before it turns visible. The script of the fighter does it (Nagi: chr/nag/0000.seq 0x1E1C and 0x1EF4).
+Bakuryu, Busuzima, Kohryu, Uranus, Uriko and Xion use it. Attacking and getting hit make a fighter visible again.
+
+= 0x1269F0 | Fighter: asks how fast it turns invisible or visible right now, 0 = not (message 21)
+
+= 0x129698 | Beast: tells if the fighter changes into the beast now, and does it
+Needs the beast button and enough gauge. a1 = in what situation.
+
+= 0x12A2F8 | Beast: changes back to human
+a1 bits: 1 no effect, 2 no sound, 4 keep the gauge, 16 always (without it not during an attack and some more), 32 leaves invisibility alone.
+Changing into the beast is 0x129ED8 with 0x11.
+
+= 0x1295F8 | Beast: sets what form comes next
+
+= 0x1294A0 | Beast: tells if the strongest beast is possible, and starts it
+Not during a throw, and not in Human Mode or Beast Mode (abilities 80 and 81). For Ryoho and Mana (20) the abilities are not checked.
+
+= 0x12A5B8 | Beast: changes back when the beast gauge is empty
+
+= 0x129D38 | Beast: tells if it has to change back
+
+= 0x129E18 | Beast: changes back after being knocked out
+
+= 0x129A10 | Beast: light at chest and head when it changes
+
+= 0x129BB0 | Beast: the shine over the body
+
+= 0x1291D0 | Fighter: turns loose parts on or off for a move
+
+= 0x127EF0 | Sound: gets the step of the fighter: human, beast or strongest beast
+
+= 0x127F40 | Sound: gets the step of the fighter, the same code as 0x127EF0
+
+= 0x127F90 | Voices: changing into the beast, one at once and one 20 frames later
+
+= 0x128050 | Voices: gets one out of the fighter's list for the script numbers 0x20FA to 0x20FF
+
+= 0x137F80 | Fighter: sets how wide it is, for a number of frames
+
+= 0x137FF8 | Fighter: changes how wide it is, bit by bit
+
+= 0x13CBE8 | Movement: stops everything
+
+= 0x13E478 | Movement: works out how far it goes in this frame: walking, sliding, pushed back
+Direction and speed come from the move script. +0x40C is how much faster each frame, +0x42C how much of the push is left.
+
+= 0x13DFA0 | Movement: jumping and falling
++0x410 speed up, +0x414 how much it falls, +0x418 and +0x41C direction and speed in the air.
+@0x13E028: one form jumps 1.025 times as high
+
+= 0x13CC70 | Movement: moves and turns the model by what was worked out
+
+= 0x13DBE8 | Movement: turns toward the opponent
+Also marks if the opponent is at the side or behind.
+@0x13DC94: ability: turns around during attacks
+
+= 0x13E318 | Movement: puts the fighter on the floor
+Marks if it is in the air (+0x11C bit 128), and the frame it lands in.
+
+= 0x13E6B0 | Movement: puts a thrown fighter at the place of the other one
+
+= 0x13CD50 | Movement: gets place, direction and height after the move
++0x3C0 place, +0x3E0 direction, +0x388 height of the floor.
+
+= 0x13CD08 | Movement: gets the place of the model
+
+= 0x13CF78 | Movement: adds the turn that the animation gives the body
+
+= 0x13CFD8 | Movement: takes away the turn that the animation gives the body
+
+= 0x13CCA8 | Movement: the direction from one place to another
+
+= 0x13CCD0 | Movement: the angle up or down to another place
+
+= 0x13D770 | Movement: gets distance, height and direction to the opponent
++0x3F0 direction, +0x3F8 distance, +0x3FC height, +0x3EC distance to the center of the stage.
+
+= 0x13D038 | Movement: the direction to any other fighter
+
+= 0x13D3D0 | Movement: the distance to any other fighter
+
+= 0x13EFC8 | Fighter: tells if guard was pressed in the last 5 frames: 1 or 2, by the time since the last guard (limit 0x3EFD02)
+
+= 0x13EF30 | Fighter: clears the buttons
+
+= 0x202938 | Script commands, group 0x31: attacks of a fighter
+0: takes the wanted move as the one that runs
+1: forgets the combo
+2: forgets the special move
+3: forgets throws
+4: makes a box that hits, on a bone, with its size
+5: sets the damage
+6: sets the direction it pushes to
+7: sets when it can hit: first and last frame
+8: puts the model of a form in place
+9: changes back to human
+10: sets what form comes next
+11: makes a hit reaction as long as the hit stun
+12: sets how long the opponent can not move: guarding and hit
+13: the same, only guarding
+14: the same, only hit
+15: looks at the opponent
+17: makes a box that hits, on a bone, with place and size
+18: sets the speed during an attack
+19: makes a box that hits between two bones
+24: marks which side the fighter turns to first
+26: tells all tasks something about the fighter
+27: takes beast gauge away over time
+28: tells if a box of a kind has hit
+29: fills the beast gauge
+30: tells how full the beast gauge is
+31: takes beast gauge away
+32: sets how wide the fighter is
+33: turns loose parts on or off
+34,35: distance to another fighter
+36: gets the beast gauge
+
+= 0x204108 | Script commands, group 0x34: what a fighter does in its move (243 commands, in three files)
+The function goes on in 0x206310 and 0x206B50. Times are in frames, turns in degrees of 4096 for a full circle.
+@0x204170: 0: a number / 256
+@0x2041A8: 1: a number / 32768
+@0x2041E0: 2: a number / 128
+@0x2042E8: 6: turns toward the opponent: how fast, up to where
+@0x204404: 7: goes on only for some forms: human, beast, strongest beast, own or opponent
+@0x2047F4: 8: waits: until it or the opponent is on the floor, for the end of the hit stun, for a hit
+@0x204914: 9: puts the fighter at a place
+@0x2050C4: 10: turns the fighter
+@0x205404: 11: takes the move of the opponent over, mirrored if theirs is
+@0x20545C: 12: sets a time: hit stun, floor, throw
+@0x2054DC: 13: does damage, in a throw
+@0x2055A4: 14: gets pushed: speed, direction, how much is left each frame
+@0x2056C4: 15: gets a number: direction, distance, move, time, own or of the opponent
+@0x20581C: 16: asks something, own or of the opponent: attack still comes, hits now, is over, in the air
+@0x205AA0: 17: goes on at one of several places at random
+@0x205AC4: 18: goes on somewhere else if a human fighter has no beast gauge left
+@0x205B00: 19: puts a move into the list of the combo
+@0x205B20: 20: moves: direction, speed, jump, how much faster each frame
+@0x205D90: 21: animation: mixing time, starts at a frame, waits for a frame, runs faster or slower
+@0x206128: 22: sets own times for the trail of an attack
+@0x2061A0: 23: plays a voice or a sound: 0 number, 1 hit, 2 sets the hit, 3 sets the swing, 4 its time, 5 step, 7 floor, 8 step twice, 9 body lands, 10 later, 11 voice
+
+= 0x206310 | Script commands, group 0x34, second file
+@0x2066B4: 24: shakes the camera, breaks the floor, tells the stage that somebody falls
+@0x206898: 25: turns the fighter invisible or visible, in a number of frames
+
+= 0x206B50 | Script commands, group 0x34, third file; starts in the middle of command 26
+Command 26 sets, clears or asks the marks of a fighter: +0x118, 0x11C, 0x120, 0x124, 0x128, 0x12C, 0x114, 0x130.
+@0x206D0C: 64: counts a hit for the combo of the opponent
+@0x206D38: 129: is the move mirrored
+@0x206D80: 192: is the opponent behind the fighter
+@0x206E04: 193: how high a fighter is, compared to a number
+@0x206EE8: 194: was the move before this one number N
+@0x206F08: 195: the same for the opponent
+@0x206F28: 224: does nothing, its function throws the result away
+@0x206F5C: 225: more damage for each hit of a throw, 1.3 times as much
+
+= 0x139940 | Health: sets both gauges for a round
+Longest health = fighter +0x4A4 x its scale (+0x28) / 200. The beast gauge is as long.
++0x4BC longest health, +0x4C0 health, +0x4C4 what the bar shows, +0x4C8, 0x4CC, 0x4D0 the same for the beast gauge.
+
+= 0x139C08 | Health: forgets all damage and sets both gauges
+
+= 0x139DA0 | Health: takes the damage of this frame (+0x4A8), once per frame
+A human fighter loses health, and the same amount goes into the beast gauge.
+The bars on the screen follow one point per frame.
+@0x139ED8: the controller shakes, more for more damage
+
+= 0x139C38 | Health: gets who has the gauges, for a pair it is the first one
+
+= 0x139C58 | Health: tells if the fighter, or the second one of a pair, is a beast
+
+= 0x139D50 | Health: gets the health, never less than 0
+
+= 0x139D78 | Health: gets the beast gauge, never less than 0
+
+= 0x139CF8 | Health: gets both longest gauges together
+
+= 0x139D08 | Health: gets both gauges together
+
+= 0x139CC8 | Health: tells if the beast gauge is gone for the round
+
+= 0x139C90 | Health: puts the beast gauge into the health, and the gauge is gone for the round
+
+= 0x13A318 | Health: tells if there is any beast gauge
+
+= 0x13A340 | Health: tells if the beast gauge is still in use
+
+= 0x13A648 | Health: gives health
+
+= 0x13A538 | Health: gives or takes beast gauge
+
+= 0x13A498 | Health: gives beast gauge that was saved up
+
+= 0x13A368 | Health: saves up beast gauge for the damage of an attack
+
+= 0x13A3E0 | Health: saves up beast gauge for the opponent
+
+= 0x13A450 | Health: saves up beast gauge, always the same amount
+
+= 0x13A5A8 | Health: saves up some beast gauge for a guarded attack
+
+= 0x13AD50 | Health: turns health into beast gauge
+
+= 0x13AC30 | Health: tells how full the beast gauge is: 0 empty, 1 some, 2 full
+
+= 0x13AE28 | Health: takes beast gauge away, not from the strongest beast
+
+= 0x13A778 | Health: does the damage of a throw and gives time on the floor
+
+= 0x13A848 | Health: does damage of a throw
+
+= 0x13A950 | Health: does the damage of an attack in a throw, with strength and defense of both
+
+= 0x13AA28 | Health: does a fixed damage
+
+= 0x13AA90 | Health: sets the damage of this frame
+
+= 0x13A700 | Health: makes damage smaller so that it does not knock out
+
+= 0x13ABB8 | Health: knocked out
+
+= 0x13A908 | Works out a number and does not use it. Does nothing
+
