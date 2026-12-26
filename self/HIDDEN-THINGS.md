@@ -129,6 +129,11 @@ She may need some of this as a partner too, like the scripts.
 Her second computer script (`chr/nag/0210.seq`) has notes in English. They give names to some moves:
 `236P(JumpUpper)`, `236K(MoveSkill)`, `214K(ChargeSpiralKick)`, `214B(CounterSword)`, `46B(SpireStorm)`, `66BB(UpperBlade)`.
 
+- The one for `214P` is **`214P(CounterFuck)`**. Yes, really. It is on the disc, but the game never shows it.
+- When she turns into a beast, the notes shout `BEAST CHANGE!` and `SUPER BEAST CHANGE!!`.
+- More of them: `BackKnocle Combo`, `AerialRave MaximamLevel`, `Me Damage and BEAST CHANGE`, `Enemy AttackAfter`, `Sit and LowAttack` and
+  `COUNTER ESCAPE Self Execute`.
+
 ### Yugo
 His second computer script (`chr/yug/0110.seq`) has notes in Japanese. The translations are ours.
 
@@ -145,10 +150,55 @@ His second computer script (`chr/yug/0110.seq`) has notes in Japanese. The trans
 - There are plans named after **Cronos and his penguin**. Cronos was cut from this game, so the script probably comes from an older
   Bloody Roar.
 
+### Notes between the translators
+The help texts of the training menu have notes in them that were clearly meant for the team, not for players:
+
+- `Please ensure that we use "escape" for throws only.`
+- `Change from Escape Ability to EVADE ABILITY`
+- `Set dummy's evade ability Change from escape to evade`
+
+Someone pasted them in together with the real texts, and nobody took them out. They are part of texts the menu
+uses, so the game probably shows them. We haven't looked.
+
+### The program panics
+Messages for when something goes wrong, with all the exclamation marks they come with:
+
+- `PRINTF OVER FLOW !!`
+- `STACK OVER !!`
+- `Wrong STACK !!`
+
+### Test menus that seem to be named after people
+The developers had a list of test menus. Five of them have names that fit people in the game's credits, and those five are listed right
+after each other there. So they are probably named after them, but nothing says so directly.
+
+| Name | What it opens | Name in the credits |
+|---|---|---|
+| `ISSHI` | nothing, it is empty | Jumpei Isshiki |
+| `SAHO` | a viewer for effects | Toshikazu Sahoda |
+| `FUMI` | the name entry of the rankings | Fumio Satoh. There is a `FUMIO MENU` too |
+| `TOMO` | nothing, it is empty | Tomonori Satoh |
+| `TAGA` | the memory card test | Yuki Tagawa |
+
+They can be opened with our mod `dev_menus_fixed`.
+
+- There is also a `<Milk Shake Debug Menu>`. "Milk shake" is in the name of one of Nagi's source files too (see below), so it may have been
+  someone's nickname.
+- The effect viewer calls blending `brend`, twice. The texts for looking at models have a `Framme`.
+- Near the texts of the `FUMIO MENU` is `SPEED : %fkm/h`. It shows a speed, probably of the cars or the train on a stage.
+
+### The memory card test
+- It has a button called `8MB CRASH DATA WRITE`. It seems to fill a card with broken data on purpose.
+- When the card is full, it says `This MemoryCard(PS2) is no free.`
+- It counts the space in `Craster Use` (clusters) and ends with `WriteenDataSize`.
+
+### The butt has a name
+Body parts have Japanese names in the program. Among the thighs and knees are `J_SIRIL` and `J_SIRIR`: left butt and right butt (*shiri*).
+
 ### Others
+- The texts for counting wins include `%u WIN  %u LOSES` and `%u WINS  %u LOSE`, so 1 win and 2 losses is `1 WIN  2 LOSES`.
 - An old version of **Xion's** script is on the disc (`chr/xio/_0000.seq`). It loads Shina's files, so he probably started as a copy of her.
 - All 11 stages call their effects `STG05 EFFECT`. The scripts were probably copied from stage 5.
-- The test script `tagawa_test` has `isshiki` written in it. Both look like names of people on the team. Another test script, `cmn/test.seq`, loads Yugo.
+- The test script `tagawa_test` has `isshiki` written in it. Both names are in the credits. Another test script, `cmn/test.seq`, loads Yugo.
 - One of Nagi's source files was called `t_nagi_milk_shake.c`, from July 30, 2003.
 
 ## Fighters
