@@ -21,16 +21,41 @@ The installer makes the game on your PC, from your disc.
 - Your own copy of Bloody Roar 4, **US version (SLUS-20795)**, as an `.iso`. Other versions do not work, because the
   translation and the mods are made for this exact one. The installer checks it.
 - About 3 GB of free space, and room for the compiler.
-- Microsoft's C++ compiler, which is free. To install it, open a terminal (right-click the Start button, then Terminal)
-  and run this. It is a download of several GB:
+- Microsoft's **C++ compiler** and **CMake**. Both are free and come together, see below. It is a download of several GB.
 
-      winget install -e --id Microsoft.VisualStudio.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+### Getting the compiler
 
-  Or [download it](https://aka.ms/vs/stable/vs_buildtools.exe) and tick "Desktop development with C++". If you have Visual
-  Studio already, tick the same in its installer.
+Pick **one** of these two. Both work the same for this; restart the PC afterwards.
 
-  Tested with Visual Studio Community 2026. The Build Tools and Visual Studio 2022 should work too, but nobody tried
-  them yet.
+**A. Visual Studio**, if you have it already or want the full program for writing code:
+
+1. No Visual Studio yet? Get the free **Community** version from
+   [visualstudio.microsoft.com](https://visualstudio.microsoft.com/downloads/) and start it.
+   Have it already? Open **Visual Studio Installer** from the Start menu and click **Modify** next to it.
+2. On the **Workloads** page, tick **Desktop development with C++**.
+3. In the list on the right, check that these are ticked:
+   - **MSVC ... C++ x64/x86 build tools** (the compiler)
+   - **Windows 11 SDK** (any version)
+   - **C++ CMake tools for Windows**
+4. Click **Install** or **Modify**, and wait until it is done.
+
+**B. Build Tools**, if you only want to make the game. It is smaller and has no code editor. The quick way: open a terminal
+(right-click the Start button, then Terminal) and run this. It picks everything needed by itself:
+
+    winget install -e --id Microsoft.VisualStudio.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+
+Or by hand:
+
+1. [Download the Build Tools](https://aka.ms/vs/stable/vs_buildtools.exe) and start it.
+2. Tick **Desktop development with C++**.
+3. On the right, check the same three things as in step 3 above.
+4. Click **Install**, and wait until it is done.
+
+If you have the Build Tools already, the `winget` command may not add what is missing. Open **Visual Studio Installer** and click
+**Modify** instead.
+
+It has to be version 2022 or newer. Tested with Visual Studio Community 2026; the Build Tools and Visual Studio 2022 should
+work too, but nobody tried them yet.
 
 Everything else is in this download.
 
@@ -38,7 +63,7 @@ Everything else is in this download.
 
 1. **Get this folder.** On GitHub, click **Code > Download ZIP**, then unpack it. Put it somewhere with a short path and no
    special letters, such as `C:\BR4`. The installer stops if the path is longer than 90 characters.
-2. **Install the C++ compiler**, if you don't have it: see [What you need](#what-you-need). Restart the PC after that.
+2. **Install the C++ compiler**, if you don't have it: see [Getting the compiler](#getting-the-compiler). Restart the PC after that.
 3. **Double-click `Install.cmd`** and choose your `.iso` in the window that opens. You can also drop the `.iso` onto
    `Install.cmd`. If Windows shows a blue warning, that is because the file comes from the internet: **More info > Run anyway**.
 4. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory. Slower PCs, or

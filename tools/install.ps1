@@ -70,7 +70,7 @@ function Find-Tools {
         $vs = & $vswhere -latest -products * -version '[17.0,' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1
     }
     if ($vs) { Say "C++ compiler: $vs" }
-    else { $missing += 'Microsoft''s free C++ compiler. README.md has the command that installs it, under "What you need". If you installed it just now, restart the PC first.' }
+    else { $missing += 'Microsoft''s free C++ compiler. README.md has the steps, under "Getting the compiler". If you installed it just now, restart the PC first.' }
 
     # Visual Studio brings a CMake that knows it, which another one may be too old for.
     $places = @(); if ($vs) { $places += "$vs\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" }
