@@ -153,8 +153,9 @@ after adding new files, steps 1, 7 and 8.
 2. **Put your `.iso` into this folder**, next to `Install.cmd`. It is found by itself there, whatever its name is.
 3. **Double-click `Install.cmd`**. If there is no `.iso` in the folder, or more than one, a window opens where you choose it.
    You can also drop an `.iso` from anywhere onto `Install.cmd`. If Windows shows a blue warning, that is because the file comes from the internet: **More info > Run anyway**.
-4. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory. Slower PCs, or
-   ones with less memory, need longer. The PC is busy during that time. Only downloading the compiler needs the internet, and that time comes on top.
+4. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory that had the compiler already, and
+   82 minutes in a virtual machine with 8 processors and 8 GB, with downloading the compiler. Slower PCs, or ones with less memory,
+   need longer. The PC is busy during that time. Only downloading the compiler needs the internet.
 5. **When it says "Ready"**, start the game with **`Play.cmd`**. The `.iso` is not needed anymore.
 
 ### What Install.cmd does
