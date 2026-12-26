@@ -122,10 +122,13 @@ If the PC gets too slow or runs out of memory while it builds, let it compile fe
 | Start, select | Enter, Tab |
 
 Controllers work as well. **F2** opens the settings: buttons for both players, the renderer (Vulkan, Direct3D 11,
-Direct3D 12, or one of two that draw on the processor) and the mods. **F1** opens a debugger that shows what the game does inside.
+Direct3D 12, or Software, which draws on the processor) and the mods. **F1** opens a debugger that shows what the game does inside.
 
 **Player 2 starts switched off.** Turn them on in **F2 > Controls** with `Player 2 controls on`. Each player has such a switch;
 when it is off, neither their keys nor their controller do anything in the game.
+
+**Is it slow?** The game starts with the Software renderer. Choose Vulkan or Direct3D in **F2 > Settings** to draw on the
+graphics card.
 
 **F2 > Settings** also has:
 
@@ -133,7 +136,13 @@ when it is off, neither their keys nor their controller do anything in the game.
 - **Resolution**: draws the game up to 8 times as wide and high. For Vulkan and Direct3D. Built-in graphics manage about 2x to 4x.
 - **Widescreen (16:9)**: shows more on the left and right. Health bars and menus get wider too.
 - **Anti-aliasing**: Smooth edges, FXAA, SMAA, SSAA (2x, 4x or 8x) or FSR 1 with a quality slider. Off by default.
+- **Window**: windowed or windowed fullscreen; **F11** switches. Fullscreen is a window without a border, so Alt+Tab works as usual.
+- **Window width and height**: type a size and press Enter.
 - **Only take input while the window is focused**: on by default.
+- **Reset to default**: puts everything on that page back, the renderer too.
+
+The window opens where you closed it, with the same size, also when it was maximized or fullscreen. If that screen is gone,
+it opens in the middle of the one you have.
 
 Saves are in `game\mc0`.
 

@@ -6,6 +6,7 @@
 #include "ps2_runtime_macros.h"
 #include "runtime/ps2_vu_thread.h"
 #include "modding_framework/ps2_mods.h"
+#include "runtime/ps2_window.h"
 #include "runtime/ps2_log_capture.h"
 #include "runtime/ps2_gamepad.h"
 #include "runtime/gs/gs_frontend.h"
@@ -928,7 +929,8 @@ bool PS2Runtime::initialize(const char *title)
         // PS2X_WINDOW_MINIMIZED=1 (scripted test runs): start minimized without taking the focus.
         const char *minimizedSetting = std::getenv("PS2X_WINDOW_MINIMIZED");
         const bool startMinimized = minimizedSetting && *minimizedSetting && std::strcmp(minimizedSetting, "0") != 0;
-        SetConfigFlags(FLAG_WINDOW_RESIZABLE | (startMinimized ? (FLAG_WINDOW_HIDDEN | FLAG_WINDOW_ALWAYS_RUN) : 0u));
+        // Hidden until the settings are read, which say where it goes. "Always run": otherwise it cannot be closed while minimized.
+        SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_HIDDEN | FLAG_WINDOW_ALWAYS_RUN);
         InitWindow(HOST_WINDOW_WIDTH, HOST_WINDOW_HEIGHT, title);
         if (startMinimized)
             ps2x_vk::showMinimizedWithoutFocus(GetWindowHandle());
@@ -942,6 +944,10 @@ bool PS2Runtime::initialize(const char *title)
             m_debugUiInitCallback(*this, m_debugUiUserData);
             m_debugUiInitialized = true;
         }
+#if !defined(PLATFORM_VITA)
+        if (!startMinimized)
+            ClearWindowState(FLAG_WINDOW_HIDDEN);
+#endif
 
         return true;
     }
@@ -2748,7 +2754,8 @@ void PS2Runtime::run()
     uint64_t tick = 0;
     // Resolution and widescreen (F2 menu).
     const bool isBr4 = ps2_game_br4::matches(getIoPaths().elfPath.filename().string());
-    bool wideWindow = false;
+    // A window put back where it was has its shape already.
+    bool wideWindow = isBr4 && ps2_picture::widescreen() && ps2_window::g_keptSize;
     int settledHeight = 0, movingHeight = 0; // of the picture in the window; settled once it stays the same for a while
     double movedAt = 0.0;
     int windowRate = ps2_speed::kNormal; // what SetTargetFPS was last given
@@ -2813,7 +2820,7 @@ void PS2Runtime::run()
             // A window that is not maximized gets the new shape, if that fits on the screen.
             wideWindow = wide;
             const int height = GetScreenHeight(), width = height * (wide ? 16 : 10) / (wide ? 9 : 7);
-            if (!IsWindowMaximized() && !IsWindowMinimized() && !IsWindowFullscreen() && width <= GetMonitorWidth(GetCurrentMonitor()))
+            if (!IsWindowMaximized() && !IsWindowMinimized() && ps2_window::mode() == ps2_window::Windowed && width <= GetMonitorWidth(GetCurrentMonitor()))
                 SetWindowSize(width, height);
         }
         const float pictureShape = wide ? 16.0f / 9.0f
@@ -2844,7 +2851,12 @@ void PS2Runtime::run()
             (screenHeight - dstHeight) * 0.5f,
             dstWidth,
             dstHeight};
-        const Rectangle shownRect{0.0f, 0.0f, static_cast<float>(shownWidth), static_cast<float>(shownHeight)};
+        Rectangle shownRect{0.0f, 0.0f, static_cast<float>(shownWidth), static_cast<float>(shownHeight)};
+        // Past the picture the texture may still have an older, bigger one; made larger, its edge would show.
+        if (shownTex.width > static_cast<int>(shownWidth) && dstWidth > shownRect.width)
+            shownRect.width -= 0.5f;
+        if (shownTex.height > static_cast<int>(shownHeight) && dstHeight > shownRect.height)
+            shownRect.height -= 0.5f;
         DrawTexturePro(shownTex, shownRect, dstRect, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
         {
             // PS2X_SHOT_REQUEST=<file> (scripted test runs): when that file appears, save the game's picture

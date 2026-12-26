@@ -230,6 +230,7 @@ int main(int argc, char *argv[])
             [](PS2Runtime &rt, void *userData)
             {
                 (void)rt;
+                static_cast<Ui *>(userData)->menu.shutdown();
                 static_cast<Ui *>(userData)->debugPanel.shutdown();
             },
             &ui);

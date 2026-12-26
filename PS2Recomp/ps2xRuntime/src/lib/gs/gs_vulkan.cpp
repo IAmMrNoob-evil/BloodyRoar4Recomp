@@ -787,6 +787,16 @@ namespace ps2x_vk
     }
 #endif
 
+    void showMaximized(void *nativeWindow)
+    {
+#if defined(_WIN32)
+        if (nativeWindow)
+            ShowWindow(static_cast<HWND>(nativeWindow), SW_SHOWMAXIMIZED);
+#else
+        (void)nativeWindow;
+#endif
+    }
+
     void showMinimizedWithoutFocus(void *nativeWindow)
     {
 #if defined(_WIN32)
@@ -881,7 +891,7 @@ namespace ps2x_vk
     {
         std::ifstream in(settingsPath());
         std::string line;
-        int renderer = kCpu;
+        int renderer = kDefault;
         while (std::getline(in, line))
         {
             if (!line.empty() && line.back() == '\r')
@@ -890,7 +900,7 @@ namespace ps2x_vk
             {
                 const std::string value = line.substr(9);
                 renderer = value == "vulkan" ? kVulkan : value == "dx11" ? kD3D11 : value == "dx12" ? kD3D12
-                           : value == "pcsx2_software" ? kSoftware : kCpu;
+                           : value == "software" ? kCpu : value == "pcsx2_software" ? kSoftware : kDefault;
             }
         }
         return renderer;

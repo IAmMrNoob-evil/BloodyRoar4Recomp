@@ -257,6 +257,12 @@ namespace ps2_antialiasing
         s_reload = true;
     }
 
+    void reset()
+    {
+        methods() = makeMethods();
+        choose("");
+    }
+
     float Setting::amount() const
     {
         if (steps.empty())

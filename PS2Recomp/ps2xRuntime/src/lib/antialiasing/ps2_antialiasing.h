@@ -35,6 +35,7 @@ namespace ps2_antialiasing
     // "" is off.
     void choose(const std::string &id);
     const std::string &chosen();
+    void reset(); // off, and every method's settings as they were made
 
     // How big the game has to be drawn for the chosen method; see ps2x_gsbridge::SetOutput. resolution: what the player
     // set, shownHeight: how high the picture is in the window.

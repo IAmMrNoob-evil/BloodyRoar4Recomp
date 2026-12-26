@@ -25,6 +25,7 @@ namespace ps2x_vk
     constexpr int kD3D11 = 2;
     constexpr int kD3D12 = 3;
     constexpr int kSoftware = 4;
+    constexpr int kDefault = kSoftware; // when none was chosen yet, and what "Reset to default" switches to
     const char *rendererName(int renderer);
 
     // Reads "renderer=" from the settings file the F2 menu writes.
@@ -62,6 +63,7 @@ namespace ps2x_vk
 
     // Shows a hidden window minimized, without activating it (Windows; elsewhere does nothing).
     void showMinimizedWithoutFocus(void *nativeWindow);
+    void showMaximized(void *nativeWindow);
 
     // Speed log (PS2X_PERF_LOG=1): one summary of where the time went, per report period.
     bool perfLogEnabled();

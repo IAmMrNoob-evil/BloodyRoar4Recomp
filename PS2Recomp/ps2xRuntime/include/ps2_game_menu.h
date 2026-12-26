@@ -15,12 +15,16 @@ public:
     void beginFrame();
     void draw(PS2Runtime &runtime);
     void endFrame();
+    void shutdown(); // while the window still exists
 
 private:
+    void keepWindowPlace(bool now);
     void load();
     void save();
     void drawControls();
     void drawSettings();
+    void resetSettings(); // the Settings tab
+    void useRenderer(int renderer);
     bool readSetting(const std::string &name, const std::string &value); // one line of the settings file
     void drawPicture();
     void drawAntialiasing();

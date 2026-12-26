@@ -7,6 +7,7 @@
 #include "runtime/ps2_speed.h"
 #include "runtime/ps2_picture.h"
 #include "runtime/ps2_input_script.h"
+#include "runtime/ps2_window.h"
 #include "runtime/gs/gs_vulkan.h"
 #include "runtime/ps2_vu_thread.h"
 #include "modding_framework/ps2_mods.h"
@@ -186,6 +187,7 @@ namespace
 
     constexpr int kMenuKey = KEY_F2;
     constexpr int kDebuggerKey = KEY_F1;
+    constexpr int kFullscreenKey = KEY_F11;
 
     bool readNumber(const std::string &text, int &value)
     {
@@ -247,9 +249,13 @@ namespace
     {
         const char *id;
         const char *label;
+        bool inMenu = true;
     };
     constexpr Renderer kRenderers[] = {
-        {"software", "PS2Recomp software"},
+        // PS2Recomp's own renderer is not offered in the menu; to have it there, take out the "false". It still works
+        // with renderer=software in ps2x_settings.ini, and draws when the chosen renderer cannot start.
+        // Note: it hasn't really been improved upon, so expect worse performance than with the others.
+        {"software", "PS2Recomp software", false},
         {"vulkan", "Vulkan (PCSX2)"},
         {"dx11", "Direct3D 11 (PCSX2)"},
         {"dx12", "Direct3D 12 (PCSX2)"},
@@ -271,7 +277,28 @@ void PS2GameMenu::initialize()
     ps2_vu_thread::setEnabled(true); // the game's default; the settings file may switch it off
     ps2_mods::setDrawApi(&mod_draw::kApi);
     load();
+    if (!std::getenv("PS2X_WINDOW_MINIMIZED"))
+        ps2_window::g_keptSize = ps2_window::restore();
 }
+
+// Saves where the window is once it has stayed there for a second, or right away.
+void PS2GameMenu::keepWindowPlace(bool now)
+{
+    // A scripted test run leaves the settings file as it is.
+    static const bool scripted = std::getenv("PS2X_INPUT_SCRIPT") || std::getenv("PS2X_WINDOW_MINIMIZED");
+    static ps2_window::Place saved = ps2_window::place(), last = saved;
+    static double changedAt = 0.0;
+    ps2_window::follow(now);
+    const ps2_window::Place &place = ps2_window::place();
+    if (place != last)
+        last = place, changedAt = GetTime();
+    if (scripted || place == saved || (!now && GetTime() - changedAt < 1.0))
+        return;
+    saved = place;
+    save();
+}
+
+void PS2GameMenu::shutdown() { keepWindowPlace(true); }
 
 void PS2GameMenu::load()
 {
@@ -299,6 +326,8 @@ bool PS2GameMenu::readSetting(const std::string &name, const std::string &value)
             m_showVps = value != "0";
         else if (name == "focus_only")
             m_focusOnly = value != "0";
+        else if (name == "window_place")
+            return ps2_window::read(value, ps2_window::place());
         else if (name == "p1_enabled")
             ps2InputConfig(0).setEnabled(value != "0");
         else if (name == "p2_enabled")
@@ -357,6 +386,7 @@ void PS2GameMenu::save()
     out << "show_speed=" << (m_showSpeed ? 1 : 0) << '\n'
         << "show_vps=" << (m_showVps ? 1 : 0) << '\n'
         << "focus_only=" << (m_focusOnly ? 1 : 0) << '\n'
+        << "window_place=" << ps2_window::write(ps2_window::place()) << '\n'
         << "p1_enabled=" << (ps2InputConfig(0).enabled() ? 1 : 0) << '\n'
         << "p2_enabled=" << (ps2InputConfig(1).enabled() ? 1 : 0) << '\n'
         << "vps_unlocked=" << (m_vpsUnlocked ? 1 : 0) << '\n'
@@ -557,7 +587,7 @@ void PS2GameMenu::captureBinding()
     else
     {
         for (int key = KEY_SPACE; key <= KEY_KB_MENU && code == 0; ++key)
-            if (key != kMenuKey && key != kDebuggerKey && IsKeyPressed(key))
+            if (key != kMenuKey && key != kDebuggerKey && key != kFullscreenKey && IsKeyPressed(key))
                 code = key;
     }
     if (code == 0)
@@ -676,6 +706,23 @@ void PS2GameMenu::drawAntialiasing()
     }
 }
 
+// Switches at once; the PS2's video memory moves to the new renderer.
+void PS2GameMenu::useRenderer(int renderer)
+{
+    std::string error;
+    if (ps2x_vk::switchTo(s_runtime->gs(), &s_runtime->memory().gs(), renderer, &error))
+    {
+        m_renderer = renderer;
+        m_message = std::string("Now drawing with ") + kRenderers[renderer].label + ".";
+        save();
+    }
+    else
+    {
+        m_message = std::string(ps2x_vk::rendererName(renderer)) + " could not start: " + error;
+        m_renderer = ps2x_vk::activeRenderer();
+    }
+}
+
 void PS2GameMenu::drawSettings()
 {
     if (ImGui::Checkbox("Show FPS", &m_showSpeed))
@@ -697,21 +744,9 @@ void PS2GameMenu::drawSettings()
     {
         for (int i = 0; i < IM_ARRAYSIZE(kRenderers); ++i)
         {
-            if (ImGui::Selectable(kRenderers[i].label, i == m_renderer) && i != m_renderer && s_runtime)
+            if (kRenderers[i].inMenu && ImGui::Selectable(kRenderers[i].label, i == m_renderer) && i != m_renderer && s_runtime)
             {
-                // Switches at once; the PS2's video memory moves to the new renderer.
-                std::string error;
-                if (ps2x_vk::switchTo(s_runtime->gs(), &s_runtime->memory().gs(), i, &error))
-                {
-                    m_renderer = i;
-                    m_message = std::string("Now drawing with ") + kRenderers[i].label + ".";
-                    save();
-                }
-                else
-                {
-                    m_message = std::string(ps2x_vk::rendererName(i)) + " could not start: " + error;
-                    m_renderer = ps2x_vk::activeRenderer();
-                }
+                useRenderer(i);
             }
         }
         ImGui::EndCombo();
@@ -727,11 +762,58 @@ void PS2GameMenu::drawSettings()
     }
     ImGui::TextDisabled("The PS2's 3D maths chip works next to the game instead of in turn with it.");
     ImGui::Spacing();
+    static constexpr std::pair<int, const char *> kModes[] = {
+        {ps2_window::Windowed, "Windowed"}, {ps2_window::WindowedFullscreen, "Windowed fullscreen"}};
+    const int mode = ps2_window::mode();
+    const char *modeName = "";
+    for (const auto &[id, label] : kModes)
+        if (id == mode)
+            modeName = label;
+    if (ImGui::BeginCombo("Window (F11)", modeName))
+    {
+        for (const auto &[id, label] : kModes)
+            if (ImGui::Selectable(label, id == mode))
+                ps2_window::setMode(id);
+        ImGui::EndCombo();
+    }
+    static int s_size[2] = {};
+    static bool s_typing = false; // keep what is being typed
+    if (!s_typing)
+        s_size[0] = GetScreenWidth(), s_size[1] = GetScreenHeight();
+    ImGui::SetNextItemWidth(160.0f);
+    ImGui::InputInt2("Window width and height", s_size);
+    s_typing = ImGui::IsItemActive();
+    if (ImGui::IsItemDeactivatedAfterEdit())
+        ps2_window::resize(s_size[0], s_size[1]);
     if (ImGui::Checkbox("Only take input while the window is focused", &m_focusOnly))
         save();
     ImGui::TextDisabled("Off: the controller also works while you are in another window.");
     if (!m_message.empty())
         ImGui::TextWrapped("%s", m_message.c_str());
+    ImGui::Separator();
+    if (ImGui::Button("Reset to default"))
+        resetSettings();
+    ImGui::SameLine();
+    ImGui::TextDisabled("Everything on this page.");
+}
+
+void PS2GameMenu::resetSettings()
+{
+    m_showSpeed = true;
+    m_showVps = false;
+    m_vpsUnlocked = false;
+    m_vps = ps2_speed::kNormal;
+    m_focusOnly = true;
+    applySpeed();
+    ps2_picture::setResolution(1);
+    ps2_picture::setWidescreen(false);
+    ps2_antialiasing::reset();
+    ps2_vu_thread::setEnabled(true);
+    ps2_window::resize(ps2_window::kWidth, ps2_window::kHeight);
+    m_message = "The settings are back to the defaults.";
+    if (s_runtime && m_renderer != ps2x_vk::kDefault)
+        useRenderer(ps2x_vk::kDefault);
+    save();
 }
 
 void PS2GameMenu::draw(PS2Runtime &runtime)
@@ -760,15 +842,22 @@ void PS2GameMenu::draw(PS2Runtime &runtime)
     // Mods' overlays first, so the menu is drawn over them.
     ps2_mods::drawOverlays();
 
+    if (IsKeyPressed(kFullscreenKey) && m_captureButton < 0)
+        ps2_window::setMode(ps2_window::mode() == ps2_window::Windowed ? ps2_window::WindowedFullscreen : ps2_window::Windowed);
+    keepWindowPlace(false);
     if (IsKeyPressed(kMenuKey))
         m_visible = !m_visible;
     const bool escapeCloses = m_captureButton < 0;
     if (m_visible)
     {
         const ImGuiViewport *view = ImGui::GetMainViewport();
-        ImGui::SetNextWindowPos(view->GetWorkCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-        ImGui::SetNextWindowSize(ImVec2(std::min(600.0f, view->WorkSize.x - 20.0f), std::min(520.0f, view->WorkSize.y - 20.0f)),
-                                 ImGuiCond_Appearing);
+        // In the middle when it opens, and again when the game's window got another size, so that it is never cut off.
+        static ImVec2 s_room;
+        const bool resized = s_room.x != view->WorkSize.x || s_room.y != view->WorkSize.y;
+        s_room = view->WorkSize;
+        const ImGuiCond when = resized ? ImGuiCond_Always : ImGuiCond_Appearing;
+        ImGui::SetNextWindowPos(view->GetWorkCenter(), when, ImVec2(0.5f, 0.5f));
+        ImGui::SetNextWindowSize(ImVec2(std::min(600.0f, view->WorkSize.x - 20.0f), std::min(520.0f, view->WorkSize.y - 20.0f)), when);
         if (ImGui::Begin("Menu (F2)", &m_visible, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoSavedSettings))
         {
             if (ImGui::BeginTabBar("menu-tabs"))
