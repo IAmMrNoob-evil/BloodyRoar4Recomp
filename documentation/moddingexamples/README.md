@@ -18,7 +18,7 @@ Mods with code need the same C++ compiler as the installer. Mods without code ar
 | `own_character` | Add a [character](../moddingapi/characters.md) with its own costume, name, health, special move and combo | 24 |
 | `five_hits` | Hit five times in a row, in three ways: an attack of your own, one of the game's, and a string | 51 |
 | `freecam` | Fly the camera around in a fight, with the keyboard, mouse and controller | 121 |
-| `more_memory` | Give the game more memory than a PS2 has, with a slider and a box | 47 |
+| `more_memory` | Give the game more memory than a PS2 has, with a slider and a reset button | 34 |
 | `match_info` | Read the round, timer, health and beast gauge | 102 |
 | `screen_info` | Find out which screen the game is on | 68 |
 | `hud_layout` | Move, resize and hide parts of the fight HUD, with settings in the F2 menu | 94 |
@@ -29,11 +29,13 @@ Mods with code need the same C++ compiler as the installer. Mods without code ar
 | `sidekick` | Give player 1 a second fighter who fights along, with settings | 27 |
 | `weak_walls` | Change what a wall takes, in the middle of a hit | 19 |
 | `game_mcp` | Let an AI like Claude Code see and play the game, see [its page](../moddingapi/mcp.md) | 837 |
+| `game_font` | Write with the game's own letters during a fight | 15 |
+| `old_select` | Start the plain fighter select that the game's makers left in but nothing uses. Raw: it may hang | 85 |
 | `dev_menus` | Open the test menus that the game's makers left in | 87 |
 | `dev_menus_fixed` | Repair them from outside while the game runs | 447 |
 
-All of them use the objects of the [modding API](../moddingapi/README.md). `qol_mod`, `secret_fighters`, `session_recorder`
-and `dev_menus_fixed` are in `mods` already.
+All of them use the objects of the [modding API](../moddingapi/README.md). `qol_mod`, `secret_fighters`, `session_recorder`,
+`dev_menus_fixed`, `freecam` and `more_memory` are in `mods` already.
 
 ## Your own mod
 
