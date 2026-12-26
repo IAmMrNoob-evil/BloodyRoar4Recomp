@@ -506,13 +506,14 @@ static PS2_ALWAYS_INLINE void Ps2FastWrite64(uint8_t *rdram, uint32_t addr, uint
     std::memcpy(rdram + offset, &value, sizeof(value));
 }
 
+// LQ and SQ ignore the low 4 bits of the address: 40 means the 16 bytes at 32. Sony's copy code relies on it.
+// (From PS2Recomp #400.) So these can never run past the end of main RAM and need no check for that.
+constexpr uint32_t PS2_RAM_QUAD_MASK = PS2_RAM_MASK & ~15u;
+static_assert(PS2_RAM_SIZE % 16u == 0u);
+
 static PS2_ALWAYS_INLINE __m128i Ps2FastRead128(const uint8_t *rdram, uint32_t addr)
 {
-    const uint32_t offset = addr & PS2_RAM_MASK;
-    if (!Ps2FastRangeIsContiguous(offset, sizeof(__m128i))) [[unlikely]]
-    {
-        return Ps2WrappedRead<__m128i>(rdram, offset);
-    }
+    const uint32_t offset = addr & PS2_RAM_QUAD_MASK;
     __m128i value;
     std::memcpy(&value, rdram + offset, sizeof(value));
     return value;
@@ -520,12 +521,7 @@ static PS2_ALWAYS_INLINE __m128i Ps2FastRead128(const uint8_t *rdram, uint32_t a
 
 static PS2_ALWAYS_INLINE void Ps2FastWrite128(uint8_t *rdram, uint32_t addr, __m128i value)
 {
-    const uint32_t offset = addr & PS2_RAM_MASK;
-    if (!Ps2FastRangeIsContiguous(offset, sizeof(__m128i))) [[unlikely]]
-    {
-        Ps2WrappedWrite<__m128i>(rdram, offset, value);
-        return;
-    }
+    const uint32_t offset = addr & PS2_RAM_QUAD_MASK;
     std::memcpy(rdram + offset, &value, sizeof(value));
 }
 
@@ -722,8 +718,8 @@ PS2_NOINLINE void Ps2SlowStore128(Runtime *runtime, uint8_t *rdram, R5900Context
 template <typename Runtime>
 PS2_ALWAYS_INLINE __m128i Ps2Load128(Runtime *runtime, uint8_t *rdram, R5900Context *ctx, uint32_t addr)
 {
-    const uint32_t offset = addr & PS2_RAM_MASK;
-    if (Ps2IsPlainRamAddress(addr) && Ps2FastRangeIsContiguous(offset, sizeof(__m128i))) [[likely]]
+    const uint32_t offset = addr & PS2_RAM_QUAD_MASK;
+    if (Ps2IsPlainRamAddress(addr)) [[likely]]
     {
         __m128i value;
         std::memcpy(&value, rdram + offset, sizeof(value));
@@ -735,8 +731,8 @@ PS2_ALWAYS_INLINE __m128i Ps2Load128(Runtime *runtime, uint8_t *rdram, R5900Cont
 template <typename Runtime>
 PS2_ALWAYS_INLINE void Ps2Store128(Runtime *runtime, uint8_t *rdram, R5900Context *ctx, uint32_t addr, __m128i value)
 {
-    const uint32_t offset = addr & PS2_RAM_MASK;
-    if (Ps2IsPlainRamAddress(addr) && Ps2FastRangeIsContiguous(offset, sizeof(__m128i))) [[likely]]
+    const uint32_t offset = addr & PS2_RAM_QUAD_MASK;
+    if (Ps2IsPlainRamAddress(addr)) [[likely]]
     {
         std::memcpy(rdram + offset, &value, sizeof(value));
         return;

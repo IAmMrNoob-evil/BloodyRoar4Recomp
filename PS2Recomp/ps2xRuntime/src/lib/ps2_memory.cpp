@@ -1154,10 +1154,7 @@ uint64_t PS2Memory::read64(uint32_t address)
 __m128i PS2Memory::read128(uint32_t address)
 {
     ps2_vu_thread::syncForAddress(address);
-    if (address & 15)
-    {
-        throw std::runtime_error("Unaligned 128-bit read at address: 0x" + std::to_string(address));
-    }
+    address &= ~15u; // LQ ignores the low 4 bits of the address
 
     const bool scratch = isScratchpad(address);
     uint32_t physAddr = translateAddress(address);
@@ -1397,10 +1394,7 @@ void PS2Memory::write64(uint32_t address, uint64_t value)
 void PS2Memory::write128(uint32_t address, __m128i value)
 {
     ps2_vu_thread::syncForAddress(address);
-    if (address & 15)
-    {
-        throw std::runtime_error("Unaligned 128-bit write at address: 0x" + std::to_string(address));
-    }
+    address &= ~15u; // SQ ignores the low 4 bits of the address
 
     const bool scratch = isScratchpad(address);
     uint32_t physAddr = translateAddress(address);

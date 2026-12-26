@@ -301,6 +301,22 @@ scripts) and `select_pictures.py` (the pictures of character select). They need 
 It is based on PS2Recomp `a25c97a` and PCSX2 `13d12a0`. PS2Recomp's parts for Android and PS Vita, its Studio,
 its analyzer and its tests are left out; get them from its own repository if you want them.
 
+### Merged from newer versions of PS2Recomp
+
+PS2Recomp was last checked on December 26, 2026, up to `d21b8ac`. One of its five new changes since `a25c97a` is in here:
+
+| Change | What it does |
+|---|---|
+| [Reads and writes of 16 bytes](https://github.com/ran-j/PS2Recomp/pull/400) by LeandroSSB | They now start at a multiple of 16, like on a real PS2. We put it into our own faster memory code too |
+
+No problems so far: all tests pass, and a fight between Nagi and Xion on stage 1 has the same speed, picture and sound as before.
+Career mode, the story scenes and the other fighters have not been tried with it yet.
+
+The other four are left out. [One](https://github.com/ran-j/PS2Recomp/pull/448) changes the timing of the sound and disc processor, and
+the sound works well as it is. The rest ([1](https://github.com/ran-j/PS2Recomp/pull/455),
+[2](https://github.com/ran-j/PS2Recomp/pull/461), [3](https://github.com/ran-j/PS2Recomp/pull/489)) are for things this game does not
+seem to use.
+
 The installer adds `game`, `logs`, `recomp\work`, `PS2Recomp\out` and `PS2Recomp\ps2xRuntime\src\runner`.
 
 ## License and credits

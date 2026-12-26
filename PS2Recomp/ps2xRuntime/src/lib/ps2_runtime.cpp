@@ -2365,8 +2365,9 @@ uint64_t PS2Runtime::Load64(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr)
 
 __m128i PS2Runtime::Load128(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr)
 {
-    // Aligned scratchpad accesses skip the checks for hardware and VU memory.
-    if ((vaddr - PS2_SCRATCHPAD_BASE) < PS2_SCRATCHPAD_SIZE && (vaddr & 15u) == 0u)
+    vaddr &= ~15u; // LQ ignores the low 4 bits of the address
+    // Scratchpad accesses skip the checks for hardware and VU memory.
+    if ((vaddr - PS2_SCRATCHPAD_BASE) < PS2_SCRATCHPAD_SIZE)
     {
         __m128i value;
         std::memcpy(&value, m_memory.getScratchpad() + (vaddr - PS2_SCRATCHPAD_BASE), sizeof(value));
@@ -2459,8 +2460,9 @@ void PS2Runtime::Store64(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint
 
 void PS2Runtime::Store128(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, __m128i value)
 {
-    // Aligned scratchpad accesses skip the checks for hardware and VU memory.
-    if ((vaddr - PS2_SCRATCHPAD_BASE) < PS2_SCRATCHPAD_SIZE && (vaddr & 15u) == 0u)
+    vaddr &= ~15u; // SQ ignores the low 4 bits of the address
+    // Scratchpad accesses skip the checks for hardware and VU memory.
+    if ((vaddr - PS2_SCRATCHPAD_BASE) < PS2_SCRATCHPAD_SIZE)
     {
         std::memcpy(m_memory.getScratchpad() + (vaddr - PS2_SCRATCHPAD_BASE), &value, sizeof(value));
         return;
