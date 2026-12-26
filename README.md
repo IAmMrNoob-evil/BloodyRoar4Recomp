@@ -17,15 +17,29 @@ The installer makes the game on your PC, from your disc.
 
 ## What you need
 
+> **`Install.cmd` can do all of this for you.** Have your `.iso` of the game ready and run it: it checks what is missing and asks
+> whether to download and install it. If you say no, it shows you where the steps are to do it by hand. The guide below has them all,
+> also how to build the game without `Install.cmd`:
+
+<details>
+<summary><b>Installation guide</b></summary>
+
 - Windows 10 or 11, 64-bit, and a graphics card with Vulkan or Direct3D 11/12.
 - Your own copy of Bloody Roar 4, **US version (SLUS-20795)**, as an `.iso`. Other versions do not work, because the
   translation and the mods are made for this exact one. The installer checks it.
 - About 3 GB of free space, and room for the compiler.
-- Microsoft's **C++ compiler** and **CMake**. Both are free and come together, see below. It is a download of several GB.
+- Microsoft's **C++ compiler** and **CMake**. **You can ignore this one:** `Install.cmd` checks if you have them, and if not,
+  it asks whether to download and install them for you. They are free, and the download is several GB. If you say no, you
+  need to install them yourself, see below.
 
 ### Getting the compiler
 
-Pick **one** of these two. Both work the same for this; restart the PC afterwards.
+**The easy way: let `Install.cmd` do it.** When the compiler is missing, it asks whether to download it. Type `Y`, allow it when
+Windows asks for permission, and wait for Microsoft's installer. Then it goes on by itself. This installs Microsoft's Build Tools,
+and by saying yes you accept [Microsoft's license terms](https://visualstudio.microsoft.com/license-terms/). If it says that
+Windows has to restart, restart the PC and run `Install.cmd` again.
+
+**To do it yourself**, pick **one** of these two. Both work the same for this; restart the PC afterwards.
 
 **A. Visual Studio**, if you have it already or want the full program for writing code:
 
@@ -55,19 +69,93 @@ If you have the Build Tools already, the `winget` command may not add what is mi
 **Modify** instead.
 
 It has to be version 2022 or newer. Tested with Visual Studio Community 2026; the Build Tools and Visual Studio 2022 should
-work too, but nobody tried them yet.
+work too, but nobody tried them yet. The download by `Install.cmd` is new and was not tried on a PC without the compiler yet.
 
 Everything else is in this download.
+
+### Building it by hand
+
+`Install.cmd` does all of these steps by itself. This is for doing them yourself, or for seeing what it does. Get this folder first
+and put it in a place like `C:\BR4` (step 1 under [Installing](#installing)).
+
+**1. Open the right terminal.** In the Start menu, search for **Developer PowerShell for VS** and open it. It comes with the compiler,
+and it knows where CMake is. Go to this folder and check that CMake answers; it has to be 3.21 or newer:
+
+    cd C:\BR4
+    cmake --version
+
+Then run these lines, which let it compile many files at the same time. Without them the build takes hours. Use one file for every
+2.5 GB of memory you have, but not more than your processor has threads. This is for 8:
+
+    $env:UseMultiToolTask = "true"
+    $env:EnforceProcessCountAcrossBuilds = "true"
+    $env:MSBUILDDISABLENODEREUSE = "1"
+    $env:CL_MPCount = "8"
+
+They only count for this window, so do all the steps in it. If you use another number, change it in steps 4 and 8 too.
+
+**2. Copy the game's files.** Double-click your `.iso` to open it as a drive. Make a folder `game` in here and copy everything from that
+drive into it, so that there is a `game\SLUS_207.95`. The first line makes the copies writable, the second checks that it is the
+right version:
+
+    attrib -r game\* /s
+    (Get-FileHash game\SLUS_207.95).Hash -eq "6D998E509AA036D8A6B20DC8EDF7A32F499103E45EDDD52626400A6FD155C2CD"
+
+It has to say `True`. If it says `False`, stop here: the rest does not work with another version.
+
+**3. Set up the project with CMake.** This finds the compiler and writes the project files to `PS2Recomp\out\build`. Warnings are
+fine, as long as it ends with `Build files have been written to`:
+
+    mkdir PS2Recomp\ps2xRuntime\src\runner -Force
+    cmake -S PS2Recomp -B PS2Recomp\out\build -A x64 -DPS2X_BUILD_STUDIO=OFF -DPS2X_BUILD_TEST=OFF -DPS2X_BUILD_ANALYZER=OFF
+
+**4. Build the recompiler**, the program that translates PS2 code:
+
+    cmake --build PS2Recomp\out\build --config Release --target ps2_recomp --parallel 8
+
+**5. Translate the game to C++.** It runs in a folder of its own, `recomp\work`:
+
+    mkdir recomp\work\output -Force
+    copy recomp\config.toml, recomp\map.csv, game\SLUS_207.95 recomp\work
+    cd recomp\work
+    ..\..\PS2Recomp\out\build\ps2xRecomp\Release\ps2_recomp.exe config.toml
+    cd ..\..
+
+**6. Put the translated code into the project:**
+
+    copy recomp\work\output\*.cpp, recomp\zz_bloody_roar4_overrides.cpp PS2Recomp\ps2xRuntime\src\runner
+    copy recomp\work\output\*.h PS2Recomp\ps2xRuntime\include
+
+**7. Run CMake again**, so that it sees the about 4,860 new files:
+
+    cmake -S PS2Recomp -B PS2Recomp\out\build
+
+**8. Build the game.** This is the long part:
+
+    cmake --build PS2Recomp\out\build --config Release --target ps2EntryRunner --parallel 8
+
+**9. Switch the mods off.** Without this, all of them are on at the first start. Only do it the first time, because it resets your choice:
+
+    dir mods -Directory | % { "$($_.Name)=0" } | Set-Content mods\mods.ini
+
+**10. Start it** with `Play.cmd`. The game is `PS2Recomp\out\build\ps2xRuntime\Release\ps2EntryRunner.exe`. Turn mods on or off in
+**F2 > Mods**.
+
+If a step shows an error, fix that first and run the same step again. After changing the code in `PS2Recomp`, only steps 1 and 8 are needed;
+after adding new files, steps 1, 7 and 8.
+
+</details>
 
 ## Installing
 
 1. **Get this folder.** On GitHub, click **Code > Download ZIP**, then unpack it. Put it somewhere with a short path and no
    special letters, such as `C:\BR4`. The installer stops if the path is longer than 90 characters.
-2. **Install the C++ compiler**, if you don't have it: see [Getting the compiler](#getting-the-compiler). Restart the PC after that.
+2. **The C++ compiler**: nothing to do now. If you don't have it, `Install.cmd` offers to download it. To install it
+   yourself first, see [Getting the compiler](#getting-the-compiler).
 3. **Double-click `Install.cmd`** and choose your `.iso` in the window that opens. You can also drop the `.iso` onto
    `Install.cmd`. If Windows shows a blue warning, that is because the file comes from the internet: **More info > Run anyway**.
 4. **Wait.** It took 24 minutes on a laptop processor with 16 threads (Ryzen 7 5700U) and 32 GB of memory. Slower PCs, or
-   ones with less memory, need longer. The PC is busy during that time. It does not need the internet.
+   ones with less memory, need longer. The PC is busy during that time. Only downloading the compiler needs the internet, and that time comes on top.
 5. **When it says "Ready"**, start the game with **`Play.cmd`**.
 
 ### What Install.cmd does
@@ -76,7 +164,7 @@ You don't have to do any of this yourself. The window shows which step it is at:
 
 | It says | What happens |
 |---|---|
-| `Programs needed` | Looks for the C++ compiler and CMake, which comes with it. If one is missing, it tells you what to install |
+| `Programs needed` | Looks for the C++ compiler and CMake, which comes with it. If one is missing, it asks whether to download it from Microsoft |
 | `Your copy of the game` | Checks that it is the right version, then copies the disc's files into `game`. Your `.iso` is not changed |
 | `Recompiler` | Builds PS2Recomp, the program that translates PS2 code |
 | `Translating the game to C++` | Turns the game's program into about 4,860 files of C++ code, on your PC, from your copy |
@@ -92,7 +180,11 @@ After fixing the cause, run `Install.cmd` again. It skips what is done already; 
 
 | It says | Do this |
 |---|---|
+| `The game cannot be made without it` | You said no to the download. Run it again and say yes, or [install the compiler yourself](#getting-the-compiler) |
 | `Please install these first` | Install what it lists, restart the PC, run it again |
+| `Windows has to restart first` | Restart the PC, run it again |
+| `the download did not work` | Check the internet connection and run it again, or [install the compiler yourself](#getting-the-compiler) |
+| `Microsoft's installer did not finish` | Check the free space on drive C, restart the PC, run it again |
 | `this is not the US version` or `is not the original one` | You need an unchanged US disc, SLUS-20795 |
 | `Windows could not open this .iso` | Unpack it with 7-Zip and give the folder instead, see below |
 | `please give an .iso` | A `.bin` with a `.cue` has to be turned into an `.iso` first |

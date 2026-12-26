@@ -1,9 +1,9 @@
 # Makes the game out of your own copy of Bloody Roar 4 (US, SLUS-20795). Install.cmd runs this.
-#   1. looks for Visual Studio's C++ compiler, the only program it needs
+#   1. looks for Microsoft's C++ compiler, the only program it needs, and offers to download it when it is missing
 #   2. copies the files of your disc into game\
 #   3. builds the recompiler and translates the game's program to C++, on your PC, from your copy
 #   4. builds the game
-# Nothing is downloaded: the parts of other projects are in third_party.
+# Nothing else is downloaded: the parts of other projects are in third_party.
 # What is done already is skipped, so after an error just run it again.
 #
 # -Game     your .iso, a folder with the disc's files, or the drive with the disc; asked for when left out
@@ -62,25 +62,106 @@ function Test-Program([string]$exe, [string[]]$arguments, [string]$pattern) {
     return $null
 }
 
-function Find-Tools {
-    $missing = @()
-    $vs = $null
-    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-    if (Test-Path $vswhere) {
-        $vs = & $vswhere -latest -products * -version '[17.0,' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1
-    }
-    if ($vs) { Say "C++ compiler: $vs" }
-    else { $missing += 'Microsoft''s free C++ compiler. README.md has the steps, under "Getting the compiler". If you installed it just now, restart the PC first.' }
+$VsInstaller = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
 
+# The folder of the newest Visual Studio or Build Tools (2022 or newer) that vswhere finds with these arguments.
+function Find-VisualStudio([string[]]$arguments) {
+    if (-not (Test-Path "$VsInstaller\vswhere.exe")) { return $null }
+    & "$VsInstaller\vswhere.exe" -latest -version '[17.0,' @arguments -property installationPath | Select-Object -First 1
+}
+function Find-Compiler { Find-VisualStudio @('-products', '*', '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64') }
+
+function Find-CMake([string]$vs) {
     # Visual Studio brings a CMake that knows it, which another one may be too old for.
     $places = @(); if ($vs) { $places += "$vs\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" }
     $places += @(Get-Command cmake -CommandType Application -ErrorAction SilentlyContinue | ForEach-Object Source) + "$env:ProgramFiles\CMake\bin\cmake.exe"
     foreach ($p in $places) {
         if (-not (Test-Path $p)) { continue }
         $v = Test-Program $p @('--version') 'version (\d+\.\d+\.\d+)'
-        if ($v -and [version]$v -ge [version]'3.21') { $script:CMake = $p; Say "CMake $v"; break }
+        if ($v -and [version]$v -ge [version]'3.21') { return $p }
     }
-    if (-not $script:CMake) { $missing += 'CMake: tick "C++ CMake tools for Windows" in the Visual Studio Installer, or get it from https://cmake.org/download/' }
+}
+
+function Confirm-Download([string]$what) {
+    Write-Host ''
+    Write-Host "    $what missing. It is free and comes from Microsoft." -ForegroundColor Yellow
+    Say 'This can download and install it for you. It needs several GB on drive C, and Windows'
+    Say 'will ask for permission. By installing it you accept Microsoft''s license terms:'
+    Say 'https://visualstudio.microsoft.com/license-terms/'
+    # Where nobody can answer, the answer is no.
+    try { $answer = Read-Host '    Download and install it now? (Y/N)' } catch { return $false }
+    return "$answer".Trim() -match '^(y|yes)$'
+}
+
+# Gets Microsoft's small setup program, which downloads the rest. Only one that Microsoft signed is used.
+function Get-Setup {
+    $folder = Join-Path ([IO.Path]::GetTempPath()) "br4_$([guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory $folder | Out-Null
+    $file = "$folder\vs_buildtools.exe"
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    try { Invoke-WebRequest 'https://aka.ms/vs/stable/vs_buildtools.exe' -OutFile $file -UseBasicParsing }
+    catch { throw "the download did not work ($($_.Exception.Message)). Check the internet connection and run Install.cmd again, or see `"Getting the compiler`" in README.md" }
+    if (-not (Test-Microsoft $file)) { throw 'the downloaded file is not signed by Microsoft, so it was not started. See "Getting the compiler" in README.md' }
+    return $file
+}
+function Test-Microsoft([string]$file) {
+    $signed = Get-AuthenticodeSignature -LiteralPath $file
+    return $signed.Status -eq 'Valid' -and $signed.SignerCertificate.Subject -match '(^|, )O=Microsoft Corporation(,|$)'
+}
+
+# Runs one of Microsoft's setup programs as administrator and gives back its exit code.
+function Start-Setup([string]$file, [string]$arguments) {
+    try { $p = Start-Process -FilePath $file -ArgumentList $arguments -Verb RunAs -PassThru }
+    catch { throw 'the installation was not started, because Windows did not get the permission. Run Install.cmd again to try once more.' }
+    $null = $p.Handle # without this the exit code is lost
+    $p.WaitForExit()
+    return $p.ExitCode
+}
+
+# Installs the compiler and CMake, or adds what is missing to a Visual Studio that is there.
+function Install-Compiler([string]$vs) {
+    $options = '--passive --norestart'
+    $workload = '--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended'
+    $buildTools = Find-VisualStudio @('-products', 'Microsoft.VisualStudio.Product.BuildTools')
+    $setup = $null
+    try {
+        if ($vs) { $file = "$VsInstaller\setup.exe"; $arguments = "modify --installPath `"$vs`" --add Microsoft.VisualStudio.Component.VC.CMake.Project $options" }
+        elseif ($buildTools) { $file = "$VsInstaller\setup.exe"; $arguments = "modify --installPath `"$buildTools`" $workload $options" }
+        else {
+            Say 'downloading Microsoft''s setup program'
+            $file = $setup = Get-Setup
+            $arguments = "$workload $options --wait"
+        }
+        Say 'Microsoft''s installer is working in its own window. This can take a while; the rest goes on by itself afterwards.'
+        $code = Start-Setup $file $arguments
+    } finally { if ($setup) { Remove-Item -LiteralPath (Split-Path $setup) -Recurse -Force -ErrorAction SilentlyContinue } }
+    if ($code -in 3010, 1641) { throw 'the compiler is installed, but Windows has to restart first. Restart the PC, then run Install.cmd again.' }
+    if ($code -in 1602, 5004) { throw 'the installation of the compiler was cancelled. Run Install.cmd again to try once more.' }
+    if ($code) { throw "Microsoft's installer did not finish (code $code). Restart the PC and run Install.cmd again, or see `"Getting the compiler`" in README.md" }
+}
+
+function Find-Tools {
+    $vs = Find-Compiler
+    $script:CMake = Find-CMake $vs
+    if (-not $vs -or -not $script:CMake) {
+        $what = if ($vs) { 'CMake, a part of Visual Studio, is' } else { 'Microsoft''s C++ compiler is' }
+        if (Confirm-Download $what) {
+            Install-Compiler $vs
+            $vs = Find-Compiler
+            $script:CMake = Find-CMake $vs
+        } else {
+            Write-Host ''
+            Write-Host '    The game cannot be made without it, so you need to install it yourself.' -ForegroundColor Yellow
+            Write-Host "    The steps are in $Root\README.md: open `"Installation guide`", then see `"Getting the compiler`"." -ForegroundColor Yellow
+            Write-Host '    Run Install.cmd again afterwards, or to download it from here after all.' -ForegroundColor Yellow
+            throw "$what missing"
+        }
+    }
+    $missing = @()
+    if ($vs) { Say "C++ compiler: $vs" }
+    else { $missing += 'Microsoft''s free C++ compiler. README.md has the steps, under "Getting the compiler". If you installed it just now, restart the PC first.' }
+    if ($script:CMake) { Say "CMake: $script:CMake" }
+    else { $missing += 'CMake: tick "C++ CMake tools for Windows" in the Visual Studio Installer, or get it from https://cmake.org/download/' }
 
     if ($missing) {
         Write-Host ''
@@ -176,8 +257,6 @@ function Set-Start {
         $names = @(Get-ChildItem "$Root\mods" -Directory | Where-Object { Test-Path "$($_.FullName)\mod.ini" } | ForEach-Object Name | Sort-Object)
         [IO.File]::WriteAllLines($list, [string[]](@('# 1 = load at start, 0 = switched off (changed from the F2 menu''s Mods tab)') + @($names | ForEach-Object { "$_=0" })))
     }
-    # The graphics card draws; without this the slow software renderer does.
-    if (-not (Test-Path "$Release\ps2x_settings.ini")) { [IO.File]::WriteAllLines("$Release\ps2x_settings.ini", [string[]]@('renderer=vulkan')) }
 }
 
 try {
