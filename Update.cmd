@@ -53,6 +53,8 @@ function Show-List([string[]]$lines, [int]$most) {
 function Find-Version([string]$than) {
     $env:GIT_INDEX_FILE = "$Root\.git\br4-files"
     try {
+        # From the newest version on, so that Git knows the files that have Windows line ends in the repository too.
+        $null = Git read-tree FETCH_HEAD; Assert-Git 'reading the files'
         $null = Git add -A; Assert-Git 'reading the files'
         $files = @(Git write-tree)[0]; Assert-Git 'reading the files'
     } finally { $env:GIT_INDEX_FILE = $null; Remove-Item "$Root\.git\br4-files" -ErrorAction SilentlyContinue }
@@ -74,8 +76,8 @@ function Connect-Folder {
     Say 'connecting this folder to GitHub (only the first time)'
     try {
         $null = Git init -q; Assert-Git 'connecting'
-        # The files of a ZIP are as they are in the repository.
-        $null = Git config core.autocrlf false; Assert-Git 'connecting'
+        # Windows line ends, as in a copied clone, are no difference. New files get the repository's, as in a ZIP.
+        $null = Git config core.autocrlf input; Assert-Git 'connecting'
         $null = Git remote add origin $From; Assert-Git 'connecting'
         $null = Git config br4.zip true; Assert-Git 'connecting'
         Get-New
