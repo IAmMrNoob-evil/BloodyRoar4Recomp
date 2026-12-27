@@ -8,7 +8,7 @@ namespace ps2_stubs
         static int logCount = 0;
         if (logCount < 8)
         {
-            RUNTIME_LOG("ps2_stub builtin_set_imask");
+            RUNTIME_LOG("ps2_stub builtin_set_imask" << '\n');
             ++logCount;
         }
         setReturnS32(ctx, 0);

@@ -170,14 +170,14 @@ namespace ps2_game_overrides
             const char *name = (descriptor.name && descriptor.name[0] != '\0')
                                    ? descriptor.name
                                    : "unnamed";
-            RUNTIME_LOG("[game_overrides] applying '" << name << "'");
+            RUNTIME_LOG("[game_overrides] applying '" << name << "'" << '\n');
             descriptor.apply(runtime);
             ++appliedCount;
         }
 
         if (appliedCount > 0)
         {
-            RUNTIME_LOG("[game_overrides] applied " << appliedCount << " matching override(s).");
+            RUNTIME_LOG("[game_overrides] applied " << appliedCount << " matching override(s)." << '\n');
         }
     }
 }

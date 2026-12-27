@@ -1382,7 +1382,7 @@ namespace ps2_stubs
         static int logCount = 0;
         if (logCount < 8)
         {
-            RUNTIME_LOG("ps2_stub Ps2SwapDBuff");
+            RUNTIME_LOG("ps2_stub Ps2SwapDBuff" << '\n');
             ++logCount;
         }
         setReturnS32(ctx, 0);

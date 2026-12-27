@@ -245,6 +245,9 @@ graphics card.
 - **Window width and height**: type a size and press Enter.
 - **VSync**: stops screen tearing. Off by default, because pictures show a little later with it. Smoothest with the screen at 60 Hz.
 - **Only take input while the window is focused**: on by default.
+- **Show message window**: a second window with what the game reports, for finding problems. Off by default.
+- **Save messages to a file**: writes the same text to `PS2Recomp\out\build\ps2xRuntime\Release\ps2x_messages.txt`, a new one
+  at every start. Off by default. At 20 MB it starts over and keeps one older file.
 - **Reset to default**: puts everything on that page back, the renderer too.
 
 The window opens where you closed it, with the same size, also when it was maximized or fullscreen. If that screen is gone,

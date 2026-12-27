@@ -349,7 +349,7 @@ namespace ps2_syscalls
                 g_sif_rpc_debug_history[i] = SifRpcDebugEvent{};
             }
             g_rpc_initialized = true;
-            RUNTIME_LOG("[SifInitRpc] Initialized");
+            RUNTIME_LOG("[SifInitRpc] Initialized" << '\n');
         }
 
         SifRpcDebugEvent event = makeRpcDebugEvent("InitRpc", ctx, runtime);
@@ -908,7 +908,7 @@ namespace ps2_syscalls
             }
         }
 
-        RUNTIME_LOG("[SifRegisterRpc] sid=0x" << std::hex << sid << " sd=0x" << sdPtr << std::dec);
+        RUNTIME_LOG("[SifRegisterRpc] sid=0x" << std::hex << sid << " sd=0x" << sdPtr << std::dec << '\n');
         SifRpcDebugEvent event = makeRpcDebugEvent("RegisterRpc", ctx, runtime);
         event.serverPtr = sdPtr;
         event.sid = sid;

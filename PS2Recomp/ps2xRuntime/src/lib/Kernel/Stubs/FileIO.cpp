@@ -143,7 +143,7 @@ namespace ps2_stubs
         static int logCount = 0;
         if (logCount < 8)
         {
-            RUNTIME_LOG("ps2_stub cvFsSetDefDev");
+            RUNTIME_LOG("ps2_stub cvFsSetDefDev" << '\n');
             ++logCount;
         }
         setReturnS32(ctx, 0);

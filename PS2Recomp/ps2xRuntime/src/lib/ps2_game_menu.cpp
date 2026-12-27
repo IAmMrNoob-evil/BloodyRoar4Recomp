@@ -4,6 +4,7 @@
 #include "ps2_runtime.h"
 #include "runtime/ps2_gamepad.h"
 #include "runtime/ps2_input_config.h"
+#include "runtime/ps2_log_capture.h"
 #include "runtime/ps2_speed.h"
 #include "runtime/ps2_picture.h"
 #include "runtime/ps2_input_script.h"
@@ -339,6 +340,10 @@ bool PS2GameMenu::readSetting(const std::string &name, const std::string &value)
             m_focusOnly = value != "0";
         else if (name == "vsync")
             setVsync(value != "0");
+        else if (name == "message_window")
+            ps2_log_capture::showMessageWindow(value != "0");
+        else if (name == "save_messages")
+            ps2_log_capture::saveMessages(value != "0");
         else if (name == "window_place")
             return ps2_window::read(value, ps2_window::place());
         else if (name == "p1_enabled")
@@ -400,6 +405,8 @@ void PS2GameMenu::save()
         << "show_vps=" << (m_showVps ? 1 : 0) << '\n'
         << "focus_only=" << (m_focusOnly ? 1 : 0) << '\n'
         << "vsync=" << (vsync() ? 1 : 0) << '\n'
+        << "message_window=" << (ps2_log_capture::messageWindowShown() ? 1 : 0) << '\n'
+        << "save_messages=" << (ps2_log_capture::savesMessages() ? 1 : 0) << '\n'
         << "window_place=" << ps2_window::write(ps2_window::place()) << '\n'
         << "p1_enabled=" << (ps2InputConfig(0).enabled() ? 1 : 0) << '\n'
         << "p2_enabled=" << (ps2InputConfig(1).enabled() ? 1 : 0) << '\n'
@@ -809,6 +816,22 @@ void PS2GameMenu::drawSettings()
     if (ImGui::Checkbox("Only take input while the window is focused", &m_focusOnly))
         save();
     ImGui::TextDisabled("Off: the controller also works while you are in another window.");
+    ImGui::BeginDisabled(!ps2_log_capture::catchesMessages());
+    bool messageWindow = ps2_log_capture::messageWindowShown();
+    if (ImGui::Checkbox("Show message window", &messageWindow))
+    {
+        ps2_log_capture::showMessageWindow(messageWindow);
+        save();
+    }
+    ImGui::TextDisabled("What the game reports, for finding problems.");
+    bool saveMessages = ps2_log_capture::savesMessages();
+    if (ImGui::Checkbox("Save messages to a file", &saveMessages))
+    {
+        ps2_log_capture::saveMessages(saveMessages);
+        save();
+    }
+    ImGui::EndDisabled();
+    ImGui::TextDisabled("ps2x_messages.txt next to the game's exe, a new one at every start.");
     if (!m_message.empty())
         ImGui::TextWrapped("%s", m_message.c_str());
     ImGui::Separator();
@@ -826,6 +849,8 @@ void PS2GameMenu::resetSettings()
     m_vps = ps2_speed::kNormal;
     m_focusOnly = true;
     setVsync(false);
+    ps2_log_capture::showMessageWindow(false);
+    ps2_log_capture::saveMessages(false);
     applySpeed();
     ps2_picture::setResolution(1);
     ps2_picture::setWidescreen(false);

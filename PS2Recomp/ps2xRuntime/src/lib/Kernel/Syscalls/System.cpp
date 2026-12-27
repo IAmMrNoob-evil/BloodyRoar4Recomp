@@ -86,7 +86,7 @@ namespace ps2_syscalls
     {
         int mode = getRegU32(ctx, 4); // $a0 - video mode (various flags)
 
-        RUNTIME_LOG("PS2 GsSetVideoMode: mode=0x" << std::hex << mode << std::dec);
+        RUNTIME_LOG("PS2 GsSetVideoMode: mode=0x" << std::hex << mode << std::dec << '\n');
 
         // Do nothing for now.
     }

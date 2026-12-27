@@ -274,7 +274,7 @@ namespace ps2_syscalls
         }
         else
         {
-            RUNTIME_LOG("fioMkdir: Created directory '" << hostPath.string() << "'");
+            RUNTIME_LOG("fioMkdir: Created directory '" << hostPath.string() << "'" << '\n');
             setReturnS32(ctx, 0); // Success
         }
     }
@@ -329,7 +329,7 @@ namespace ps2_syscalls
         }
         else
         {
-            RUNTIME_LOG("fioRmdir: Removed directory '" << hostPath.string() << "'");
+            RUNTIME_LOG("fioRmdir: Removed directory '" << hostPath.string() << "'" << '\n');
             setReturnS32(ctx, 0); // Success
         }
     }
@@ -409,7 +409,7 @@ namespace ps2_syscalls
         }
         else
         {
-            RUNTIME_LOG("fioRemove: Removed file '" << hostPath.string() << "'");
+            RUNTIME_LOG("fioRemove: Removed file '" << hostPath.string() << "'" << '\n');
             setReturnS32(ctx, 0); // Success
         }
     }

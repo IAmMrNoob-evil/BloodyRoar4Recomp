@@ -124,6 +124,7 @@ namespace
                                        std::cerr << "[terminate] non-std exception" << std::endl;
                                    }
                                }
+                               ps2_log_capture::flushMessages();
                                std::abort(); });
     }
 
@@ -174,10 +175,16 @@ int main(int argc, char *argv[])
 #if defined(__ANDROID__)
     redirectStdioToLogcat();
 #endif
+    if (ps2_log_capture::isMessageWindow(argc, argv))
+        return ps2_log_capture::runMessageWindow();
+    ps2_log_capture::catchMessages();
     setupTerminateLogger();
 #if defined(PS2X_PACKED_FILES)
     if (!packed_files::unpack())
+    {
+        ps2_log_capture::showFailure();
         return 1;
+    }
 #endif
     ps2_log_capture::install();
 
@@ -238,12 +245,14 @@ int main(int argc, char *argv[])
         if (!runtime.initialize(windowTitle.c_str()))
         {
             std::cerr << "Failed to initialize PS2 runtime" << std::endl;
+            ps2_log_capture::showFailure();
             return 1;
         }
 
         if (!runtime.loadELF(filePathStr))
         {
             std::cerr << "Failed to load ELF file: " << filePathStr << std::endl;
+            ps2_log_capture::showFailure();
             return 1;
         }
 
@@ -254,6 +263,7 @@ int main(int argc, char *argv[])
 #endif
         std::cout.flush();
         std::cerr.flush();
+        ps2_log_capture::flushMessages();
         std::_Exit(0);
     }
     catch (const std::exception &e)
@@ -265,6 +275,7 @@ int main(int argc, char *argv[])
         std::cerr << "[main] fatal exception: unknown" << std::endl;
     }
 
+    ps2_log_capture::showFailure();
     std::cout.flush();
     std::cerr.flush();
     std::_Exit(1);

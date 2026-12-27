@@ -1231,7 +1231,7 @@ bool PS2Runtime::loadELF(const std::string &elfPath)
                                       elfCrc32,
                                       elfCrc32Valid);
 
-    RUNTIME_LOG("ELF file loaded successfully. Entry point: 0x" << std::hex << m_cpuContext.pc << std::dec);
+    RUNTIME_LOG("ELF file loaded successfully. Entry point: 0x" << std::hex << m_cpuContext.pc << std::dec << '\n');
     return true;
 }
 
@@ -2703,7 +2703,7 @@ void PS2Runtime::run()
     m_debugSp.store(static_cast<uint32_t>(_mm_extract_epi32(m_cpuContext.r[29], 0)), std::memory_order_relaxed);
     m_debugGp.store(static_cast<uint32_t>(_mm_extract_epi32(m_cpuContext.r[28], 0)), std::memory_order_relaxed);
 
-    RUNTIME_LOG("Starting execution at address 0x" << std::hex << m_cpuContext.pc << std::dec);
+    RUNTIME_LOG("Starting execution at address 0x" << std::hex << m_cpuContext.pc << std::dec << '\n');
 
     // A blank image to use as a framebuffer
     Image blank = GenImageColor(FB_WIDTH, FB_HEIGHT, BLANK);
@@ -2926,7 +2926,7 @@ void PS2Runtime::run()
 
         if (WindowShouldClose())
         {
-            RUNTIME_LOG("[run] window close requested, breaking out of loop");
+            RUNTIME_LOG("[run] window close requested, breaking out of loop" << '\n');
             requestStop();
             break;
         }
@@ -2948,5 +2948,5 @@ void PS2Runtime::run()
     UnloadTexture(frameTex);
     CloseWindow();
 
-    RUNTIME_LOG("[run] exiting loop");
+    RUNTIME_LOG("[run] exiting loop" << '\n');
 }

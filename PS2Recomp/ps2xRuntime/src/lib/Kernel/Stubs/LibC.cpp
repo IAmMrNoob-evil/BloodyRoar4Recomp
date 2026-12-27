@@ -732,14 +732,14 @@ namespace ps2_stubs
         {
             // TODO: Add translation for PS2 paths like mc0:, host:, cdrom:, etc.
             // treating as direct host path
-            RUNTIME_LOG("ps2_stub fopen: path='" << hostPath << "', mode='" << hostMode << "'");
+            RUNTIME_LOG("ps2_stub fopen: path='" << hostPath << "', mode='" << hostMode << "'" << '\n');
             FILE *fp = ::fopen(hostPath, hostMode);
             if (fp)
             {
                 std::lock_guard<std::mutex> lock(g_file_mutex);
                 file_handle = generate_file_handle();
                 g_file_map[file_handle] = fp;
-                RUNTIME_LOG("  -> handle=0x" << std::hex << file_handle << std::dec);
+                RUNTIME_LOG("  -> handle=0x" << std::hex << file_handle << std::dec << '\n');
             }
             else
             {
