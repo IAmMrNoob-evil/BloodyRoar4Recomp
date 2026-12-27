@@ -69,8 +69,8 @@ Or by hand:
 If you have the Build Tools already, the `winget` command may not add what is missing. Open **Visual Studio Installer** and click
 **Modify** instead.
 
-It has to be version 2022 or newer. Tested with Visual Studio Community 2026; the Build Tools and Visual Studio 2022 should
-work too, but nobody tried them yet. The download by `Install.cmd` is new and was not tried on a PC without the compiler yet.
+It has to be version 2022 or newer. Tested with Visual Studio Community 2026, and with the Build Tools that `Install.cmd`
+downloads, on a clean Windows 11 in a virtual machine. Visual Studio 2022 should work too, but nobody tried it yet.
 
 Everything else is in this download.
 
@@ -290,7 +290,7 @@ if (match.players[0].health < 20)
 The [modding API documentation](documentation/moddingapi/README.md) explains everything a mod can do, starting with
 [your first mod](documentation/moddingapi/first-mod.md).
 
-[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 26 example mods with their code. Change one, drop its folder
+[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 27 example mods with their code. Change one, drop its folder
 onto `BuildMod.cmd` there, and it is in the game. New characters, costumes and stages, and changed
 models, textures, animations and fight moves, need no code at all.
 

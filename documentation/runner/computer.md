@@ -74,6 +74,11 @@ and 3.5. Then it picks one of several moves at random, and each move has its own
 
 It also sees things that you fire: `0x1568C0` finds the nearest one, up to 100 meters away.
 
+**Its random numbers** come from a row of its own, at brain `+0x10` (`0x12FE38`, `0x12FE90`). It takes the start of that row
+once from the game's random number, when it is made for a match (`0x12FD08`), and keeps only 8 bits of it. So there are 256
+possible rows. With the same start and the same [random numbers of the game](basics.md), a fight between two computers goes the same way
+again; the example mod `unrandomizer` does that.
+
 The commands of these scripts are group `0x37` (`0x207B58`). They ask for distance, height, health and beast gauge, wait,
 and hold or press buttons. All known ones are listed in the comments of that file.
 
@@ -87,8 +92,8 @@ and hold or press buttons. All known ones are listed in the comments of that fil
 ## How sure is this?
 
 The first idea was tried in a COM battle. With strength 255 the computer guarded 6 of 8 attacks, with 0 none of 3. It also
-waited more: 60% of the time in the states 0, 1 and 4, against 44%. That is one short fight, so the numbers are only rough. A
-COM battle does start with 255. The states 6 and 8 were not seen.
+waited more: 60% of the time in the states 0, 1 and 4, against 44%. That is one short fight, so the numbers are only rough. The
+random numbers were tried too: the same COM battle six times, equal in all of its 5,580 frames. A COM battle does start with 255. The states 6 and 8 were not seen.
 
 The rest comes from reading the code and the scripts. The tables are copied from the game. The names of the tables are the
 developers' own, from text that is still in `0x209B18`. About 80 of the 241 commands are questions about flags of a fighter. The

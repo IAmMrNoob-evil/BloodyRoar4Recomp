@@ -35,7 +35,7 @@ and `0x103A30` gives it back. More is on [files and loading](files.md).
 - **Angles** go from 0 to 65535 for a full circle, so 16384 is a quarter turn.
 - **Random numbers** come from one start number at `0x3EDE90`. The same start gives the same numbers again. There is a second
   one in the C library (`0x2F1E80`), only for things for the eye: the wind in hair and clothes, blinking, and drops in a
-  moving background. `0x102788` sets both.
+  moving background. `0x102788` sets both. The [computer opponents](computer.md) have rows of their own, which start from the first one.
 
 | To do this | Function |
 | --- | --- |

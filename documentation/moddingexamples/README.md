@@ -19,6 +19,7 @@ Mods with code need the same C++ compiler as the installer. Mods without code ar
 | `five_hits` | Hit five times in a row, in three ways: an attack of your own, one of the game's, and a string | 51 |
 | `freecam` | Fly the camera around in a fight, with the keyboard, mouse and controller | 121 |
 | `more_memory` | Give the game more memory than a PS2 has, with a slider and a reset button | 34 |
+| `unrandomizer` | Set the game's random numbers, so that a fight between two computer opponents repeats exactly | 76 |
 | `match_info` | Read the round, timer, health and beast gauge | 102 |
 | `screen_info` | Find out which screen the game is on | 68 |
 | `hud_layout` | Move, resize and hide parts of the fight HUD, with settings in the F2 menu | 94 |

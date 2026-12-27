@@ -3,7 +3,7 @@
 Everything we did, from "it never boots to the menu" to a moddable game at full speed.
 
 Times come from our saved chat, our notes and the file dates. Some are rounded, marked with ~.
-All of it happened between December 20 and December 26, 2026.
+All of it happened between December 20 and December 27, 2026.
 
 ## Why it says "we"
 
@@ -30,7 +30,7 @@ i also wanted multiplayer but idk how to explain that and give it ideas to do th
 | Making mods | - | written like `match.players[0].health = 100`, or no code at all; own Blender plugin; full guide |
 | Knowing the game | nothing | all 4,847 functions explained, special moves and combos readable |
 | Installing | only on our PC | on GitHub, with an installer that makes the game from your own disc |
-| Automatic tests | 545 (first count in our notes) | 631, all passing |
+| Automatic tests | 545 (first count in our notes) | 635, all passing |
 
 ## December 20: getting it to run
 
@@ -377,9 +377,36 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
 - It still set new installs to Vulkan after we had changed the default. We found that by accident and fixed it.
 - The readme has a guide for building everything by hand, folded away behind an arrow, and a clear warning that a mod with a `.dll` can do anything on your PC.
 - **Two more example mods:** the old fighter select and writing with the game's letters.
+- It downloads only the parts of the compiler that are needed, and it compiles as many files at once as the PC's memory can take.
+- **It works on a clean Windows 11.** We tried it in a virtual machine with 8 GB: compiler, disc and game took 82 minutes, and the game ran.
+
+### From PS2Recomp
+- We took over one fix from ran-j's PS2Recomp, for memory that has to be aligned to 16 bytes. We saw no problems with it.
 
 ### What we learned, for later
 - We wrote down what we learned as three skills for Claude: getting a PS2 game to run, modding one, and Bloody Roar 4. They stay on our PC.
+
+## December 27: updates, smoother pictures and the same fight twice
+
+### Updating
+- **`Update.cmd`** gets the newest version from GitHub and builds only what changed. It is one file that can be dropped into any older folder. An update took 1 minute instead of 23 for a whole install.
+
+### Pictures and buttons
+- The window used to redraw on its own clock, so every finished picture waited about 8 ms. Now it shows as soon as it is ready, **about 0.1 ms**, and the controls are read every 2 ms.
+- **VSync** can be switched on against screen tearing. Only the window waits for the screen: with the game at 120, a 75 Hz screen showed 75 pictures and the game stayed at 120.
+
+### The black window
+- The black window behind the game is gone. It can be opened from the menu, and closing it doesn't close the game anymore.
+- The same messages can be saved to a file. That is off at first, so that nothing is written to the disk for no reason.
+- Some messages ran together because they had no line break at the end. That was an old mistake.
+
+### Speed
+- Unpacking the 3D data is about 7% faster in the test fight: **156 instead of 146 fps** without a speed limit.
+- We also tried copying the drawing lists in one go and making the jumps between the game's functions cheaper. That gained nothing, so we took it out again.
+
+### The same fight twice
+- We wondered if fights between two computer opponents could be repeated. They can: each one takes the start of its random numbers from the game's own random function, once per match.
+- The **Unrandomizer** sets that start. The same fight ran six times, and every frame was the same. It also makes speed tests much fairer.
 
 ## Our mods
 
@@ -410,6 +437,7 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
 | Five hits | An attack that hits five times, made in three ways |
 | Old fighter select | Opens the plain fighter select the makers left behind, raw |
 | Game font | Writes with the game's own letters |
+| Unrandomizer | Repeats a fight between two computer opponents exactly |
 | Easy mod | The first example to look at, in the new style |
 | Hello mod | Small example for mod makers |
 
@@ -417,7 +445,6 @@ None of these can be reached in the normal game. They are now under **DEV MENUS*
 - **One 14 second freeze** on Direct3D 12, seen once while measuring speed.
 - **Black flashes on Vulkan:** a likely cause was fixed and we saw none afterwards, but it was never proven.
 - **Player's 95 health** in training: probably the same as in versus, but we haven't checked it.
-- **The compiler download** in the installer has not been tried on a PC without a compiler yet, and the whole install only on our PC.
 - **The software renderer in windowed fullscreen** showed 26 to 31 fps right after switching. It may only have been the switch.
 - **Shadow Xion** in survival, career and a full arcade run: assumed to work, not tested.
 

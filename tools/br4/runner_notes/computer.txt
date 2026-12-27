@@ -2,6 +2,7 @@
 
 = 0x12FD08 | Computer opponent: starts the script chr/<fighter>/0010.seq
 Not for a player with a controller. Fighter +0x44 is the memory of the computer opponent, called brain below.
+Its own row of random numbers (brain +0x10) starts from the game's random number, 256 different starts.
 
 = 0x12FE38 | Computer opponent: random number from 0 to 32767
 It has its own row of random numbers in brain +0x10, so it does not change the ones of the game.
