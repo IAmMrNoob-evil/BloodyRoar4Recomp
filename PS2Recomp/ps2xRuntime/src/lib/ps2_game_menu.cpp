@@ -245,6 +245,17 @@ namespace
         return changed;
     }
 
+    // Each picture waits for the screen's next refresh, so that none is swapped in halfway down the screen.
+    // The game itself does not wait. raylib remembers whether it is on.
+    bool vsync() { return IsWindowState(FLAG_VSYNC_HINT); }
+    void setVsync(bool on)
+    {
+        if (on)
+            SetWindowState(FLAG_VSYNC_HINT);
+        else
+            ClearWindowState(FLAG_VSYNC_HINT);
+    }
+
     struct Renderer
     {
         const char *id;
@@ -326,6 +337,8 @@ bool PS2GameMenu::readSetting(const std::string &name, const std::string &value)
             m_showVps = value != "0";
         else if (name == "focus_only")
             m_focusOnly = value != "0";
+        else if (name == "vsync")
+            setVsync(value != "0");
         else if (name == "window_place")
             return ps2_window::read(value, ps2_window::place());
         else if (name == "p1_enabled")
@@ -386,6 +399,7 @@ void PS2GameMenu::save()
     out << "show_speed=" << (m_showSpeed ? 1 : 0) << '\n'
         << "show_vps=" << (m_showVps ? 1 : 0) << '\n'
         << "focus_only=" << (m_focusOnly ? 1 : 0) << '\n'
+        << "vsync=" << (vsync() ? 1 : 0) << '\n'
         << "window_place=" << ps2_window::write(ps2_window::place()) << '\n'
         << "p1_enabled=" << (ps2InputConfig(0).enabled() ? 1 : 0) << '\n'
         << "p2_enabled=" << (ps2InputConfig(1).enabled() ? 1 : 0) << '\n'
@@ -785,6 +799,13 @@ void PS2GameMenu::drawSettings()
     s_typing = ImGui::IsItemActive();
     if (ImGui::IsItemDeactivatedAfterEdit())
         ps2_window::resize(s_size[0], s_size[1]);
+    bool waitForScreen = vsync();
+    if (ImGui::Checkbox("VSync (no screen tearing)", &waitForScreen))
+    {
+        setVsync(waitForScreen);
+        save();
+    }
+    ImGui::TextDisabled("Pictures show a little later. Smoothest with the screen at 60 Hz.");
     if (ImGui::Checkbox("Only take input while the window is focused", &m_focusOnly))
         save();
     ImGui::TextDisabled("Off: the controller also works while you are in another window.");
@@ -804,6 +825,7 @@ void PS2GameMenu::resetSettings()
     m_vpsUnlocked = false;
     m_vps = ps2_speed::kNormal;
     m_focusOnly = true;
+    setVsync(false);
     applySpeed();
     ps2_picture::setResolution(1);
     ps2_picture::setWidescreen(false);

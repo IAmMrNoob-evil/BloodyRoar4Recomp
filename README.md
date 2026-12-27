@@ -243,6 +243,7 @@ graphics card.
 - **Anti-aliasing**: Smooth edges, FXAA, SMAA, SSAA (2x, 4x or 8x) or FSR 1 with a quality slider. Off by default.
 - **Window**: windowed or windowed fullscreen; **F11** switches. Fullscreen is a window without a border, so Alt+Tab works as usual.
 - **Window width and height**: type a size and press Enter.
+- **VSync**: stops screen tearing. Off by default, because pictures show a little later with it. Smoothest with the screen at 60 Hz.
 - **Only take input while the window is focused**: on by default.
 - **Reset to default**: puts everything on that page back, the renderer too.
 
