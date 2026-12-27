@@ -28,7 +28,7 @@ namespace ps2_game_br4
     // session block at 0x3FEED0 holds the mode (+0x10) and the phase (+0x0C: 0 menus, 7 choosing
     // fighters or stage, 3 playing). Screens run as tasks in a ring at kTaskRing (+0 next, +8 the
     // function the game calls each frame); a UI panel is a task running kUiTask with its UI context at
-    // +0x3C. Stage select adds a panel over character select: a 640x448 backdrop, then 256x183 pictures.
+    // +0x3C. Stage select adds a panel over character select, told apart by the script it runs.
     constexpr uint32_t kTopState = 0x003EE764;
     constexpr uint32_t kSessionPhase = 0x003FEEDC;
     constexpr uint32_t kSessionMode = 0x003FEEE0;
@@ -36,6 +36,10 @@ namespace ps2_game_br4
     constexpr uint32_t kTaskRing = 0x003EDEE8;
     constexpr uint32_t kUiTask = 0x00211558;
     constexpr uint32_t kUiTaskContext = 0x3C;
+    constexpr uint32_t kUiTaskThreads = 0x28, kUiTaskScript = 0x38; // the script's threads and its file in memory
+    constexpr uint32_t kScriptMessages = 0x14;                      // in the threads: where the script gets its messages
+    // Stage select in its script: its first command, "store the place that gets the messages", and that place.
+    constexpr uint32_t kStageSelectStart = 0x7810, kStoreMessages = 0x3F1D0809, kStageSelectMessages = 0xB9E0;
 
     bool readScreen(const uint8_t *ram, uint32_t ramSize, ps2x_screen &screen);
 

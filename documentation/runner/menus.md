@@ -45,6 +45,10 @@ These are in the program itself, without a script:
 4. The commands only store numbers: "go to this place in 20 frames".
 5. `0x20CA78` moves every piece of the menu one step and draws it.
 
+**Which menu a task is:** the task has the script file at `+0x38` and the script's threads at `+0x28`. The first command of a menu
+stores the place that gets its messages at `+0x14` of the threads. For stage select that is `0xB9E0` in `game/g_select`, and no other
+menu has the same one, so it tells when stage select is open. Several character selects share theirs (`0x77F8`).
+
 A **piece** is one picture or text, 440 bytes. The comment at the top of `0x20CA78` lists what is in it.
 
 ## Commands and their functions

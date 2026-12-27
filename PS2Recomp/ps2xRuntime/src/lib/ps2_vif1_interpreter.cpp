@@ -1,6 +1,7 @@
 // Based on Blackline Interactive implementation
 #include "runtime/ps2_memory.h"
 #include "runtime/gs/ps2_gif_buffer.h"
+#include "ps2_vif_unpack.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -672,74 +673,8 @@ void PS2Memory::processVIF1Data(const uint8_t *data, uint32_t sizeBytes)
             }
             if (fastPath)
             {
-                // Fast path for the usual case (S/V2/V3/V4 with 32, 16 or 8 bit components, no mask, no
-                // skipped cycles). Same result as the general loop below: each written vector takes its
-                // components from the data (S fills all four), keeps the other lanes, and in the offset
-                // and difference modes (1 and 2) all four lanes get ROW added, mode 2 also storing it.
-                const uint8_t *srcBase = data + pos;
-                const bool rowAdd = unpackMode == 1u || unpackMode == 2u;
-                const uint32_t componentCount = static_cast<uint32_t>(components);
-                uint32_t block = 0u, cyclePos = 0u;
-                for (uint32_t writeIndex = 0; writeIndex < writeVectorCount; ++writeIndex)
-                {
-                    const uint32_t destVec = (vuAddr + block * cl + cyclePos) & 0x3FFu;
-                    uint8_t *dest = m_vu1Data + destVec * 16u;
-                    const uint8_t *srcVec = srcBase + writeIndex * bytesPerVector;
-                    if (++cyclePos == wl)
-                    {
-                        cyclePos = 0u;
-                        ++block;
-                    }
-                    if (vl == 0u && !rowAdd)
-                    {
-                        if (componentCount == 1u)
-                        {
-                            for (uint32_t lane = 0; lane < 4u; ++lane)
-                                std::memcpy(dest + lane * 4u, srcVec, 4u);
-                        }
-                        else
-                        {
-                            std::memcpy(dest, srcVec, componentCount * 4u);
-                        }
-                        continue;
-                    }
-                    uint32_t lanes[4];
-                    std::memcpy(lanes, dest, sizeof(lanes));
-                    for (uint32_t c = 0; c < componentCount; ++c)
-                    {
-                        uint32_t value;
-                        if (vl == 0u)
-                        {
-                            std::memcpy(&value, srcVec + c * 4u, 4u);
-                        }
-                        else if (vl == 1u)
-                        {
-                            uint16_t raw16;
-                            std::memcpy(&raw16, srcVec + c * 2u, 2u);
-                            value = zeroExtend ? static_cast<uint32_t>(raw16)
-                                               : static_cast<uint32_t>(static_cast<int32_t>(static_cast<int16_t>(raw16)));
-                        }
-                        else
-                        {
-                            const uint8_t raw8 = srcVec[c];
-                            value = zeroExtend ? static_cast<uint32_t>(raw8)
-                                               : static_cast<uint32_t>(static_cast<int32_t>(static_cast<int8_t>(raw8)));
-                        }
-                        lanes[c] = value;
-                    }
-                    if (componentCount == 1u)
-                        lanes[1] = lanes[2] = lanes[3] = lanes[0];
-                    if (rowAdd)
-                    {
-                        for (uint32_t field = 0; field < 4u; ++field)
-                        {
-                            lanes[field] += vif1_regs.row[field];
-                            if (unpackMode == 2u)
-                                vif1_regs.row[field] = lanes[field];
-                        }
-                    }
-                    std::memcpy(dest, lanes, sizeof(lanes));
-                }
+                // The usual case (S/V2/V3/V4 with 32, 16 or 8 bit components, no mask, no skipped cycles).
+                ps2_vif_unpack::unpack({m_vu1Data, vuAddr, data + pos, writeVectorCount, cl, wl, vif1_regs.row}, vn, vl, zeroExtend, unpackMode);
             }
             else if (m_vu1Data && totalBytes > 0 && pos + totalBytes <= sizeBytes)
             {

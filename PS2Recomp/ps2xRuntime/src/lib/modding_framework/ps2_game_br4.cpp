@@ -240,13 +240,28 @@ namespace ps2_game_br4
         enum ChoosingPanel : unsigned
         {
             kPortraitGrid = 1, // character select: the grid of 56x76 portraits (picture 8)
-            kStagePanel = 2,   // stage select: a 640x448 backdrop, then 256x183 stage pictures
+            kStagePanel = 2,   // stage select: runs its part of character select's script
             kLoadingPanel = 4, // loading: a 128x92 picture at 0,264 beside a 512x92 one (the names bar)
         };
 
         bool near(float value, float target)
         {
             return value > target - 1.0f && value < target + 1.0f;
+        }
+
+        // Stage select says itself what it is: the first command of its script (entry 10 of game/g_select.seq) stores the
+        // place that gets its messages, and no other menu has that one. It stays until the menu's task is gone.
+        bool isStageSelect(const uint8_t *ram, uint32_t ramSize, uint32_t task)
+        {
+            const auto fits = [ramSize](uint32_t address, uint32_t bytes)
+            { return address >= 0x00100000u && (address & 3u) == 0 && address <= ramSize - bytes; };
+            const uint32_t script = static_cast<uint32_t>(read32(ram, task + kUiTaskScript)) & 0x1FFFFFFFu;
+            const uint32_t threads = static_cast<uint32_t>(read32(ram, task + kUiTaskThreads)) & 0x1FFFFFFFu;
+            if (!fits(script, kStageSelectMessages + 4) || !fits(threads, kScriptMessages + 4))
+                return false;
+            return (static_cast<uint32_t>(read32(ram, threads + kScriptMessages)) & 0x1FFFFFFFu) == script + kStageSelectMessages &&
+                   static_cast<uint32_t>(read32(ram, script + kStageSelectStart)) == kStoreMessages &&
+                   static_cast<uint32_t>(read32(ram, script + kStageSelectStart + 4)) == kStageSelectMessages;
         }
 
         unsigned choosingPanels(const uint8_t *ram, uint32_t ramSize)
@@ -259,19 +274,18 @@ namespace ps2_game_br4
                     break;
                 if (static_cast<uint32_t>(read32(ram, node + 8)) == kUiTask)
                 {
+                    if (isStageSelect(ram, ramSize, node))
+                        found |= kStagePanel;
                     const uint32_t context = node + kUiTaskContext;
                     const uint32_t table = static_cast<uint32_t>(read32(ram, context + 8)) & 0x1FFFFFFFu;
                     const int32_t count = read32(ram, context + 0xC);
                     if (count >= 3 && count <= 256 && table >= 0x00100000u && (table & 3u) == 0 &&
                         table <= ramSize - kElementSize * static_cast<uint32_t>(count))
                     {
-                        const uint32_t first = table, second = table + kElementSize, third = table + 2 * kElementSize;
+                        const uint32_t first = table, second = table + kElementSize;
                         const int32_t id = read32(ram, first + 8);
                         if (id == 8 && near(readFloat(ram, first + 0x4C), 56.0f) && near(readFloat(ram, first + 0x50), 76.0f))
                             found |= kPortraitGrid;
-                        if (id != -1 && near(readFloat(ram, first + 0x4C), 640.0f) && near(readFloat(ram, first + 0x50), 448.0f) &&
-                            near(readFloat(ram, third + 0x4C), 256.0f) && near(readFloat(ram, third + 0x50), 183.0f))
-                            found |= kStagePanel;
                         if (id == 2 && read32(ram, second + 8) == 3 && near(readFloat(ram, first + kElementX), 0.0f) &&
                             near(readFloat(ram, first + kElementY), 264.0f) && near(readFloat(ram, first + 0x4C), 128.0f) &&
                             near(readFloat(ram, second + 0x4C), 512.0f))

@@ -99,7 +99,8 @@ The page itself is [`menus.gameSettings`](menus.md), the fight that is on is [`m
 | `Intro` | The intro video |
 | `Title` | The start screen: "press start" |
 | `Menu` | Main menu and options |
-| `CharacterSelect`, `StageSelect` | |
+| `CharacterSelect` | |
+| `StageSelect` | From the moment stage select opens until it is gone |
 | `Loading` | Between choosing and the fight |
 | `Fight` | The fight and its results |
 | `CareerMenu`, `MissionSelect` | Career |

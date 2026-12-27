@@ -31,6 +31,7 @@ The installer makes the game on your PC, from your disc.
 - Microsoft's **C++ compiler** and **CMake**. **You can ignore this one:** `Install.cmd` checks if you have them, and if not,
   it asks whether to download and install them for you. They are free, and the download is several GB. If you say no, you
   need to install them yourself, see below.
+- **Git**, only if you want to [update](#updating) with `Update.cmd` later. Installing and playing work without it.
 
 ### Getting the compiler
 
@@ -200,7 +201,19 @@ If the PC gets too slow or runs out of memory while it builds, let it compile fe
 
     powershell -ExecutionPolicy Bypass -File tools\install.ps1 -Jobs 4
 
-**To update**, download the new version, copy its files over the old ones and run `Install.cmd` again. Your saves, settings and mods stay.
+### Updating
+
+**Double-click `Update.cmd`.** It gets the newest version from GitHub, changes only the files that are different and builds only what
+they are used in, so a small update takes minutes instead of a whole install. When an update changes files that all of the game's
+code uses, it takes about as long as the first time; the window says so.
+
+- **You need Git for this**, and only for this. It is free: [get it here](https://git-scm.com/download/win) and install it with its
+  normal settings.
+- It works for a folder from a ZIP too. The first time, it connects the folder to GitHub.
+- Your saves, settings, own mods and the game's files stay. If you changed one of our files and the update changes it too, nothing is
+  updated, and it says which file it is.
+- **No `Update.cmd` in your folder?** Then your version is older than it. Open [`Update.cmd`](Update.cmd) on GitHub, click **Download
+  raw file**, put it next to `Install.cmd` and double-click it. It finds out by itself which version you have.
 
 **To remove it**, delete the folder. Your saves are in `game\mc0`, so copy those first if you want to keep them.
 
@@ -287,7 +300,7 @@ scripts) and `select_pictures.py` (the pictures of character select). They need 
 
 | | |
 |---|---|
-| `Install.cmd`, `Play.cmd` | Make the game, start the game |
+| `Install.cmd`, `Play.cmd`, `Update.cmd` | Make the game, start the game, get the newest version |
 | `mods` | The mods, and where to put more |
 | `documentation/moddingapi` | How to make mods, one page per object, with code to copy |
 | `documentation/moddingexamples` | Example mods with their code |
