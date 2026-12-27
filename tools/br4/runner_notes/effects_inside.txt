@@ -55,7 +55,7 @@ Camera, frame (bone), pictures, atomic (part), clump (model), light, geometry (s
 
 = 0x15D470 | Viewers: starts the camera task
 
-= 0x15D640 | Viewers, camera: works out its place from the turning and the distance
+= 0x15D640 | Viewers, camera: gets the coloured cross ready that 0x15D728 draws: 6 points, red, green and blue
 
 = 0x15D728 | Viewers, camera: draws the cross at the point it looks at
 
@@ -178,7 +178,7 @@ makes other particles or sources, changes the picture, and ends the particle.
 
 = 0x167488 | Particles: sets the camera that they are drawn for
 
-= 0x1674B8 | Particles: draws all layers, the bits of a1 say which
+= 0x1674B8 | Particles: draws the layers, the bits of a0 say which; with a1 = 0 it only takes over the camera
 
 = 0x167620 | Particles: draws one that always looks at the camera, or lies flat
 

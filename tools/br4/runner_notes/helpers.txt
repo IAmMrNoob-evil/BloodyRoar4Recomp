@@ -93,7 +93,7 @@ The folder of the file itself, and next to it a folder "textures".
 
 = 0x121B40 | Textures: counts all in a file
 
-= 0x121B88 | Textures: counts until the wanted number is reached
+= 0x121B88 | Textures: counts all in a file and keeps the one with the wanted number
 
 = 0x121BB8 | Textures: gets number a1 of a file
 

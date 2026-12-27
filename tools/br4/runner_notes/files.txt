@@ -217,7 +217,7 @@ Only loads what is not there yet; keeps the numbers at 0x3FFEBC (stage), 0x3FFEC
 = 0x130B58 | Works out which fighters and stage come next and starts loading them (0x130540)
 
 = 0x1018F0 | Runs one screen until it ends: title, demo, memory card and so on
-a0 = screen: 1 developer menu, 2 and 6 demo fight, 3 title, 4 memory card at the start, 5 automatic saving.
+a0 = screen: 1, 2 and 6 demo fight (1 with a task of its own, 0x101518), 3 title, 4 memory card at the start, 5 automatic saving.
 Loads the script, then one round of all tasks per frame, then frees what the screen loaded.
 
 = 0x103768 | Graphics: starts the picture system
