@@ -25,6 +25,7 @@
 #include "ps2_iop_host.h"
 #include "ps2_audio_stream.h"
 #include "antialiasing/ps2_antialiasing.h"
+#include "ps2_window_clock.h"
 #include "ps2x/iop/iop_subsystem.h"
 
 #include <iostream>
@@ -54,6 +55,10 @@ namespace ps2_stubs
 {
     void resetSifState();
 }
+
+#if !defined(PLATFORM_VITA)
+extern "C" void glfwPollEvents(void); // GLFW is part of raylib
+#endif
 
 #define ELF_MAGIC 0x464C457F // "\x7FELF" in little endian
 #define ET_EXEC 2            // Executable file
@@ -452,7 +457,7 @@ static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint
                 const uint64_t audioDrops = spu2AudioLatencyDroppedFrames();
                 const uint64_t pushed = spu2AudioPushedFrames();
                 std::fprintf(stderr,
-                             "[perf] vsync=%llu guest_vps=%.1f host_fps=%.1f black_frames=%u last_black(tick=%llu dispfbp=0x%x srcfbp=0x%x) audio_rate=%.0f audio_underruns=+%llu audio_dropped_frames=+%llu\n",
+                             "[perf] vsync=%llu guest_vps=%.1f host_fps=%.1f black_frames=%u last_black(tick=%llu dispfbp=0x%x srcfbp=0x%x) audio_rate=%.0f audio_underruns=+%llu audio_dropped_frames=+%llu pictures_shown=%.1f picture_wait_ms=%.2f\n",
                              static_cast<unsigned long long>(currentTick),
                              static_cast<double>(currentTick - s_lastTick) / elapsed,
                              static_cast<double>(s_hostFrames) / elapsed,
@@ -462,7 +467,12 @@ static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint
                              s_lastBlackSourceFbp,
                              static_cast<double>(pushed - s_lastPushed) / elapsed,
                              static_cast<unsigned long long>(underruns - s_lastUnderruns),
-                             static_cast<unsigned long long>(audioDrops - s_lastAudioDrops));
+                             static_cast<unsigned long long>(audioDrops - s_lastAudioDrops),
+                             static_cast<double>(ps2_window_clock::g_window.shown) / elapsed,
+                             std::chrono::duration<double, std::milli>(ps2_window_clock::g_window.waited).count() /
+                                 static_cast<double>(std::max<uint64_t>(ps2_window_clock::g_window.shown, 1u)));
+                ps2_window_clock::g_window.shown = 0u;
+                ps2_window_clock::g_window.waited = {};
                 ps2x_vk::reportPerf(elapsed);
                 // What every guest thread is doing, so a run that freezes shows what it is waiting for.
                 for (const EeThreadSnapshot &thread : rt->eeScheduler().snapshot().threads)
@@ -937,7 +947,13 @@ bool PS2Runtime::initialize(const char *title)
         InitAudioDevice();
         m_audioBackend.setAudioReady(IsAudioDeviceReady());
 #endif
+#if defined(PLATFORM_VITA)
         SetTargetFPS(60);
+#else
+        SetTargetFPS(0); // run() decides when to redraw
+        // PS2X_WINDOW_TIMER=1: 60 times a second whatever the renderer does, to compare picture_wait_ms (PS2X_PERF_LOG).
+        ps2_window_clock::g_window.timer = std::getenv("PS2X_WINDOW_TIMER") != nullptr;
+#endif
         ps2_gamepad::initialize();
         if (m_debugUiInitCallback)
         {
@@ -2760,7 +2776,6 @@ void PS2Runtime::run()
     bool wideWindow = isBr4 && ps2_picture::widescreen() && ps2_window::g_keptSize;
     int settledHeight = 0, movingHeight = 0; // of the picture in the window; settled once it stays the same for a while
     double movedAt = 0.0;
-    int windowRate = ps2_speed::kNormal; // what SetTargetFPS was last given
     std::string windowShot; // PS2X_SHOT_REQUEST "window:path": saved after the menus are drawn
     while (!isStopRequested() && !gameThreadFinished.load(std::memory_order_acquire))
     {
@@ -2796,11 +2811,13 @@ void PS2Runtime::run()
 
             }
         });
-        if (const int rate = ps2_speed::windowRate(); rate != windowRate)
-        {
-            windowRate = rate;
-            SetTargetFPS(rate);
-        }
+#if !defined(PLATFORM_VITA)
+        ps2_window_clock::g_window.wait(ps2_speed::windowRate(), [] {
+            // Only what is down now changes here. raylib's "pressed" compares with its last PollInputEvents, in EndDrawing.
+            glfwPollEvents();
+            ps2_gamepad::refresh();
+        });
+#endif
         ps2_gamepad::update();
         if (const int wanted = ps2_input_script::takeRenderer(); wanted >= ps2x_vk::kCpu && wanted <= ps2x_vk::kSoftware)
         {

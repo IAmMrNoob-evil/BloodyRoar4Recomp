@@ -1,6 +1,7 @@
 #include "runtime/gs/gs_vulkan.h"
 #include "runtime/gs/ps2_gif_buffer.h"
 #include "../modding_framework/ps2_mods.h"
+#include "../ps2_window_clock.h"
 
 #include "runtime/ps2_memory.h"
 #include "runtime/gs/gs_frontend.h"
@@ -322,6 +323,8 @@ namespace ps2x_vk
                                 std::memcpy(regs, payload, sizeof(regs));
                                 // arg bit 0: field; bit 1: the display is off, keep the previous picture.
                                 ps2x_gsbridge::VSync(regs, header.arg & 1u, (header.arg & 2u) == 0u);
+                                if ((header.arg & 2u) == 0u)
+                                    ps2_window_clock::pictureFinished();
                                 s_count.gsVSyncNs.fetch_add(nanosSince(start), std::memory_order_relaxed);
                                 ++frames;
                                 break;

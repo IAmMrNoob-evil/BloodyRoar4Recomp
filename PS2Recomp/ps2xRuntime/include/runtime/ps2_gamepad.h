@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <string>
 
-// The host controllers. The window thread updates them once per frame; any thread may read them.
+// The host controllers. The window thread keeps them up to date; any thread may read them.
 // Button codes are positions: 1-17 are raylib's GamepadButton values, followed by a few only SDL3 reports.
 // Controllers go to the players in the order they were connected; swapPlayers() trades them.
 namespace ps2_gamepad
@@ -29,7 +29,8 @@ namespace ps2_gamepad
     };
 
     void initialize();
-    void update();
+    void update();  // once per redraw of the window
+    void refresh(); // reads them in between, so that the game gets a button sooner
     void shutdown();
 
     bool down(int button, int player = 0);

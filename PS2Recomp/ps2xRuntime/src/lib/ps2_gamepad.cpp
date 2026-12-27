@@ -5,6 +5,7 @@
 #include <array>
 #include <atomic>
 #include <iostream>
+#include <utility>
 #include <vector>
 
 #if defined(PS2X_HAS_SDL3)
@@ -21,6 +22,7 @@ namespace
     {
         std::atomic<uint32_t> buttons{0u}; // bit n: button code n is down
         std::array<std::atomic<uint8_t>, ps2_gamepad::kAxisCount> sticks{{0x80, 0x80, 0x80, 0x80}};
+        uint32_t wentDown = 0u; // since the last update()
         uint32_t pressed = 0u;
     };
     std::array<PlayerState, kPlayers> g_players;
@@ -31,7 +33,7 @@ namespace
     {
         PlayerState &state = g_players[player];
         // Buttons already held on a controller that was just picked up still count as pressed.
-        state.pressed = buttons & ~(sameController ? state.buttons.load(std::memory_order_relaxed) : 0u);
+        state.wentDown |= buttons & ~(sameController ? state.buttons.load(std::memory_order_relaxed) : 0u);
         state.buttons.store(buttons, std::memory_order_relaxed);
         for (size_t i = 0; i < sticks.size(); ++i)
             state.sticks[i].store(static_cast<uint8_t>(128.0f + std::clamp(sticks[i], -1.0f, 1.0f) * 127.0f), std::memory_order_relaxed);
@@ -140,6 +142,13 @@ namespace
 #endif
 }
 
+void ps2_gamepad::update()
+{
+    refresh();
+    for (PlayerState &state : g_players)
+        state.pressed = std::exchange(state.wentDown, 0u);
+}
+
 #if defined(PS2X_HAS_SDL3)
 void ps2_gamepad::initialize()
 {
@@ -152,7 +161,7 @@ void ps2_gamepad::initialize()
         std::cerr << "[gamepad] SDL3 could not start: " << SDL_GetError() << std::endl;
 }
 
-void ps2_gamepad::update()
+void ps2_gamepad::refresh()
 {
     if (!g_started)
         return;
@@ -264,7 +273,7 @@ namespace
     }
 }
 
-void ps2_gamepad::update()
+void ps2_gamepad::refresh()
 {
     for (int player = 0; player < kPlayers; ++player)
     {
