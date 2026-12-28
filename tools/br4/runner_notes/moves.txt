@@ -204,7 +204,8 @@ Bakuryu, Busuzima, Kohryu, Uranus, Uriko and Xion use it. Attacking and getting 
 = 0x1269F0 | Fighter: asks how fast it turns invisible or visible right now, 0 = not (message 21)
 
 = 0x129698 | Beast: tells if the fighter changes into the beast now, and does it
-Needs the beast button and enough gauge. a1 = in what situation.
+Only when the health is gone and there is beast gauge left. No button is needed. a1 = in what situation.
+The buttons are looked at in 0x12D198 (punch + kick + beast) and 0x12CD10 (guard + beast).
 
 = 0x12A2F8 | Beast: changes back to human
 a1 bits: 1 no effect, 2 no sound, 4 keep the gauge, 16 always (without it not during an attack and some more), 32 leaves invisibility alone.
@@ -397,7 +398,8 @@ The bars on the screen follow one point per frame.
 
 = 0x13A450 | Health: saves up beast gauge, always the same amount
 
-= 0x13A5A8 | Health: saves up some beast gauge for a guarded attack
+= 0x13A5A8 | Health: saves up some beast gauge when the own attack reaches the frame in which it can hit
+An eighth of its damage, only as a human.
 
 = 0x13AD50 | Health: turns health into beast gauge
 

@@ -25,6 +25,11 @@ These need no code:
 | Add a stage, or change one | [Stages](moddingapi/stages.md) |
 | Look up when an attack hits and how long it takes | [Frame data](frame-data.md) |
 
+## How the game works
+
+**[How the game works](game/README.md)** explains Bloody Roar 4 in plain words: what happens in a frame, how moves, hits, the beast, the computer
+opponent, stages and menus work, and where things are in memory. Good to read before the pages below.
+
 ## The runner
 
 The runner is the game's own program, turned into C++. These pages say how the game works inside. You do not need them for most mods.
