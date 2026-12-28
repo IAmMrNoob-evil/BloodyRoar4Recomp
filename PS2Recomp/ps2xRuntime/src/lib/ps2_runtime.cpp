@@ -704,13 +704,8 @@ PS2Runtime::~PS2Runtime()
         m_iopHost.reset();
 #if defined(PLATFORM_VITA)
         m_audioBackend.stopAll();
-        m_audioBackend.setAudioReady(false);
 #else
-        if (IsAudioDeviceReady())
-        {
-            CloseAudioDevice();
-            m_audioBackend.setAudioReady(false);
-        }
+        ps2_audio_device::close();
 #endif
         if (m_debugUiInitialized && m_debugUiShutdownCallback)
         {
@@ -944,8 +939,7 @@ bool PS2Runtime::initialize(const char *title)
         InitWindow(HOST_WINDOW_WIDTH, HOST_WINDOW_HEIGHT, title);
         if (startMinimized)
             ps2x_vk::showMinimizedWithoutFocus(GetWindowHandle());
-        InitAudioDevice();
-        m_audioBackend.setAudioReady(IsAudioDeviceReady());
+        ps2_audio_device::open();
 #endif
 #if defined(PLATFORM_VITA)
         SetTargetFPS(60);

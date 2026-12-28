@@ -16,6 +16,8 @@ Mods with code need the same C++ compiler as the installer. Mods without code ar
 | `team_battle` | Add an item to the main menu and start one of the game's hidden modes with it | 37 |
 | `shadow_xion` | Add a slot to character select, with its own pictures and name | 26 |
 | `own_character` | Add a [character](../moddingapi/characters.md) with its own costume, name, health, special move and combo | 24 |
+| `changed_attacks` | [Change and take away](../moddingapi/fighters.md#changing-the-games-attacks) the game's own attacks | 23 |
+| `workshop` | The whole [workshop](../moddingapi/workshop.md): windows, tabs, a camera of your own, stopping the time, own attacks | 1135 |
 | `five_hits` | Hit five times in a row, in three ways: an attack of your own, one of the game's, and a string | 51 |
 | `freecam` | Fly the camera around in a fight, with the keyboard, mouse and controller | 121 |
 | `more_memory` | Give the game more memory than a PS2 has, with a slider and a reset button | 34 |

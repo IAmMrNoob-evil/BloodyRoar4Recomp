@@ -23,13 +23,26 @@ name as text.
 | `setPartner(fighter, costume)` | It always has this one at its side, see [partner](player.md#partner) |
 | `addSpecialMove(input, function)` | [Your own input](#your-own-special-move) |
 | `addCombo()` | [Your own string](#your-own-combo) |
+| `attack(number)` | [Changes or removes](#changing-the-games-attacks) one of the game's attacks |
 | `addCostume(name, copyOf)`, `findCostume(number)`, `costumeCount()` | See [costumes](costumes.md) |
 
-For moves that only a [character of your own](characters.md#moves-of-its-own) has, call `addSpecialMove` and `addCombo` on its slot.
+For moves that only a [character of your own](characters.md#moves-of-its-own) has, call `addSpecialMove`, `addCombo` and
+`attack` on its slot.
 
 ## Your own special move
 
-How inputs are written is on [its own page](inputs.md).
+Inputs are written with numbers. They are the directions of the stick, laid out like the number pad of a keyboard:
+
+```
+7 8 9        ↖ ↑ ↗
+4 5 6        ← • →
+1 2 3        ↙ ↓ ↘
+```
+
+→ is forward, ← is back, and • is the stick in the middle.
+
+`236` is ↓ ↘ →, a **quarter circle forward**. `214` is ↓ ↙ ←, a **quarter circle back**. The letters are the buttons: `P` punch, `K` kick, `B` beast, `G` guard. So `236K` is quarter circle forward + kick. More
+of them are on [the page about inputs](inputs.md).
 
 ```cpp
 // down, down, punch + kick: a taunt
@@ -82,6 +95,17 @@ nagi.addSpecialMove("44K", [kick](Player &player) { player.startAttack(kick); })
 The time of an attack, one after the other: **windup** (it can't hit yet), **active** (it hits), **recovery** (it can't hit any more, and
 the fighter can't move yet).
 
+**Only an animation:** leave the hits out. The move then plays its whole animation once and hits nobody, like a taunt:
+
+```cpp
+Attack taunt;
+taunt.animation = 150;
+nagi.addSpecialMove("22T", [taunt](Player &player) { player.startAttack(taunt); });
+```
+
+Don't use `player.animation.play` for that. It only moves the body, so the game goes on with what the fighter was doing and cuts it off
+as soon as it walks or stands up again.
+
 ### Attack
 
 | Name | If you don't set it | |
@@ -103,7 +127,8 @@ the fighter can't move yet).
 | `guardStun` | -1 | The same after a guard. -1: `strength` / 2 + 5, from 10 to 24 |
 | `height` | `Middle` | `AttackHeight::High`, `Middle` or `Low`: how it has to be guarded |
 | `reaction` | `Normal` | `HitReaction::Normal`, `Stagger`, `Launch` (up), `KnockAway` or `Slam` (down) |
-| `addHitBox(bone, size)` | | The part of the body that hits, and how big it is, in meters. **Every hit needs at least one.** Without a size: hands, arms and lower legs 0.15, head 0.25, the rest 0.2 |
+| `opponentAnimation` | -1 | What the other one does when it gets hit: a number of its own animations. -1: as the game has it |
+| `addHitBox(bone, size, offset)` | | The part of the body that hits, and how big it is, in meters. **Every hit needs at least one.** Without a size: hands, arms and lower legs 0.15, head 0.25, the rest 0.2 |
 
 - The body has to reach the other one: if the foot in the animation is somewhere else at that moment, the kick misses.
   `match.showBoxes = true` shows all boxes.
@@ -138,7 +163,85 @@ normal punch waits.
 between the hits.
 
 - Copy the times and damage of an attack from its [frame data](../frame-data.md).
-- Hit boxes can be much bigger than the hand: those of attack 390 are 0.76 to 1.02 meters. With the normal size the last hit missed.
+- If a hit misses, make its box bigger, or set the reaction of the hit before it to `Normal`: `Launch` can throw the other one out of reach. The game's attack 390 has boxes of 0.15 to 0.2 meters, `five_hits` uses much bigger ones, because
+  the last hit missed with the normal size.
+
+**`offset`** moves a hit box away from its body part: `hit.addHitBox(10, 0.2f, {0.1f, 0, 0})`. It is `{x, y, z}` in meters and turns with the
+bone, so x is not always forward. [The workshop](workshop.md) shows you where it ends up.
+
+## Changing the game's attacks
+
+`attack(number)` changes an attack that the game already has. What you don't set stays like it is.
+
+```cpp
+AttackChange &upper = nagi.attack(128);         // quarter circle forward + punch (236P): two hits
+upper.hits[0].damage = 5;                       // the first hit
+upper.hits[1].damage = 30;                      // the second hit
+upper.hits[1].reaction = HitReaction::Launch;   // it throws up into the air
+
+nagi.attack(129).remove();                      // quarter circle forward + kick (236K) is gone
+```
+
+The number is the game's own name for the attack, not a command: a player never sees it. It is the one of `events.attackStart` and `player.startAttack`. [Frame data](../frame-data.md) lists all attacks with their hits;
+there it is `action` - 144. The first hit is `hits[0]`, the one with the number 1 in that table.
+
+**Which command starts which number?** Print the list of a fighter. It needs a fight, so do it when a round starts:
+
+```cpp
+events.roundStart([] {
+    for (const SpecialMove &move : match.players[0].specialMoves)
+        print(move.input, " starts attack ", move.attack);
+});
+```
+
+An attack that is not in the list can be a normal punch or kick, a part of a string, or one that no command starts.
+
+**Another command** for a move the game has: take the old one away and start the attack from a command of your own.
+
+```cpp
+nagi.attack(128).remove();                                                     // not with 236P any more
+nagi.addSpecialMove("22P", [](Player &player) { player.startAttack(128); });   // now with down twice + punch
+```
+
+### AttackChange
+
+| Name | If you don't set it | |
+|---|---|---|
+| `hits[number]` | | One [hit](#hitchange) |
+| `animation` | the game's | The number of another animation. The hits still come at the old times |
+| `speed` | 1 | 2 is twice as fast: animation, hits and the time after them |
+| `remove()` | | No button leads to it any more, also not for the computer. `player.startAttack(number)` still does it |
+| `restore()` | | Everything like the game has it again |
+
+### HitChange
+
+| Name | If you don't set it | |
+|---|---|---|
+| `damage`, `strength` | the game's | |
+| `later` | 0 | It hits that many frames later, below 0 earlier. The animation gets slower or faster to fit, and the hits after it move too |
+| `active` | the game's | Frames in which it can hit |
+| `hitStun`, `guardStun` | the game's | Frames the other one can't move after a hit or a guard |
+| `height`, `reaction` | the game's | Like in [`Hit`](#hit) |
+| `opponentAnimation` | the game's | What the other one does when it gets hit: a number of its own animations |
+| `boxSize` | 1 | The game's hit boxes times this |
+| `boxOffset` | none | Moves the game's hit boxes, `{x, y, z}` in meters |
+| `addHitBox(bone, size, offset)` | | Your own hit boxes, like in [`Hit`](#hit). The first one takes away the game's |
+
+- Write the `&` in `AttackChange &upper`, or it doesn't compile.
+- Use `attack(...)` in `start()` once. After that you can change it at any time, from [settings](drawing.md#ui) too. It counts from the
+  next time the attack starts; for a single hit from the next time that hit comes.
+- Several mods can change the same attack. If two set the same thing, only one of them counts.
+- A removed special move is forgotten, so the same buttons can lead to a simpler attack: without `236K` often to the normal kick.
+- Some attacks start another one by themselves. Those can't be removed, only changed.
+- Some attacks check something on the way. Nagi's 390 stops before its last hit if the opponent isn't caught any more, so with another
+  animation that misses it ends early.
+- Throws and what fighters fire don't work this way.
+- The light and the trail of a hit stay where the game has them, even with hit boxes of your own.
+
+With [the workshop](workshop.md) you can do all of this while you watch, and copy the code.
+
+**Example:** `changed_attacks`. We tried all of this with Nagi's attacks 390, 5, 129 and 0 in training, and in a fight between two computers
+where all attacks of Nagi and Xion were changed.
 
 ## Your own combo
 

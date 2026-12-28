@@ -54,6 +54,15 @@ uint64_t spu2AudioPushedFrames();
 uint64_t spu2AudioUnderruns();
 uint64_t spu2AudioLatencyDroppedFrames();
 
+// The PC's sound device. Opening it can take minutes when Windows' sound is stuck, so it happens beside the
+// game: until it is ready the game runs without sound.
+namespace ps2_audio_device
+{
+    void open();                 // comes back at once
+    [[nodiscard]] bool ready();  // any thread
+    void close();                // waits a moment at most if it is still opening
+}
+
 // Plays SPU2 output through the host audio device.
 class Spu2AudioOutput
 {

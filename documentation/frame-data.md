@@ -13,7 +13,7 @@ writes a table with every attack of a fighter (`nag` is the name of the folder i
 | Column | |
 |---|---|
 | `action` | The number of the attack. The game has no names for them |
-| `hit` | 1 is the first hit of the attack, 2 the second, and so on |
+| `hit` | 1 is the first hit of the attack, 2 the second, and so on. In a mod that is `hits[0]`, `hits[1]`, see [Changing attacks](moddingapi/fighters.md#changing-the-games-attacks) |
 | `first frame`, `last frame` | When it can hit |
 | `damage` | What it takes, before anything that makes it stronger or weaker |
 | `second damage` | How strong the hit is. The hit reaction lasts this number + 6 frames, at least 16. It also sets how far they get pushed. See [Fights](runner/fights.md) |

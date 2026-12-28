@@ -34,6 +34,8 @@ imgui.ini
 /mods/*/mcp.ini
 /mods/*/card_backups/
 /mods/*/memory/
+# Models that you try out in the workshop: they may be the game's
+/mods/workshop/chr/
 ps2_log.txt
 ps2_debug_dumps/
 __pycache__/

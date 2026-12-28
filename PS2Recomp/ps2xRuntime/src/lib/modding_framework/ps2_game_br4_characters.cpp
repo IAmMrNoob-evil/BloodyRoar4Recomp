@@ -51,6 +51,16 @@ namespace ps2_game_br4_characters
         std::mutex s_lock;
         std::vector<Character> s_characters;
         std::vector<Link> s_links;
+        // Where a character's files come from, to look there again.
+        struct Source
+        {
+            size_t layer;
+            int item, fighter;
+            fs::path folder, root;
+            uint64_t list;               // which files there were
+            std::map<int, int> costumes; // their ids, by the number in the files' names
+        };
+        std::vector<Source> s_sources;
         Side s_sides[4]; // the two players, then their partners
         std::map<std::string, Made> s_made;
         uint64_t s_revision = 0;
@@ -132,10 +142,44 @@ namespace ps2_game_br4_characters
         {
             packed.name = "chr/" + folder + "/" + leaf(packed.name);
         }
+
+        // A number for the files in a character's folder; times: also for when they were saved.
+        uint64_t listOf(const fs::path &folder, bool times)
+        {
+            std::vector<std::pair<std::string, uint64_t>> all;
+            std::error_code failed;
+            for (fs::recursive_directory_iterator at(folder, failed), end; !failed && at != end; at.increment(failed))
+            {
+                std::error_code gone;
+                const std::string name = lower(utf8(at->path().filename()));
+                int of = 0;
+                if (!at->is_regular_file(gone) || !(number(name, of) || isPicture(at->path()) || name == "character.ini"))
+                    continue;
+                uint64_t saved = 0;
+                if (times || name == "character.ini")
+                {
+                    saved = static_cast<uint64_t>(at->last_write_time(gone).time_since_epoch().count());
+                    saved = saved * 31 + static_cast<uint64_t>(at->file_size(gone));
+                }
+                all.emplace_back(lower(utf8(at->path())), saved);
+            }
+            std::sort(all.begin(), all.end());
+            uint64_t stamp = 1469598103934665603ull;
+            for (const auto &[name, saved] : all)
+                stamp = (stamp ^ std::hash<std::string>()(name) ^ saved) * 1099511628211ull;
+            return stamp | 1;
+        }
     }
 
-    bool add(size_t layer, int item, int fighter, const fs::path &folder, const fs::path &root, const Log &log)
+    bool add(size_t layer, int item, int fighter, const fs::path &folder, const fs::path &root, const Log &log, bool again)
     {
+        Source source{layer, item, fighter, folder, root, listOf(folder, false)};
+        {
+            std::lock_guard<std::mutex> lock(s_lock);
+            for (const Source &one : s_sources)
+                if (one.layer == layer && one.item == item && one.fighter == fighter)
+                    source.costumes = one.costumes; // it keeps them
+        }
         const char *const base = folderOf(fighter);
         std::error_code failed;
         if (!base || !fs::is_directory(folder, failed))
@@ -223,7 +267,11 @@ namespace ps2_game_br4_characters
             put(made.shared, {layer, item, Change::Picture, one.target, one.file});
         for (const auto &[which, files] : costumes)
         {
-            const int costume = ps2_game_br4_costumes::add(layer, fighter, made.name + (which ? " " + std::to_string(which + 1) : ""), 0);
+            int &costume = source.costumes[which];
+            if (costume)
+                ps2_game_br4_costumes::clear(layer, costume);
+            else
+                costume = ps2_game_br4_costumes::add(layer, fighter, made.name + (which ? " " + std::to_string(which + 1) : ""), 0, again);
             if (!costume)
             {
                 log("no room for another costume");
@@ -246,17 +294,67 @@ namespace ps2_game_br4_characters
         std::lock_guard<std::mutex> lock(s_lock);
         s_characters.erase(std::remove_if(s_characters.begin(), s_characters.end(), [&](const Character &one) { return one.layer == layer && one.item == item; }), s_characters.end());
         s_characters.push_back(std::move(made));
+        s_sources.erase(std::remove_if(s_sources.begin(), s_sources.end(), [&](const Source &one) { return one.layer == layer && one.item == item; }), s_sources.end());
+        s_sources.push_back(std::move(source));
         ++s_revision;
         return true;
     }
 
-    int loadFolder(size_t layer, const fs::path &folder, const fs::path &root, const Log &log)
+    int next(int item)
+    {
+        std::lock_guard<std::mutex> lock(s_lock);
+        int found = 0;
+        for (const Character &one : s_characters)
+            if (one.item > item && (!found || one.item < found))
+                found = one.item;
+        return found;
+    }
+
+    int lookAgain(size_t layer, const fs::path &folder, const fs::path &root, const Log &log)
+    {
+        std::vector<Source> known;
+        {
+            std::lock_guard<std::mutex> lock(s_lock);
+            std::copy_if(s_sources.begin(), s_sources.end(), std::back_inserter(known), [&](const Source &one) { return one.layer == layer; });
+        }
+        int found = 0;
+        std::error_code failed;
+        for (const Source &one : known)
+            if (fs::is_directory(one.folder, failed) && listOf(one.folder, false) != one.list && add(layer, one.item, one.fighter, one.folder, one.root, log, true))
+                ++found;
+        return found + loadFolder(layer, folder, root, log, true);
+    }
+
+    uint64_t savedStamp(int item)
+    {
+        fs::path folder;
+        {
+            std::lock_guard<std::mutex> lock(s_lock);
+            const Character *const one = characterOf(item);
+            for (const Source &source : s_sources)
+                if (one && source.item == item && source.layer == one->layer)
+                    folder = source.folder;
+        }
+        return folder.empty() ? 0 : listOf(folder, true);
+    }
+
+    int loadFolder(size_t layer, const fs::path &folder, const fs::path &root, const Log &log, bool again)
     {
         int loaded = 0;
         std::map<std::string, int> items;            // by the folder's name
         std::vector<std::pair<int, std::string>> partners;
         for (const fs::path &one : foldersWith(folder, "character.ini"))
         {
+            if (again)
+            {
+                std::lock_guard<std::mutex> lock(s_lock);
+                const auto known = std::find_if(s_sources.begin(), s_sources.end(), [&](const Source &source) { return source.layer == layer && source.folder == one; });
+                if (known != s_sources.end())
+                {
+                    items[lower(utf8(one.filename()))] = known->item;
+                    continue;
+                }
+            }
             const std::string where = utf8(one.filename()) + "/character.ini: ";
             std::string name = upper(utf8(one.filename()));
             int fighter = 0, health = 0, beast = 0;
@@ -298,7 +396,7 @@ namespace ps2_game_br4_characters
             for (const auto &[picture, kind] : {std::pair{"small.png", Kind::Small}, {"big.png", Kind::Big}, {"name.png", Kind::Name}, {"bar.png", Kind::Bar}})
                 if (fs::exists(one / picture, failed))
                     ps2_game_br4_grid::setPicture(layer, item, kind, one / picture);
-            if (add(layer, item, fighter, one, root, log))
+            if (add(layer, item, fighter, one, root, log, again))
                 ++loaded;
             if (hidden) // only as somebody's partner
                 ps2_game_br4_menus::show(layer, PS2X_MENU_FIGHTERS, item, false);
@@ -344,6 +442,7 @@ namespace ps2_game_br4_characters
         std::lock_guard<std::mutex> lock(s_lock);
         s_links.erase(std::remove_if(s_links.begin(), s_links.end(), [&](const Link &one) { return one.layer == layer; }), s_links.end());
         s_characters.erase(std::remove_if(s_characters.begin(), s_characters.end(), [&](const Character &one) { return one.layer == layer; }), s_characters.end());
+        s_sources.erase(std::remove_if(s_sources.begin(), s_sources.end(), [&](const Source &one) { return one.layer == layer; }), s_sources.end());
         ++s_revision;
     }
 
@@ -351,6 +450,7 @@ namespace ps2_game_br4_characters
     {
         std::lock_guard<std::mutex> lock(s_lock);
         s_characters.clear();
+        s_sources.clear();
         s_made.clear();
         s_links.clear();
         for (Side &side : s_sides)

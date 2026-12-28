@@ -93,9 +93,12 @@ match.players[1].position = {0, 0, 0};   // to the middle
 | `action` | `int` | read | The game's number for it. 144 and up are attacks |
 | `lastAction` | `int` | read | The one before |
 | `canThrow` | `bool` | read | The other fighter could be thrown now. It does not look at the distance |
+| `hurtBoxes` | list of [`BodyBox`](#hurtboxes-and-collisionboxes) | | Where it can be hit |
+| `collisionBoxes` | list of [`BodyBox`](#hurtboxes-and-collisionboxes) | | What the other fighter bumps into |
 | `comboCount` | `int` | read, change | Up to 80. Makes the later hits of a combo weaker |
 | `hitStun` | `int` | read, change | Length of the hit reaction |
 | `guardStun` | `int` | read, change | How long it still can't move after a guard |
+| `attacks` | list of `int` | read | The numbers of all its attacks, also throws and parts of strings |
 | `specialMoves` | list of [`SpecialMove`](fighters.md#specialmove) | read | All inputs of this fighter, [more](#more-about-moves) |
 
 | Method | |
@@ -145,6 +148,34 @@ match.players[0].shoot(ball);
 `AttackHit`, `AttackGuarded`, `None`.
 
 `getState()` gives the first one of this list that is true.
+
+### hurtBoxes and collisionBoxes
+
+Attacks hit the **hurt boxes** of the other fighter. The **collision boxes** keep the two from walking through each other while both stand. All
+of them are balls that belong to a part of the body. Nagi and Xion have 13 hurt boxes and 9 collision boxes.
+
+```cpp
+events.roundStart([] {
+    Player &player = match.players[0];
+    player.hurtBoxes[0].size = 0.1f;                      // the head is harder to hit
+    for (const BodyBox &box : player.collisionBoxes)      // the other one can't come as close
+        box.size = 0.3f;
+});
+```
+
+| Name | Type | | |
+|---|---|---|---|
+| `bone` | `int` | read | The body part |
+| `size` | `float` | read, change | In meters |
+| `offset` | `Position` | read, change | How far away from the body part, in meters. It turns with it |
+| `on` | `bool` | read, change | Only for hurt boxes. The game turns collision boxes on again by itself, so give those the size 0 |
+
+- It stays until the fight is left. Set it again in `events.roundStart`, then it is right in every fight. Use fixed numbers
+  there: `box.size = box.size * 2` would double it again each round.
+- In the air and on the floor the game uses another box for the collision. That one can't be changed yet.
+- The beast has its own boxes. Change those in `events.beastChange`.
+- Which box is which: [the workshop](workshop.md) shows them, tab **Body**.
+- What hits is in [attacks](fighters.md#changing-the-games-attacks).
 
 ### More about moves
 
@@ -200,10 +231,13 @@ match.players[0].animation.play(150);
 |---|---|---|---|
 | `number` | `int` | read | The one that runs |
 | `time` | `float` | read, change | How far it is, in seconds |
+| `length` | `float` | read | How long all of it is, in seconds |
 | `speed` | `float` | read, change | 1 is normal, 0.5 half. Of an attack too: its hits come later then. Until the next attack |
 | `paused` | `bool` | read, change | It stands still |
 | `mirrored` | `bool` | read, change | Left and right are swapped |
 | `loops` | `bool` | read, change | It starts again at its end |
+| `has(number)` | `bool` | | Does the fighter have an animation with this number? |
+| `lengthOf(number)` | `float` | | How long that one is, in seconds. 0 if the fighter does not have it |
 | `play(number, mixTime)` | | | Plays any animation of the fighter. It only moves the body and does not hit. `mixTime`: seconds to go over from the old pose, can be left out |
 
 [Animations in Blender](../animations.md) has the numbers: 1 walk, 5 run, 144 and up the attacks.
@@ -218,6 +252,9 @@ The attack it does right now.
 | `strength` | `int` | read, change | How far it pushes, and how long the other one can't move |
 | `framesUntilHit` | `int` | read | 0 from the moment it can hit |
 | `framesHitting` | `int` | read | Until it stops hitting |
+| `hit` | `int` | read | Which hit is on: 0 is the first, -1 is none yet. Only for attacks that you called [`attack(number)`](fighters.md#changing-the-games-attacks) for |
+| `height`, `reaction` | | read | Like in [`Hit`](fighters.md#hit) |
+| `boxes` | list | read | What hits. Each one has a `bone` and a `size` in meters |
 
 ## input
 

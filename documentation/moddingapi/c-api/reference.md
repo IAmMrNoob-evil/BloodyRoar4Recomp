@@ -162,6 +162,13 @@ Functions that return `int` give 0 when it did not work, unless it says somethin
 | 20 | game | `int slot_in_fight(int player)` | The item of the slot that player 0 or 1 was chosen with, or 0. Since 21 also 2 and 3, their partners |
 | 20 | game | `int slot_choose(int player, int item, int *fighter, int *costume)` | As if player 0 or 1 had chosen the slot; gives what to set the fight up with. Item 0 forgets the choice |
 | 21 | init | `int slot_partner(int item, int partner, int fighter, int costume)` | Who always fights at a slot's side: another slot, or if `partner` is 0 a fighter. Both 0 is nobody |
+| 22 | any | `int slot_next(int item, int *fighter, char *name, uint32_t size)` | The character of a mod after that item, 0 for the first. Returns its item, or 0 after the last |
+| 22 | any | `int slot_costume(int item, int index, char *name, uint32_t size)` | The number of a costume that the slot can be chosen with, or -1 after the last |
+| 22 | draw | `int ui_dropdown(const char *label, int *value, const char *const *names, int count)` | A list that folds open; 1 when changed |
+| 22 | game | `int characters_look(void)` | Looks for new characters and files in the mods' folders; returns how many characters have something new |
+| 22 | any | `uint64_t slot_saved(int item)` | Changes when a file of the slot's character is saved |
+| 22 | draw | `int ui_tabs(const char *id, int *value, const char *const *names, int count)` | A row of tabs; 1 when another one was clicked |
+| 22 | draw | `int ui_mouse(ps2x_mouse *mouse)` | The mouse over the picture. 0 while it is on a window |
 | 21 | init | `int game_memory(int megabytes)` | Gives the game more than 32 MB, 256 at most. 0 only asks. Returns how much it has |
 
 ## Recording

@@ -200,6 +200,12 @@ setup.fighters[1] = Fighter::Nagi;
 match.loadFight(setup);
 ```
 
+## In the workshop
+
+The [workshop](workshop.md) has your character in its list, by its name. You can watch its animations there, and change its attacks and
+boxes. **Copy as code** writes them for your character only, so its base stays as it is. The model itself you change in Blender, and
+the fight [loads again](workshop.md#your-own-models) when you save it.
+
 ## Good to know
 
 - A change to the base by another mod (its costume 1, its effects, its moves) also shows on a character that has no such file itself.

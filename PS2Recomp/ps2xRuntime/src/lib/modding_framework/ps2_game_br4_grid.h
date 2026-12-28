@@ -69,6 +69,8 @@ namespace ps2_game_br4_grid
     Cell chosen(int side, int fighter, int costume);
     // As if a side had chosen this portrait. Gives its fighter and the number of the costume it starts with; false: it has none.
     bool fighterIn(int item, int &fighter, int &costume);
+    // The numbers of the costumes that a portrait can be chosen with, as triangle goes through them.
+    std::vector<int> costumesIn(int item);
     bool choose(int side, int item, int &fighter, int &costume);
     // Those both sides chose since the grid opened last.
     std::vector<Cell> allChosen();

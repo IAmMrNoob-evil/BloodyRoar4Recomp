@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-#define PS2X_MOD_API_VERSION 21
+#define PS2X_MOD_API_VERSION 22
 
 #if defined(_WIN32)
 #define PS2X_MOD_EXPORT __declspec(dllexport)
@@ -221,6 +221,14 @@ typedef void (*ps2x_match_fn)(const ps2x_match *match, int previous_state, void 
 
 /* Runs on the game thread when the player chooses the item. */
 typedef int (*ps2x_menu_fn)(int menu, int item, void *user);
+
+/* The mouse, for ui_mouse. x and y are like in the draw functions, moved is since the last picture. */
+typedef struct ps2x_mouse
+{
+    float x, y, moved_x, moved_y;
+    float wheel;  /* turned since the last picture; more than 0 is away from the player */
+    int buttons;  /* held: 1 left, 2 right, 4 middle */
+} ps2x_mouse;
 
 /* Gets the result (v0) of a game function a mod called with call_game. */
 typedef void (*ps2x_call_done_fn)(uint64_t result, void *user);
@@ -577,6 +585,27 @@ typedef struct ps2x_mod_api
      * fighter of the game with a costume. Both 0: nobody. From the next fight on. When both players would have one and there is
      * no memory for two, nobody gets one. slot_in_fight(2) and (3) are the partners' slots. */
     int (*slot_partner)(int item, int partner, int fighter, int costume);
+
+    /* Version 22. The characters that mods have added (slot_files or a character.ini), without the hidden ones: gives the item
+     * of the one after that item, 0 for the first; returns 0 after the last. fighter is the one it is based on, name what
+     * menu_find finds it by (UTF-8, cut off to size). Both may be null. Any thread. */
+    int (*slot_next)(int item, int *fighter, char *name, uint32_t size);
+    /* The mouse over the game's picture; only in a draw callback. Returns 0, and all zeros, while it is on a window of the
+     * game or of a mod, or another program is in front. */
+    int (*ui_mouse)(ps2x_mouse *mouse);
+    /* The costumes a slot can be chosen with, index 0 up: gives the costume's number for its fighter, or -1 after the last.
+     * name is empty for the game's own ones; it may be null. For a fighter of the game: the item of its portrait. Any thread. */
+    int (*slot_costume)(int item, int index, char *name, uint32_t size);
+    /* A list that folds open, for the draw and menu callbacks: value is the index of the chosen name. 1 when it was changed. */
+    int (*ui_dropdown)(const char *label, int *value, const char *const *names, int count);
+    /* A row of tabs; value is the index of the open one. Draw what is in it below. 1 when another one was clicked. */
+    int (*ui_tabs)(const char *id, int *value, const char *const *names, int count);
+    /* Looks through the folders chr of the running mods again: new characters, and files that came or went. Returns how many
+     * characters that were; the next fight that is loaded has them. Game thread only, not while character select is open. */
+    int (*characters_look)(void);
+    /* A number that changes when a file of the slot's character is saved, comes or goes; 0 if it has no folder. It reads the
+     * folder, so not in every frame. Any thread. */
+    uint64_t (*slot_saved)(int item);
 } ps2x_mod_api;
 
 /* Exported by the mod. Return nonzero if the mod started, 0 to be unloaded again.

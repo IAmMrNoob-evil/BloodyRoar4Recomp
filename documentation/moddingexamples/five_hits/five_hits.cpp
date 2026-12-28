@@ -6,7 +6,7 @@ void start()
 {
     const FighterInfo nagi = fighters.get(Fighter::Nagi);
 
-    /* 1. One attack of your own that hits five times: down, down-forward, forward, kick.
+    /* 1. One attack of your own that hits five times: quarter circle forward + kick.
      * It is built like the game's attack 390, with the same animation, frames and damage. */
     Attack rush;
     rush.animation = 525;
@@ -26,7 +26,7 @@ void start()
     }
     nagi.addSpecialMove("236K", [rush](Player &player) { player.startAttack(rush); });
 
-    /* 2. The game's own attack: down, down-back, back, kick. */
+    /* 2. The game's own attack 390, which has no command in the game. Here it gets one: quarter circle back + kick. */
     nagi.addSpecialMove("214K", [](Player &player) { player.startAttack(390); });
 
     /* 3. Five presses, five attacks: down, down, punch, then punch four times. It stops when you stop pressing.

@@ -49,6 +49,7 @@ That is a whole mod. You do not need to know where the game keeps anything in it
 ## More
 
 - [Written inputs](inputs.md): what `236P` means
+- [The workshop](workshop.md): watch animations and attacks frame by frame, change them and copy the code
 - [The game for an AI (MCP)](mcp.md): let Claude Code and others try out your mod
 - [When something goes wrong](problems.md): what the messages in F2 > Mods mean
 - [Example mods](../moddingexamples/README.md): whole mods made this way. Start with `easy_mod`

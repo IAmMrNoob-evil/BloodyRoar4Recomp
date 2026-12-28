@@ -422,6 +422,56 @@ namespace ps2_mods
             return player < 2 ? ps2_game_br4_fight::slotOf(player) : s_partners[player - 2].item;
         }
 
+        int apiSlotNext(int item, int *fighter, char *name, uint32_t size)
+        {
+            if (!s_isBr4)
+                return 0;
+            for (item = ps2_game_br4_characters::next(item); item; item = ps2_game_br4_characters::next(item))
+            {
+                int who = 0, costume = 0;
+                if (!ps2_game_br4_grid::fighterIn(item, who, costume)) // hidden
+                    continue;
+                if (fighter)
+                    *fighter = who;
+                if (name && size)
+                    std::snprintf(name, size, "%s", ps2_game_br4_menus::label(PS2X_MENU_FIGHTERS, item).c_str());
+                return item;
+            }
+            return 0;
+        }
+
+        int apiCharactersLook(void)
+        {
+            if (!s_isBr4 || !t_current)
+                return 0;
+            int found = 0;
+            for (size_t i = 0; i < s_mods.size(); ++i)
+            {
+                const Mod &mod = *s_mods[i];
+                if (mod.info.loaded)
+                    found += ps2_game_br4_characters::lookAgain(i, fromUtf8(mod.dirUtf8.c_str()) / "chr", PS2Runtime::getIoPaths().cdRoot,
+                                                                [&](const std::string &line) { addLog("[" + mod.info.name + "] " + line); });
+            }
+            return found;
+        }
+
+        uint64_t apiSlotSaved(int item) { return s_isBr4 ? ps2_game_br4_characters::savedStamp(item) : 0; }
+
+        int apiSlotCostume(int item, int index, char *name, uint32_t size)
+        {
+            if (name && size)
+                *name = 0;
+            int fighter = 0, costume = 0;
+            if (!s_isBr4 || index < 0 || !ps2_game_br4_grid::fighterIn(item, fighter, costume))
+                return -1;
+            const std::vector<int> numbers = ps2_game_br4_grid::costumesIn(item);
+            if (index >= static_cast<int>(numbers.size()))
+                return -1;
+            if (name && size)
+                std::snprintf(name, size, "%s", ps2_game_br4_costumes::name(fighter, numbers[index]).c_str());
+            return numbers[index];
+        }
+
         int apiSlotChoose(int player, int item, int *fighter, int *costume)
         {
             int who = 0, number = 0;
@@ -746,6 +796,27 @@ namespace ps2_mods
                 return 0;
             s_matchState.push_back({fn, user, currentIndex()});
             return 1;
+        }
+
+        int apiUiMouse(ps2x_mouse *mouse)
+        {
+            if (!mouse)
+                return 0;
+            *mouse = {};
+            const DrawApi *d = drawApi();
+            return d ? d->mouse(mouse) : 0;
+        }
+
+        int apiUiDropdown(const char *label, int *value, const char *const *names, int count)
+        {
+            const DrawApi *d = drawApi();
+            return d && label && value && names && count > 0 ? d->uiDropdown(label, value, names, count) : 0;
+        }
+
+        int apiUiTabs(const char *id, int *value, const char *const *names, int count)
+        {
+            const DrawApi *d = drawApi();
+            return d && id && value && names && count > 0 ? d->uiTabs(id, value, names, count) : 0;
         }
 
         // Bloody Roar 4's fight HUD. Mods set where each piece goes; the runtime hooks the function that
@@ -2204,6 +2275,13 @@ namespace ps2_mods
             mod.api.slot_choose = &apiSlotChoose;
             mod.api.game_memory = &apiGameMemory;
             mod.api.slot_partner = &apiSlotPartner;
+            mod.api.slot_next = &apiSlotNext;
+            mod.api.ui_mouse = &apiUiMouse;
+            mod.api.slot_costume = &apiSlotCostume;
+            mod.api.ui_dropdown = &apiUiDropdown;
+            mod.api.ui_tabs = &apiUiTabs;
+            mod.api.characters_look = &apiCharactersLook;
+            mod.api.slot_saved = &apiSlotSaved;
 
             const size_t callbacksBefore = s_vblank.size();
             bool crashed = false;

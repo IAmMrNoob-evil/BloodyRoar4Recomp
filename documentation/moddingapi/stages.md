@@ -54,7 +54,7 @@ A file with the name of one in the stage's archive takes its place. It has to be
 | `0400_ps2.dff` and up, with an `.anm` each | What moves or breaks, the sky, lights |
 | `3000.cfg`, `3000.wfp` | The sounds |
 
-The plugin in `tools/blender` opens these. It can save the `.dff` files, but not the `.bsp` files.
+The plugin in `tools/blender` opens these, and saves the `.dff` files, the main model `0000_ps2.bsp` and the walls in `0000.seq`.
 
 A copy keeps the walls, sounds and moving parts of the stage it was made from. The game has them written into its code, so choose a
 `base` whose shape fits what you want.
@@ -75,6 +75,9 @@ They are in the stage's script, `stg/NNN/0000.seq`. For stage 6:
 
 Where the mod goes is as with any other file: a `files` folder in it is enough. Only stages 2, 3, 5, 6 and 8 have a second part, so
 only make walls breakable there.
+
+> **Not possible yet:** a stage that changes more than once. The game's stages have two parts at most, and there is no way back to the
+> first one.
 
 The walls can also be moved in [Blender](../../tools/blender/README.md#walls).
 

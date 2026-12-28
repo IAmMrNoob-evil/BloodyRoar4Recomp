@@ -23,7 +23,6 @@ public:
               uint32_t voiceIndex = 0xFFFFFFFFu);
     void stop(uint32_t voiceId);
     void stopAll();
-    void setAudioReady(bool ready) { m_audioReady = ready; }
 
 private:
     struct DecodedSample
@@ -34,7 +33,6 @@ private:
 
     struct Impl;
     std::unique_ptr<Impl> m_impl;
-    bool m_audioReady = false;
     uint32_t m_mostRecentSampleKey = 0;
     std::vector<DecodedSample> m_loadOrderSamples;
     std::vector<uint32_t> m_loadOrderSampleKeys;

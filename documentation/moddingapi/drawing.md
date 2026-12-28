@@ -74,13 +74,36 @@ void start()
 | `checkbox(label, value)` | it was changed | `value` is your `bool` |
 | `slider(label, value, least, most)` | it was changed | `value` is your `int` or `float` |
 | `textBox(label, value)` | it was changed | `value` is your `std::string`, up to 255 letters |
+| `dropdown(label, value, names)` | it was changed | A list that folds open. `names` is a `std::vector<std::string>`, `value` your `int`: 0 is the first name |
+| `tabs(id, open, names)` | another one was clicked | A row of tabs. `open` is your `int`, 0 is the first. Draw what belongs to the open one after it |
 | `sameLine()` | | The next one goes beside the last one |
-| `panel(title, x, y, function)` | | A window the player can move, for `events.draw` |
+| `panel(title, x, y, function)` | | A window the player can move, and fold with the arrow beside its name, for `events.draw` |
 
 Your variables change by themselves. Two items with the same label need something different after `##`, which is not shown: `"Size##1"`
 and `"Size##2"`.
 
-A window of your own:
+### The mouse
+
+`ui.mouse` is the mouse over the game's picture. It only works in `events.draw`:
+
+```cpp
+events.draw([] {
+    const Mouse mouse = ui.mouse;
+    if (mouse.onPicture && mouse.left)
+        draw.text(mouse.x, mouse.y, "here");
+});
+```
+
+| Name | Type | |
+|---|---|---|
+| `onPicture` | `bool` | `false` while it is on a window, or another program is in front. Everything else is 0 then |
+| `x`, `y` | `float` | Where it is, as in `draw` |
+| `movedX`, `movedY` | `float` | How far it moved since the last picture |
+| `wheel` | `float` | How far the wheel was turned. More than 0 is away from you |
+| `left`, `right`, `middle` | `bool` | Which buttons are held |
+
+### A window of your own
+
 
 ```cpp
 events.draw([] {

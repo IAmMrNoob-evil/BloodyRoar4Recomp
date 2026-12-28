@@ -12,6 +12,7 @@
 #include "runtime/gs/gs_vulkan.h"
 #include "runtime/ps2_vu_thread.h"
 #include "modding_framework/ps2_mods.h"
+#include "modding_framework/ps2x_mod_api.h"
 #include "antialiasing/ps2_antialiasing.h"
 #include "imgui.h"
 #include "raylib.h"
@@ -60,7 +61,7 @@ namespace
         {
             ImGui::SetNextWindowPos(ImVec2(x, y), ImGuiCond_FirstUseEver);
             return ImGui::Begin(title, nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoDocking |
-                                                    ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoCollapse)
+                                                    ImGuiWindowFlags_NoFocusOnAppearing)
                        ? 1
                        : 0;
         }
@@ -79,8 +80,44 @@ namespace
         void uiSameLine() { ImGui::SameLine(); }
         int uiInputText(const char *label, char *buffer, uint32_t size) { return ImGui::InputText(label, buffer, size) ? 1 : 0; }
 
+        int mouse(ps2x_mouse *out)
+        {
+            const ImGuiIO &io = ImGui::GetIO();
+            if (io.WantCaptureMouse || !IsWindowFocused() || !ImGui::IsMousePosValid())
+                return 0;
+            *out = {io.MousePos.x, io.MousePos.y, io.MouseDelta.x, io.MouseDelta.y, io.MouseWheel,
+                    (io.MouseDown[0] ? 1 : 0) | (io.MouseDown[1] ? 2 : 0) | (io.MouseDown[2] ? 4 : 0)};
+            return 1;
+        }
+
+        int uiDropdown(const char *label, int *value, const char *const *names, int count) { return ImGui::Combo(label, value, names, count) ? 1 : 0; }
+
+        int uiTabs(const char *id, int *value, const char *const *names, int count)
+        {
+            // ImGui keeps the open tab itself; when the mod sets another one, it has to be told.
+            ImGuiStorage *const kept = ImGui::GetStateStorage();
+            const ImGuiID key = ImGui::GetID(id);
+            const bool set = kept->GetInt(key, -1) != *value;
+            int open = *value;
+            if (ImGui::BeginTabBar(id))
+            {
+                for (int i = 0; i < count; ++i)
+                    if (ImGui::BeginTabItem(names[i], nullptr, set && i == *value ? ImGuiTabItemFlags_SetSelected : 0))
+                    {
+                        open = i;
+                        ImGui::EndTabItem();
+                    }
+                ImGui::EndTabBar();
+            }
+            const bool changed = !set && open != *value;
+            if (changed)
+                *value = open;
+            kept->SetInt(key, *value);
+            return changed ? 1 : 0;
+        }
+
         const ps2_mods::DrawApi kApi = {pushId, popId, screenSize, rect, line, text, panelBegin, panelEnd,
-                                        uiText, uiButton, uiCheckbox, uiSliderInt, uiSliderFloat, uiSameLine, uiInputText};
+                                        uiText, uiButton, uiCheckbox, uiSliderInt, uiSliderFloat, uiSameLine, uiInputText, mouse, uiDropdown, uiTabs};
     }
 
     // Mods tab: what is in the mods folder, switches for each, and what the mods have logged.

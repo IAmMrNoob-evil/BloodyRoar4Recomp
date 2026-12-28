@@ -619,6 +619,19 @@ namespace ps2_game_br4_grid
         return {};
     }
 
+    std::vector<int> costumesIn(int item)
+    {
+        std::lock_guard<std::recursive_mutex> lock(s_lock);
+        const Grid now = grid();
+        std::vector<int> out;
+        for (const Cell &cell : now.cells)
+            if (cell.item == item && cell.slot >= 0)
+                for (int number = 0; number < costumesOf(cell.slot); ++number)
+                    if (allowed(now, cell, number))
+                        out.push_back(number);
+        return out;
+    }
+
     bool fighterIn(int item, int &fighter, int &costume)
     {
         std::lock_guard<std::recursive_mutex> lock(s_lock);

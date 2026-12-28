@@ -12,6 +12,8 @@
 class PS2Runtime;
 struct R5900Context;
 
+struct ps2x_mouse; // ps2x_mod_api.h
+
 namespace ps2_mods
 {
     struct Info
@@ -64,6 +66,9 @@ namespace ps2_mods
         int (*uiSliderFloat)(const char *label, float *value, float min, float max);
         void (*uiSameLine)();
         int (*uiInputText)(const char *label, char *buffer, uint32_t size);
+        int (*mouse)(ps2x_mouse *mouse); // 0: it is not over the picture
+        int (*uiDropdown)(const char *label, int *value, const char *const *names, int count);
+        int (*uiTabs)(const char *id, int *value, const char *const *names, int count);
     };
     void setDrawApi(const DrawApi *api);
     // Window thread, inside the ImGui frame: every running mod's overlay, or one mod's settings.

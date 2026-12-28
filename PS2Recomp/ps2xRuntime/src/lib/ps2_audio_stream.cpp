@@ -11,6 +11,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
+#include <condition_variable>
+#include <thread>
 
 Spu2FrameRing::Spu2FrameRing(size_t capacityFrames, size_t prebufferFrames, size_t maxLatencyFrames, size_t targetLatencyFrames)
     : m_samples((capacityFrames + 1u) * 2u),
@@ -170,6 +173,95 @@ uint64_t spu2AudioLatencyDroppedFrames()
     return ring ? ring->latencyDroppedFrames() : 0u;
 }
 
+namespace ps2_audio_device
+{
+#if defined(PLATFORM_VITA)
+    void open() {}
+    bool ready() { return false; }
+    void close() {}
+#else
+    namespace
+    {
+        enum class State
+        {
+            Closed,
+            Opening,
+            Ready
+        };
+        // Never destroyed: the thread may still wait for Windows when the program ends.
+        struct Device
+        {
+            std::mutex lock;
+            std::condition_variable changed;
+            std::atomic<State> state{State::Closed};
+            bool closing = false;
+        };
+        Device &device()
+        {
+            static Device *const one = new Device;
+            return *one;
+        }
+        void set(State state)
+        {
+            {
+                std::lock_guard<std::mutex> hold(device().lock);
+                device().state.store(state, std::memory_order_release);
+            }
+            device().changed.notify_all();
+        }
+    }
+
+    void open()
+    {
+        if (device().state.load() != State::Closed)
+            return;
+        device().closing = false;
+        set(State::Opening);
+        std::thread([]
+                    {
+            const auto start = std::chrono::steady_clock::now();
+            // PS2X_AUDIO_DELAY=<seconds>: as if Windows took that long, for tests.
+            if (const char *delay = std::getenv("PS2X_AUDIO_DELAY"))
+                std::this_thread::sleep_for(std::chrono::seconds(std::clamp(std::atoi(delay), 0, 3600)));
+            // Windows may say no at first, or have no sound device yet: again every 10 seconds.
+            for (bool told = false;; told = true)
+            {
+                InitAudioDevice();
+                std::unique_lock<std::mutex> hold(device().lock);
+                if (IsAudioDeviceReady() || device().closing)
+                    break;
+                if (!told)
+                    std::fprintf(stderr, "[audio] no sound yet: Windows did not open the sound device. Trying again every 10 seconds\n");
+                if (device().changed.wait_for(hold, std::chrono::seconds(10), [] { return device().closing; }))
+                    break;
+            }
+            const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+            const bool works = IsAudioDeviceReady();
+            if (works && seconds > 2.0)
+                std::fprintf(stderr, "[audio] the sound came after %.0f seconds, Windows took that long\n", seconds);
+            set(works ? State::Ready : State::Closed); })
+            .detach();
+    }
+
+    bool ready() { return device().state.load(std::memory_order_acquire) == State::Ready; }
+
+    void close()
+    {
+        {
+            std::unique_lock<std::mutex> hold(device().lock);
+            device().closing = true;
+            device().changed.notify_all();
+            if (!device().changed.wait_for(hold, std::chrono::seconds(1), [] { return device().state.load() != State::Opening; }))
+                return; // still stuck: it ends with the program
+        }
+        if (!ready())
+            return;
+        CloseAudioDevice();
+        set(State::Closed);
+    }
+#endif
+}
+
 struct Spu2AudioOutput::Impl
 {
     Spu2FrameRing ring{kRingFrames, kPrebufferFrames, kMaxLatencyFrames, kTargetLatencyFrames};
@@ -218,8 +310,8 @@ struct Spu2AudioOutput::Impl
 #if defined(PLATFORM_VITA)
         unavailable = true;
 #else
-        // The device is opened with the window; until then audio is dropped, like on a muted TV.
-        if (!IsAudioDeviceReady())
+        // Until the device is there, audio is dropped, like on a muted TV.
+        if (!ps2_audio_device::ready())
             return;
         stream = LoadAudioStream(kSpu2SampleRate, 16u, 2u);
         if (!IsAudioStreamValid(stream))

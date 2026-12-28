@@ -271,6 +271,7 @@ again.
 | Developer menus fixed | Adds the makers' hidden test menus to the main menu, with model, stage and effect viewers. Select goes back |
 | More memory | Gives the game up to 256 MB instead of the 32 MB of a PS2, for big models, partners and stages. It gives room, not speed. Set how much in its settings; 128 MB if you don't |
 | Freecam | Fly the camera around in a fight, with the keyboard, mouse or controller |
+| Workshop | For making moves and models: watch any animation or attack slowly or frame by frame, see and change its hit boxes, and copy the result as code. **WORKSHOP** in the main menu opens it, F8 shows and hides its window. See [its page](documentation/moddingapi/workshop.md) |
 | Session recorder | Keeps a log, the button presses of both players and a copy of the memory card of the last 10 times you played, in `sessions` on your PC. Helps to find out why something went wrong |
 
 To keep your mods somewhere else, choose a folder with **F2 > Mods > Change the folder...**. It counts from the next start; move
@@ -290,7 +291,7 @@ if (match.players[0].health < 20)
 The [modding API documentation](documentation/moddingapi/README.md) explains everything a mod can do, starting with
 [your first mod](documentation/moddingapi/first-mod.md).
 
-[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 27 example mods with their code. Change one, drop its folder
+[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 29 example mods with their code. Change one, drop its folder
 onto `BuildMod.cmd` there, and it is in the game. New characters, costumes and stages, and changed
 models, textures, animations and fight moves, need no code at all.
 

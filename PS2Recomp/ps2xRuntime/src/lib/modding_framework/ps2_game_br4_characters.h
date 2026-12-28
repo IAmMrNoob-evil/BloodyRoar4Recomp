@@ -30,11 +30,18 @@ namespace ps2_game_br4_characters
     // The files of a folder for a slot (its item) with this fighter in it; layer is the mod's number, root the folder of the
     // game's files. A character.ini in it can borrow files of the game: "0000.mot = chr/ali/0000.mot", or all of a costume:
     // "0000 = chr/nag/0200". False: there is no such folder.
-    bool add(size_t layer, int item, int fighter, const std::filesystem::path &folder, const std::filesystem::path &root, const Log &log);
+    bool add(size_t layer, int item, int fighter, const std::filesystem::path &folder, const std::filesystem::path &root, const Log &log, bool again = false);
+    // While the game runs: reads the folders of a mod's characters again where files came or went, and loads the new
+    // folders in its folder chr. Returns how many characters that were; the next fight has them.
+    int lookAgain(size_t layer, const std::filesystem::path &folder, const std::filesystem::path &root, const Log &log);
+    // A number that changes when a file in the character's folder is saved, comes or goes. 0: it has no folder.
+    uint64_t savedStamp(int item);
+    // The character with the lowest item above this one; 0: no more.
+    int next(int item);
     // A mod's folder chr: every folder in it with a character.ini that says "base = nagi" is a character, with a slot made
     // here. Its pictures are small.png, big.png, name.png and bar.png. Returns how many.
     // "partner = rin" (a folder beside it, or a fighter) and "hidden = 1" (not on character select) make pairs.
-    int loadFolder(size_t layer, const std::filesystem::path &folder, const std::filesystem::path &root, const Log &log);
+    int loadFolder(size_t layer, const std::filesystem::path &folder, const std::filesystem::path &root, const Log &log, bool again = false);
     // Who comes along with a slot, as Mana does with Ryoho: another slot (partner), or a fighter of the game with a costume.
     void setPartner(size_t layer, int item, int partner, int fighter, int costume);
     struct Partner

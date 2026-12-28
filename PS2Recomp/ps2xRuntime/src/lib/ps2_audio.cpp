@@ -1,6 +1,7 @@
 #include "runtime/ps2_audio.h"
 #include "runtime/ps2_memory.h"
 #include "ps2_host_backend.h"
+#include "ps2_audio_stream.h"
 #include <cstring>
 #include <vector>
 
@@ -259,7 +260,7 @@ void PS2AudioBackend::playDecodedSample(uint32_t sampleKey, DecodedSample &sampl
     (void)isBgm;
     return;
 #else
-    if (!m_audioReady || sample.pcm.empty())
+    if (!ps2_audio_device::ready() || sample.pcm.empty())
         return;
 
     pruneFinishedSounds();

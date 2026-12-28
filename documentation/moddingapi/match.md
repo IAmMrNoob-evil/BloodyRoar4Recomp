@@ -22,6 +22,7 @@ events.roundStart([] {
 | `state` | `MatchState` | read | See below |
 | `comStrength` | `int` | read, change | How strong the computer plays, 0 to 255. The game sets it again each round |
 | `showBoxes` | `bool` | read, change | Shows what hits and what can be hit, drawn by the developers' own code |
+| `showCollision` | `bool` | read, change | Shows the [collision boxes](player.md#hurtboxes-and-collisionboxes) in yellow |
 | `phase` | `int` | read | The game's own number for the moment, finer than `state` |
 | `address` | `uint32_t` | read | Where the game keeps the match in its [memory](memory-and-hooks.md) |
 
@@ -56,7 +57,7 @@ void start()
 |---|---|---|---|
 | `stage` | `int` | 1 | The [stage](stages.md)'s number, 1 to 11 |
 | `fighters[2]` | `Fighter` | Nagi, Xion | `[0]` is player 1, `[1]` is player 2 |
-| `costumes[2]` | `int` | 0, 0 | 0, 1 and for some fighters 2 |
+| `costumes[2]` | `int` | 0, 0 | 0, 1 and for some fighters 2. With a slot: a `number` out of [`slot.costumes`](character-select.md#slot), and 0 is its main one |
 | `computer[2]` | `bool` | false, true | `true`: the computer plays this one. Both can be the computer, or both a player |
 | `comStrength` | `int` | 128 | How strong the computer plays, 0 to 255 |
 | `handicap[2]` | `int` | 95, 95 | The health of each. The game's own menu goes from 80 to 125 |

@@ -31,7 +31,10 @@ namespace ps2_game_br4_costumes
 
     // Costumes go by an id that stays the same whatever other mods add. Every change is its mod's (layer is the
     // mod's number) and they are made one after another, the mod that loads later last. 0 / false on failure.
-    int add(size_t layer, int fighter, const std::string &name, int base);
+    // last: behind those of all mods, so that no costume gets another number while a fight runs.
+    int add(size_t layer, int fighter, const std::string &name, int base, bool last = false);
+    // Takes back every file, picture and color that a layer gave a costume.
+    void clear(size_t layer, int costume);
     int find(int fighter, int number); // the id of the costume with that number, the game's own ones too
     // texture may have * in it. For a fighter of two files (Ryoho & Mana), "man/name" is only in that one.
     bool setPicture(size_t layer, int costume, const std::string &texture, const std::filesystem::path &file);

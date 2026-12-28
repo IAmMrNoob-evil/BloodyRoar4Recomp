@@ -29,6 +29,7 @@
 #include <atomic>
 #include <bit>
 #include <cmath>
+#include <compare>
 #include <concepts>
 #include <cstring>
 #include <deque>
@@ -526,21 +527,22 @@ namespace br4
 
         /* Hooks of br4.h itself: each is put in once, and only if the mod uses what needs it. */
         using Raw = std::function<void(ps2x_call *)>;
-        inline bool hookOnce(uint32_t address, bool after, Raw run)
+        inline bool hookOnce(uint32_t address, bool after, Raw run, int part = 0) /* part: another one at the same place */
         {
             struct Kept
             {
                 uint32_t address;
                 bool after;
+                int part;
                 Raw run;
             };
             static std::deque<Kept> all; /* they stay where they are */
             for (const Kept &one : all)
-                if (one.address == address && one.after == after)
+                if (one.address == address && one.after == after && one.part == part)
                     return true;
             if (!starting)
                 return false;
-            all.push_back({address, after, std::move(run)});
+            all.push_back({address, after, part, std::move(run)});
             void *const kept = &all.back();
             return after ? api->hook_after(address, [](ps2x_call *call, void *user) { const Safely now; static_cast<Kept *>(user)->run(call); }, kept) != 0
                          : api->hook_before(address, [](ps2x_call *call, void *user) { const Safely now; static_cast<Kept *>(user)->run(call); return PS2X_HOOK_CONTINUE; }, kept) != 0;
@@ -804,6 +806,7 @@ namespace br4
         explicit Animation(detail::Who who) : m_who(who) {}
         __declspec(property(get = getNumber)) int number;
         __declspec(property(get = getTime, put = setTime)) float time;    /* how far it is, in seconds */
+        __declspec(property(get = getLength)) float length;               /* of all of it, in seconds; only to read */
         __declspec(property(get = getSpeed, put = setSpeed)) float speed; /* 1 is normal, 0.5 half; of an attack too, its hits come later then. Until the next attack */
         __declspec(property(get = getPaused, put = setPaused)) bool paused;
         __declspec(property(get = getMirrored, put = setMirrored)) bool mirrored;
@@ -822,6 +825,19 @@ namespace br4
         bool getPaused() const { return (get<int>(0) & 1) != 0; }
         bool getMirrored() const { return (get<int>(0) & 4) != 0; }
         bool getLoops() const { return (get<int>(0) & 8) != 0; }
+        float getLength() const
+        {
+            const uint32_t now = get<uint32_t>(0x18);
+            return now ? detail::peek<float>(now + 0xC) : 0.0f;
+        }
+        /* Does the fighter have an animation with this number? */
+        bool has(int number) const { return find(number) != 0; }
+        /* How long that one is, in seconds; 0 if the fighter does not have it. */
+        float lengthOf(int number) const
+        {
+            const uint32_t one = find(number);
+            return one ? detail::peek<float>(one + 0xC) : 0.0f;
+        }
         void setTime(float value) const { set<float>(0x8, value); }
         void setSpeed(float value) const
         {
@@ -839,6 +855,16 @@ namespace br4
         void setLoops(bool on) const { mark(8, on); }
 
     private:
+        uint32_t find(int number) const
+        {
+            const uint32_t moves = m_who.moves(), lists = moves ? detail::peek<uint32_t>(moves + 0x2C) : 0;
+            for (int i = 0; lists && i < std::clamp(detail::peek<int>(moves + 0x30), 0, 16); ++i)
+                if (const uint32_t list = detail::peek<uint32_t>(lists + 4 * i))
+                    if (const int place = number - detail::peek<int16_t>(list + 4); place >= 0 && place < detail::peek<int16_t>(list + 6))
+                        if (const uint32_t one = detail::peek<uint32_t>(detail::peek<uint32_t>(list + 8) + 4 * place))
+                            return one;
+            return 0;
+        }
         template <class Value>
         Value get(uint32_t place) const
         {
@@ -855,6 +881,62 @@ namespace br4
         detail::Who m_who;
     };
 
+    /* A part of the body that hits, and how big it is, in meters. */
+    struct HitBox
+    {
+        int bone;
+        float size;
+        Position offset{}; /* how far away from the bone, in meters; it turns with the bone */
+    };
+    /* A part of the body that can be hit, or that keeps the fighters apart: player.hurtBoxes and player.collisionBoxes. What you
+     * change stays until the fight is left. The beast has boxes of its own. */
+    class BodyBox
+    {
+    public:
+        explicit BodyBox(uint32_t address) : m_at(address) {}
+        __declspec(property(get = getBone)) int bone;                         /* -1: the whole fighter */
+        __declspec(property(get = getSize, put = setSize)) float size;        /* in meters */
+        __declspec(property(get = getOffset, put = setOffset)) Position offset; /* from the bone, in meters; it turns with the bone */
+        __declspec(property(get = getOn, put = setOn)) bool on;
+        explicit operator bool() const { return m_at != 0; }
+
+        int getBone() const { return m_at ? detail::peek<int>(m_at + 8) : -1; }
+        float getSize() const { return m_at ? detail::peek<float>(m_at + 0x2C) : 0.0f; }
+        Position getOffset() const { return m_at ? detail::peek<Position>(m_at + 0x20) : Position{}; }
+        bool getOn() const { return m_at && !(detail::peek<uint32_t>(m_at) & 3); }
+        void setSize(float value) const
+        {
+            if (m_at)
+                detail::change([at = m_at, value] { detail::poke<float>(at + 0x2C, (std::max)(value, 0.0f)); });
+        }
+        void setOffset(Position to) const
+        {
+            if (!m_at)
+                return;
+            detail::change([at = m_at, to] {
+                if (detail::peek<uint32_t>(at) & 8) /* a long one: its other end comes along */
+                {
+                    const Position from = detail::peek<Position>(at + 0x20), end = detail::peek<Position>(at + 0x30);
+                    detail::poke(at + 0x30, std::array<float, 3>{end.x + to.x - from.x, end.y + to.y - from.y, end.z + to.z - from.z});
+                }
+                detail::poke(at + 0x20, std::array<float, 3>{to.x, to.y, to.z}); /* the size is right behind it */
+                detail::poke<uint32_t>(at, detail::peek<uint32_t>(at) & ~0x800u);  /* the mark for "right on the bone" */
+            });
+        }
+        void setOn(bool value) const
+        {
+            if (m_at)
+                detail::change([at = m_at, value] { detail::poke<uint32_t>(at, (detail::peek<uint32_t>(at) & ~1u) | (value ? 0u : 1u)); });
+        }
+
+    private:
+        uint32_t m_at;
+    };
+    namespace detail
+    {
+        inline int hitNumber(uint32_t fighter);
+    }
+
     /* The attack a fighter does now. */
     class CurrentAttack
     {
@@ -864,6 +946,37 @@ namespace br4
         __declspec(property(get = getStrength, put = setStrength)) int strength; /* how far it pushes and how long it stuns */
         __declspec(property(get = getFramesUntilHit)) int framesUntilHit;       /* 0 from the moment it can hit */
         __declspec(property(get = getFramesHitting)) int framesHitting;         /* until it stops hitting */
+        /* The hit that is on: 0 is the first one, -1 there was none yet. Only for attacks you called attack(number) for before they started. */
+        __declspec(property(get = getHit)) int hit;
+        __declspec(property(get = getHeight)) AttackHeight height;
+        __declspec(property(get = getReaction)) HitReaction reaction;
+        __declspec(property(get = getBoxes)) std::vector<HitBox> boxes; /* what hits */
+        int getHit() const { return detail::hitNumber(m_who.at() & 0xFFFFFFF); }
+        AttackHeight getHeight() const
+        {
+            const int marks = m_who.get(0x124);
+            return marks & 0x100 ? AttackHeight::High : marks & 0x40 ? AttackHeight::Low : AttackHeight::Middle;
+        }
+        HitReaction getReaction() const
+        {
+            const int marks = m_who.get(0x124);
+            return marks & 0x4000000 ? HitReaction::Slam : marks & 0x400000 ? HitReaction::Launch : marks & 0x200000 ? HitReaction::KnockAway
+                 : marks & 0x100000  ? HitReaction::Stagger : HitReaction::Normal;
+        }
+        std::vector<HitBox> getBoxes() const
+        {
+            std::vector<HitBox> all;
+            const uint32_t set = m_who.get<uint32_t>(0x37C), list = set ? detail::peek<uint32_t>(set + 0x3C) : 0;
+            for (uint32_t i = 0; list && i < 20; ++i) /* room for 20 */
+                if (const uint32_t box = list + 64 * i, marks = detail::peek<uint32_t>(box); marks && !(marks & 3))
+                {
+                    Position offset = detail::peek<Position>(box + 0x10);
+                    if (detail::peek<int>(m_who.moves()) & 4) /* mirrored: the game has turned it around */
+                        offset.z = -offset.z;
+                    all.push_back({detail::peek<int>(box + 8), detail::peek<float>(box + 0x2C), offset});
+                }
+            return all;
+        }
         int getDamage() const { return m_who.get(0x4F0); }
         int getStrength() const { return m_who.get(0x4F8); }
         int getFramesUntilHit() const { return (std::max)(0, m_who.get(0x4E4)) / 256; }
@@ -955,20 +1068,21 @@ namespace br4
         int guardStun = -1; /* the same after a guard; -1: strength / 2 + 5, from 10 to 24 */
         AttackHeight height = AttackHeight::Middle;
         HitReaction reaction = HitReaction::Normal;
+        int opponentAnimation = -1; /* what the other one does when it gets hit, a number of its own animations; -1: as the game has it */
 
-        struct Box
-        {
-            int bone;
-            float size;
-        };
+        using Box = HitBox;
         std::vector<Box> boxes;
         /* The body part that hits, like 10 for the right hand, and how big it is, in meters. Every hit needs at least one.
          * 0: what the game's own attacks use most: hands, arms and lower legs 0.15, head 0.25, the rest 0.2. */
-        Hit &addHitBox(int bone, float size = 0)
+        Hit &addHitBox(int bone, float size = 0, Position offset = {})
+        {
+            boxes.push_back({bone, size > 0 ? size : usualSize(bone), offset});
+            return *this;
+        }
+        static float usualSize(int bone)
         {
             const bool thin = (bone >= 7 && bone <= 14) || bone == 16 || bone == 19;
-            boxes.push_back({bone, size > 0 ? size : thin ? 0.15f : bone == 6 ? 0.25f : 0.2f});
-            return *this;
+            return thin ? 0.15f : bone == 6 ? 0.25f : 0.2f;
         }
     };
 
@@ -998,9 +1112,78 @@ namespace br4
     {
         int animation = -1; /* the number of the animation it plays, always set this one */
         int recovery = 20;  /* frames after the last hit until the fighter can move again */
-        std::deque<Hit> hits;
+        std::deque<Hit> hits; /* none: it plays the whole animation once and hits nobody */
         Hit &addHit() { return hits.emplace_back(); }
     };
+
+    namespace detail
+    {
+        inline std::recursive_mutex attackLock; /* the changes below can come from events.settings while the game reads them */
+    }
+
+    /* What you change in one hit of one of the game's attacks. What you don't set stays like it is. */
+    struct HitChange
+    {
+        std::optional<int> damage;
+        std::optional<int> strength;  /* how far it pushes, and how long it stuns */
+        int later = 0;                /* it hits that many frames later, below 0 earlier; the hits after it move too */
+        std::optional<int> active;    /* frames in which it can hit */
+        std::optional<int> hitStun;   /* frames the other one can't move after a hit */
+        std::optional<int> guardStun; /* the same after a guard */
+        std::optional<AttackHeight> height;
+        std::optional<HitReaction> reaction;
+        std::optional<int> opponentAnimation; /* what the other one does when it gets hit, a number of its own animations */
+        float boxSize = 1;            /* the hit boxes of the game times this */
+        Position boxOffset{};         /* and moved by this, in meters */
+        std::vector<Hit::Box> boxes;  /* if there is one, they are used instead of the game's */
+        /* Like in Hit. The first one takes away the hit boxes of the game. */
+        HitChange &addHitBox(int bone, float size = 0, Position offset = {})
+        {
+            const std::lock_guard<std::recursive_mutex> hold(detail::attackLock);
+            boxes.push_back({bone, size > 0 ? size : Hit::usualSize(bone), offset});
+            return *this;
+        }
+    };
+
+    /* What you change in one of the game's attacks: fighters.get(Fighter::Nagi).attack(390).hits[2].damage = 20.
+     * It counts from the next time the attack starts. */
+    struct AttackChange
+    {
+        AttackChange() = default;
+        AttackChange(const AttackChange &) = delete; /* write AttackChange &kick = ..., with the & */
+        AttackChange &operator=(const AttackChange &) = delete;
+
+        std::optional<int> animation; /* plays another one */
+        float speed = 1;              /* 2 is twice as fast, with its hits and the time after them */
+        struct Hits
+        {
+            /* The first hit is 0. */
+            HitChange &operator[](int number)
+            {
+                const std::lock_guard<std::recursive_mutex> hold(detail::attackLock);
+                return all[(std::max)(number, 0)];
+            }
+            std::map<int, HitChange> all;
+        } hits;
+        bool removed = false;
+        void remove() { removed = true; } /* no button leads to it any more; player.startAttack still does it */
+        void restore()                    /* everything like the game has it */
+        {
+            const std::lock_guard<std::recursive_mutex> hold(detail::attackLock);
+            animation.reset(), speed = 1, removed = false, hits.all.clear();
+        }
+    };
+
+    namespace detail
+    {
+        struct AttackPlace
+        {
+            int slot, fighter, number;
+            auto operator<=>(const AttackPlace &) const = default;
+        };
+        inline std::map<AttackPlace, AttackChange> attackChanges;
+        inline bool hookAttacks();
+    }
 
     namespace detail
     {
@@ -1794,6 +1977,36 @@ namespace br4
         __declspec(property(get = getLastAction)) int lastAction; /* the one before */
         /* An attack by its number, also ones no button leads to; any other action: a jump, getting up. */
         void startAttack(int attack) const { startAction(attack + 144); }
+        /* Where it can be hit, a list. */
+        __declspec(property(get = getHurtBoxes)) std::vector<BodyBox> hurtBoxes;
+        /* What keeps it from walking through the other fighter while both stand. */
+        __declspec(property(get = getCollisionBoxes)) std::vector<BodyBox> collisionBoxes;
+        std::vector<BodyBox> getHurtBoxes() const { return bodyBoxes(0x380, 0); }
+        std::vector<BodyBox> getCollisionBoxes() const { return bodyBoxes(0x384, 6); } /* the first six are for walls, the floor and the air */
+        std::vector<BodyBox> bodyBoxes(uint32_t place, int first) const
+        {
+            std::vector<BodyBox> all;
+            const uint32_t set = m_who.get<uint32_t>(place), list = set ? detail::peek<uint32_t>(set + 0x3C) : 0;
+            for (int i = first; list && i < std::clamp(detail::peek<int>(set + 0x34), 0, 64); ++i)
+                if (detail::peek<uint32_t>(list + 64 * i) & 0x3C) /* the others are empty places */
+                    all.emplace_back(list + 64 * i);
+            return all;
+        }
+        /* The numbers of all attacks its script has something for, throws and parts of strings too. Empty outside a fight. */
+        __declspec(property(get = getAttacks)) std::vector<int> attacks;
+        std::vector<int> getAttacks() const
+        {
+            const uint32_t script = m_who.get<uint32_t>(0x30), thread = script ? detail::peek<uint32_t>(script + 0x18) : 0;
+            const uint32_t file = thread ? detail::peek<uint32_t>(thread + 0x5C) : 0;
+            std::vector<int> all;
+            if (!file)
+                return all;
+            const auto places = detail::peek<std::array<uint32_t, 576>>(file + 0x30 + 4 * 144);
+            for (int i = 0; i < 576; ++i)
+                if (std::count(places.begin(), places.end(), places[i]) < 20) /* unused numbers all share the same few */
+                    all.push_back(i);
+            return all;
+        }
         /* Shoots something out of a body part, like 10 for the right hand. No animation comes with it. */
         void shoot(const Projectile &what, int bone = 10) const { detail::shootFrom(m_who, what, bone); }
         /* Your own attack. */
@@ -1921,7 +2134,7 @@ namespace br4
         }
         inline float slow = 1, slowSum = 0; /* match.speed.slowMotion */
         inline int slowFrames = 0;
-        inline bool showBoxes = false;
+        inline bool showBoxes = false, showCollision = false;
         inline bool quits = false; /* the match quits as soon as it is not paused */
         inline bool ownFog = false; /* a mod changed the fog: the game only takes its color while a camera is on */
         inline uint32_t arcadeList = 0;
@@ -2023,7 +2236,7 @@ namespace br4
         int handicap[2] = {95, 95};       /* the health of both; the game's own menu goes from 80 to 125 */
         int rounds = 2;                   /* to win, 1 to 5 */
         int time = 60;                    /* 20, 40, 60 or 90 seconds, 0 is no limit */
-        int slots[2] = {0, 0};            /* the id of a slot of character select, instead of fighters and costumes: slot.id */
+        int slots[2] = {0, 0};            /* the id of a slot of character select, instead of fighters: slot.id. costumes: a number of slot.costumes, 0 is its main one */
         Mode mode = Mode::Versus;         /* the game's mode it runs in, with the rules of that mode; not Career */
     };
 
@@ -2059,6 +2272,8 @@ namespace br4
         __declspec(property(get = getComStrength, put = setComStrength)) int comStrength; /* 0 to 255; the game sets it again each round */
         /* Draws the boxes that hit and get hit, with the code of the game's developers. */
         __declspec(property(get = getShowBoxes, put = setShowBoxes)) bool showBoxes;
+        /* Draws what the fighters bump into each other with (player.collisionBoxes), in yellow. */
+        __declspec(property(get = getShowCollision, put = setShowCollision)) bool showCollision;
 
         /* Loads this fight and starts it, without the menus. In the main menu, in character select or in a fight, which ends
          * then; in events.matchEnd it comes after the winner's pose, and anywhere else it waits for one of them. After it the game goes to its start, unless there is a next one. */
@@ -2098,6 +2313,8 @@ namespace br4
         }
         bool getShowBoxes() const { return detail::showBoxes; }
         void setShowBoxes(bool on) const { detail::since(18), detail::showBoxes = on; }
+        bool getShowCollision() const { return detail::showCollision; }
+        void setShowCollision(bool on) const { detail::since(18), detail::showCollision = on; }
     };
     inline Match match;
 
@@ -3097,6 +3314,14 @@ namespace br4
             detail::ownCombos.push_back(combo);
             return Combo(combo);
         }
+        /* One of the game's attacks, by its number (action - 144), to change or remove it. Use it in start() the first time. */
+        AttackChange &attack(int number) const
+        {
+            if (!detail::hookAttacks())
+                detail::api->log("attack: use it in start() at least once, or its changes do nothing");
+            const std::lock_guard<std::recursive_mutex> hold(detail::attackLock);
+            return detail::attackChanges[{m_slot, m_slot ? 0 : static_cast<int>(m_fighter), number}];
+        }
         /* A new costume that starts as a copy of the game's costume with the number copyOf. */
         Costume addCostume(const std::string &name, int copyOf = 0) const
         {
@@ -3889,6 +4114,7 @@ namespace br4
         /* Moves that only the character of this slot has, as in fighters.get(...). */
         SpecialMove addSpecialMove(const std::string &input, std::function<void(Player &)> run) const { return FighterInfo(Fighter::None, m_item).addSpecialMove(input, std::move(run)); }
         Combo addCombo() const { return FighterInfo(Fighter::None, m_item).addCombo(); }
+        AttackChange &attack(int number) const { return FighterInfo(Fighter::None, m_item).attack(number); }
         const Slot &hide() const { return item().hide(), *this; }
         const Slot &show() const { return item().show(), *this; }
         const Slot &moveBefore(const Slot &other) const { return item().moveBefore(other.item()), *this; }
@@ -3896,6 +4122,25 @@ namespace br4
         /* Return After::Stay to refuse the choice. */
         template <class Run>
         const Slot &onSelect(Run run) const { return item().onSelect(std::move(run)), *this; }
+        /* What triangle goes through on this slot. */
+        struct Choice
+        {
+            int number = 0;   /* for MatchSetup and addCostume's fighter */
+            std::string name; /* empty for the game's own */
+        };
+        __declspec(property(get = getCostumes)) std::vector<Choice> costumes;
+        std::vector<Choice> getCostumes() const
+        {
+            std::vector<Choice> all;
+            char name[128];
+            for (int number; (number = detail::since(22)->slot_costume(m_item, static_cast<int>(all.size()), name, sizeof name)) >= 0;)
+                all.push_back({number, name});
+            return all;
+        }
+        /* Another number each time a file in the character's folder is saved; 0 without a folder. Look at it now and then, not in
+         * every frame. */
+        __declspec(property(get = getSaved)) uint64_t saved;
+        uint64_t getSaved() const { return detail::since(22)->slot_saved(m_item); }
         Item item() const { return Item(PS2X_MENU_FIGHTERS, m_item); }
         __declspec(property(get = getId)) int id;
         int getId() const { return m_item; }
@@ -4010,6 +4255,14 @@ namespace br4
         void setHandicap(int steps) const { detail::change([steps] { detail::setRule(1, 4 - std::clamp(steps, -4, 4)); }); }
     };
 
+    /* A character that a mod has added. */
+    struct Character
+    {
+        Slot slot;
+        std::string name; /* what characterSelect.find finds it by */
+        Fighter base = Fighter::None;
+    };
+
     struct CharacterSelect
     {
         const Rules rules;
@@ -4040,6 +4293,20 @@ namespace br4
         Slot addButton(const std::string &name, Run run) const { return Slot(Menu(PS2X_MENU_FIGHTERS).add(name, std::move(run)).id); }
 
         Slot find(const std::string &name) const { return Slot(detail::api->menu_find(PS2X_MENU_FIGHTERS, name.c_str())); }
+        /* The characters of all mods, without the hidden ones. In start() the ones of later mods are still missing. */
+        __declspec(property(get = getCharacters)) std::vector<Character> characters;
+        std::vector<Character> getCharacters() const
+        {
+            std::vector<Character> all;
+            char name[128];
+            int base = 0;
+            for (int item = 0; (item = detail::since(22)->slot_next(item, &base, name, sizeof name)) != 0;)
+                all.push_back({Slot(item), name, static_cast<Fighter>(base)});
+            return all;
+        }
+        /* Looks through the folders chr of the running mods again, for new characters and new files. Gives how many characters
+         * have something new; the next fight shows it. In events of the game, not in draw, and not while this screen is open. */
+        int lookForNew() const { return detail::since(22)->characters_look(); }
         Slot find(Fighter fighter) const
         {
             std::string label;
@@ -4120,6 +4387,11 @@ namespace br4
     inline Sound sound;
 
     /* A controller, whatever screen it is on. player.input knows what the buttons mean in a fight. */
+    namespace detail
+    {
+        inline std::atomic<uint32_t> pressesNext[3]; /* player 1, player 2, both as one */
+    }
+
     class Controller
     {
     public:
@@ -4127,6 +4399,8 @@ namespace br4
         bool held(Button button) const { return has(0xC, button); }
         bool pressed(Button button) const { return has(0x10, button); }  /* in this frame */
         bool released(Button button) const { return has(0x14, button); } /* in this frame */
+        /* As if it was pressed for one frame, the next one. For a fighter's attacks use player.press. */
+        void press(Button button) const { detail::pressesNext[m_at == 0x3EE140 ? 0 : m_at == 0x3EE18C ? 1 : 2] |= static_cast<uint32_t>(button); }
         bool repeated(Button button) const { return has(0x18, button); } /* again and again while held, like in menus */
         /* How hard it is pressed, 0 to 255; not for Start, Select, L3 and R3. */
         int pressure(Button button) const
@@ -4211,12 +4485,25 @@ namespace br4
 
         inline void startOwn(int index, const Attack &attack)
         {
-            if (attack.animation < 0 || attack.hits.empty())
-                return api->log("startAttack: your attack needs an animation and at least one hit (addHit)");
+            if (attack.animation < 0)
+                return api->log("startAttack: your attack needs an animation");
             for (const Hit &hit : attack.hits)
                 if (hit.boxes.empty())
                     api->log("startAttack: a hit without a hit box never hits (addHitBox)");
             ownAttacks[index] = {std::make_shared<Attack>(attack)};
+            if (attack.hits.empty()) /* only the animation: a hit without a box that waits until it is over */
+            {
+                Attack &all = *ownAttacks[index].attack;
+                const float length = match.players[index].animation.lengthOf(attack.animation);
+                if (length <= 0)
+                {
+                    ownAttacks[index] = {};
+                    return api->log("startAttack: the fighter has no animation with this number");
+                }
+                Hit &none = all.addHit();
+                none.windup = (std::max)(static_cast<int>(std::lround(length * 60)) - 1, 1), none.active = 1;
+                none.damage = none.strength = 0, all.recovery = 0;
+            }
             wishes[index].action = kCarrier + 144;
         }
         inline uint32_t scriptOf(uint32_t fighter)
@@ -4246,7 +4533,7 @@ namespace br4
             poke<uint32_t>(fighter + 0x124, marks);
             for (const Hit::Box &box : hit.boxes)
             {
-                poke(scratch(0x60), std::array<float, 4>{0, 0, 0, box.size});
+                poke(scratch(0x60), std::array<float, 4>{box.offset.x, box.offset.y, box.offset.z, box.size});
                 callNow(0x135020, {fighter, 0, box.bone, scratch(0x60)});
             }
             const uint32_t moves = peek<uint32_t>(fighter + 0x104);
@@ -4639,12 +4926,39 @@ namespace br4
         inline uint32_t choosesAction = 0; /* the fighter that picks its next move right now */
 
         /* The game picked the next move of a fighter: a wished one instead. */
+        inline AttackChange *changeOf(const Player &player, int attack)
+        {
+            const std::lock_guard<std::recursive_mutex> hold(attackLock);
+            if (attackChanges.empty())
+                return nullptr;
+            auto found = attackChanges.end();
+            if (attackChanges.rbegin()->first.slot > 0) /* somebody changed the attacks of a slot */
+                if (const int slot = player.slot)
+                    found = attackChanges.find({slot, 0, attack});
+            if (found == attackChanges.end())
+                found = attackChanges.find({0, static_cast<int>(player.fighter), attack});
+            return found == attackChanges.end() ? nullptr : &found->second;
+        }
+        inline bool isRemoved(uint32_t fighter, int attack)
+        {
+            if (attackChanges.empty())
+                return false;
+            const Player *const player = playerAt(fighter);
+            const AttackChange *const change = player ? changeOf(*player, attack) : nullptr;
+            return change && change->removed;
+        }
+
         inline void afterChoice(ps2x_call *call)
         {
             const uint32_t fighter = std::exchange(choosesAction, 0);
             Wish *const wish = wishOf(fighter);
             if (!wish || wish->action < 0)
+            {
+                const int chosen = static_cast<int>(reg(call, PS2X_REG_V0));
+                if (chosen >= 144 && isRemoved(fighter, (chosen & 0xFFF) - 144))
+                    api->set_reg(call, PS2X_REG_V0, static_cast<uint64_t>(int64_t{-1})); /* nothing new */
                 return;
+            }
             const int action = std::exchange(wish->action, -1);
             if (peek<int>(fighter + 0x470) == action)
                 poke(fighter + 0x470, std::array<int, 2>{0, -1}); /* the same one again: 0x126710 starts it if the one before (+0x474) is another */
@@ -4812,9 +5126,312 @@ namespace br4
                     return;
                 tell(actionChange, "events.actionChange", *player, action);
                 if (action >= 144)
-                    tell(attackStart, "events.attackStart", *player, action - 144);
+                    tell(attackStart, "events.attackStart", *player, (action & 0xFFF) - 144); /* 0x1000 is a mark */
             });
         }
+        /* An attack of the game that a mod changed, while it runs. The game's script of the attack stays as it is: what it
+         * hands to the game's functions gets changed on the way, so changes of several mods fit together. */
+        struct AttackRun
+        {
+            uint32_t fighter = 0, moves = 0;
+            AttackChange *change = nullptr;
+            int action = 0, hit = -1;
+            bool fresh = true, animated = false; /* fresh: its first frame */
+            std::optional<HitChange> now;        /* of the hit that is on */
+            bool pending = false;                /* the script set the hit up in this frame */
+            int first = 0, newFirst = 0, frames = 0, newFrames = 0;
+            bool stretch = false;                /* the animation has to fit the new time of hitting */
+            int hold = 0;                        /* how long the script has to wait, below 0 to hurry; 256 is a frame */
+            bool holding = false;
+            std::optional<std::array<uint32_t, 2>> marks; /* before and after our change */
+            std::optional<int> hitStun, guardStun;        /* before our change */
+        };
+        inline AttackRun attackRuns[4]; /* the players, then their partners */
+        inline uint32_t startsAction = 0, readsInputs = 0;
+
+        inline AttackRun *runOf(uint32_t fighter)
+        {
+            for (AttackRun &one : attackRuns)
+                if (one.change && one.fighter == (fighter & 0xFFFFFFF))
+                    return &one;
+            return nullptr;
+        }
+        inline int hitNumber(uint32_t fighter)
+        {
+            const AttackRun *const run = runOf(fighter);
+            return run ? run->hit : -1;
+        }
+        inline bool comesFrom(const ps2x_call *call, uint32_t from, uint32_t to)
+        {
+            const uint32_t back = reg(call, PS2X_REG_RA) & 0xFFFFFFF;
+            return back >= from && back < to;
+        }
+        inline bool fromAttackScript(const ps2x_call *call) { return comesFrom(call, 0x202938, 0x2033F0); }
+        inline std::optional<HitChange> hitOf(const AttackRun &run, int hit)
+        {
+            const std::lock_guard<std::recursive_mutex> hold(attackLock);
+            const auto found = run.change->hits.all.find(hit);
+            return found == run.change->hits.all.end() ? std::nullopt : std::optional<HitChange>(found->second);
+        }
+        inline void setAttackSpeed(uint32_t fighter, int speed) /* 256 is normal */
+        {
+            poke<int>(fighter + 0x46C, speed);
+            if (const uint32_t script = scriptOf(fighter))
+                poke<int>(script + 0x2C, speed);
+        }
+        /* The script goes on at the fighter's speed. */
+        inline void letGo(AttackRun &run)
+        {
+            if (const uint32_t script = run.holding ? scriptOf(run.fighter) : 0)
+                poke<int>(script + 0x2C, peek<int>(run.fighter + 0x46C));
+            run.holding = false, run.hold = 0;
+        }
+        inline void attackStarts(uint32_t fighter)
+        {
+            const Player *const player = playerAt(fighter);
+            if (!player)
+                return;
+            const Who who = player->m_who;
+            AttackRun &run = attackRuns[who.index + (who.second ? 2 : 0)];
+            if (run.fighter == fighter)
+                letGo(run);
+            run = {};
+            const int action = peek<int>(fighter + 0x470);
+            if (action < 144 || (!who.second && action == kCarrier + 144 && ownAttacks[who.index].attack))
+                return;
+            run.fighter = fighter, run.moves = peek<uint32_t>(fighter + 0x104) & 0xFFFFFFF, run.action = action;
+            run.change = changeOf(*player, (action & 0xFFF) - 144); /* 0x1000 is a mark */
+        }
+        /* The script says when the next hit can hit. */
+        inline void hitBegins(ps2x_call *call)
+        {
+            AttackRun *const run = runOf(reg(call, PS2X_REG_A0));
+            if (!run || !fromAttackScript(call))
+                return;
+            /* what the hit before changed must not stay */
+            if (run->marks && peek<uint32_t>(run->fighter + 0x124) == (*run->marks)[1])
+                poke<uint32_t>(run->fighter + 0x124, (*run->marks)[0]);
+            if (run->hitStun)
+                poke<int>(run->fighter + 0x510, *run->hitStun);
+            if (run->guardStun)
+                poke<int>(run->fighter + 0x50C, *run->guardStun);
+            run->marks.reset(), run->hitStun.reset(), run->guardStun.reset(), run->stretch = false;
+            run->now = hitOf(*run, ++run->hit);
+            run->pending = run->now.has_value();
+            const int first = static_cast<int>(reg(call, PS2X_REG_A2)), last = static_cast<int>(reg(call, PS2X_REG_A3));
+            run->first = run->newFirst = run->frames = run->newFrames = 0;
+            if (!run->now || first < 0 || last < first)
+                return;
+            const bool wait = run->now->later != 0 || !run->now->boxes.empty(); /* own boxes come at the end of this frame */
+            run->first = first, run->frames = last - first;
+            run->newFirst = (std::max)(first + run->now->later, wait ? 1 : 0);
+            run->newFrames = run->now->active ? (std::max)(*run->now->active, 1) : run->frames;
+            const int newLast = run->newFirst + run->newFrames;
+            api->set_reg(call, PS2X_REG_A2, static_cast<uint64_t>(run->newFirst));
+            api->set_reg(call, PS2X_REG_A3, static_cast<uint64_t>(newLast));
+            run->hold += (newLast - last) * 256;
+        }
+        inline void damageComes(ps2x_call *call)
+        {
+            const AttackRun *const run = runOf(reg(call, PS2X_REG_A0));
+            if (!run || !fromAttackScript(call))
+                return;
+            const std::optional<HitChange> change = run->hit < 0 ? hitOf(*run, 0) : run->now;
+            if (!change)
+                return;
+            const bool adds = reg(call, PS2X_REG_A1) == 1;
+            if (change->damage)
+            {
+                api->set_reg(call, PS2X_REG_A1, 0); /* exactly this much, not by the beast gauge */
+                api->set_reg(call, PS2X_REG_A2, static_cast<uint64_t>((std::max)(*change->damage, 0)));
+            }
+            if (change->strength && (change->damage || !adds))
+                api->set_reg(call, PS2X_REG_A3, static_cast<uint64_t>((std::max)(*change->strength, 0)));
+        }
+        inline void boxComes(ps2x_call *call)
+        {
+            const AttackRun *const run = runOf(reg(call, PS2X_REG_A0));
+            if (!run || !run->now || !fromAttackScript(call))
+                return;
+            const uint32_t at = reg(call, PS2X_REG_A3) & 0xFFFFFFF; /* x, y, z, size */
+            const Position by = run->now->boxOffset;
+            if (by.x != 0 || by.y != 0 || by.z != 0)
+            {
+                const Position from = peek<Position>(at);
+                poke(at, std::array<float, 3>{from.x + by.x, from.y + by.y, from.z + by.z});
+            }
+            if (const float before = peek<float>(at + 0xC); run->now->boxSize != 1 && before > 0)
+                poke<float>(at + 0xC, before * (std::max)(run->now->boxSize, 0.0f));
+        }
+        inline void animationComes(ps2x_call *call, bool starts) /* the script asks for its number first, then it starts it */
+        {
+            if (!comesFrom(call, 0x1FAF08, 0x1FB680))
+                return;
+            const uint32_t moves = reg(call, PS2X_REG_A0) & 0xFFFFFFF;
+            for (AttackRun &run : attackRuns)
+                if (run.change && run.moves == moves && !run.animated)
+                {
+                    run.animated = starts; /* only its first one is the attack */
+                    const std::lock_guard<std::recursive_mutex> hold(attackLock);
+                    if (run.change->animation)
+                        api->set_reg(call, PS2X_REG_A1, static_cast<uint64_t>((std::max)(*run.change->animation, 0)));
+                }
+        }
+        /* The animation runs from now on for that many frames as if it were length frames long. */
+        inline void stretchAnimation(const AttackRun &run, int frames, int length)
+        {
+            const float now = peek<float>(run.moves + 8);
+            poke(run.fighter + 0x108, std::array<float, 3>{now, now + static_cast<float>(frames) / 60.0f, static_cast<float>(frames) / static_cast<float>(length)});
+        }
+        inline void setUpHit(AttackRun &run)
+        {
+            const HitChange &change = *run.now;
+            const uint32_t fighter = run.fighter;
+            if (change.height || change.reaction)
+            {
+                const uint32_t before = peek<uint32_t>(fighter + 0x124);
+                uint32_t marks = before;
+                if (change.height)
+                    marks = (marks & ~0x1C0u) | (*change.height == AttackHeight::High ? 0x100 : *change.height == AttackHeight::Low ? 0x40 : 0x80);
+                if (change.reaction)
+                {
+                    marks &= ~0x4700000u;
+                    marks |= *change.reaction == HitReaction::Stagger ? 0x100000 : *change.reaction == HitReaction::KnockAway ? 0x200000
+                           : *change.reaction == HitReaction::Launch ? 0x400000 : *change.reaction == HitReaction::Slam ? 0x4000000 : 0;
+                }
+                poke<uint32_t>(fighter + 0x124, marks);
+                run.marks = {before, marks};
+            }
+            if (change.hitStun)
+                run.hitStun = peek<int>(fighter + 0x510), callNow(0x126A50, {fighter, *change.hitStun});
+            if (change.guardStun)
+                run.guardStun = peek<int>(fighter + 0x50C), callNow(0x126A40, {fighter, (std::max)(*change.guardStun, 0)});
+            if (!change.boxes.empty())
+            {
+                callNow(0x137368, {fighter}); /* the game's boxes off */
+                for (const Hit::Box &box : change.boxes)
+                {
+                    poke(scratch(0x60), std::array<float, 4>{box.offset.x, box.offset.y, box.offset.z, box.size});
+                    callNow(0x135020, {fighter, 0, box.bone, scratch(0x60)});
+                }
+            }
+            if (run.first > 0 && run.newFirst != run.first)
+                stretchAnimation(run, run.first, run.newFirst);
+            run.stretch = run.frames > 0 && run.newFrames != run.frames;
+        }
+        /* Once per frame, right before the game counts the times of a fighter. */
+        inline void attackFrame(uint32_t fighter)
+        {
+            AttackRun *const run = runOf(fighter);
+            if (!run)
+                return;
+            if (peek<int>(run->fighter + 0x470) != run->action) /* something else comes */
+            {
+                letGo(*run);
+                *run = {};
+                return;
+            }
+            if (std::exchange(run->fresh, false) && run->change->speed != 1)
+                setAttackSpeed(run->fighter, static_cast<int>(static_cast<float>(peek<int>(run->fighter + 0x46C)) * std::clamp(run->change->speed, 0.05f, 10.0f)));
+            if (std::exchange(run->pending, false))
+                setUpHit(*run);
+            else if (run->stretch && peek<int>(run->fighter + 0x4E4) == 0)
+                run->stretch = false, stretchAnimation(*run, run->frames, run->newFrames);
+            const uint32_t script = scriptOf(run->fighter);
+            if (!script)
+                return;
+            if (run->hold)
+            {
+                const int speed = (std::max)(peek<int>(run->fighter + 0x46C), 1);
+                const int part = (std::min)(speed, std::abs(run->hold)); /* what is made up for in this frame */
+                poke<int>(script + 0x2C, run->hold > 0 ? speed - part : speed + part);
+                run->hold += run->hold > 0 ? -part : part, run->holding = true;
+            }
+            else
+                letGo(*run);
+        }
+        /* What a fighter does when it gets hit: the next animation that its script starts becomes this one. */
+        struct Flinch
+        {
+            uint32_t fighter = 0, moves = 0;
+            int number = -1;
+            uint32_t until = 0; /* a number of frames counted below */
+        };
+        inline Flinch flinches[4];
+        inline uint32_t flinchFrames = 0;
+        inline void flinchWith(const Player &victim, int number)
+        {
+            if (number < 0 || !victim.animation.has(number))
+                return;
+            const Who who = victim.m_who;
+            const uint32_t fighter = who.at();
+            if (fighter)
+                flinches[who.index + (who.second ? 2 : 0)] = {fighter & 0xFFFFFFF, peek<uint32_t>(fighter + 0x104) & 0xFFFFFFF, number, flinchFrames + 10};
+        }
+        inline void flinchComes(ps2x_call *call, bool starts)
+        {
+            if (!comesFrom(call, 0x1FAF08, 0x1FB680))
+                return;
+            const uint32_t moves = reg(call, PS2X_REG_A0) & 0xFFFFFFF;
+            for (Flinch &one : flinches)
+                if (one.number >= 0 && one.moves == moves)
+                {
+                    if (const int action = peek<int>(one.fighter + 0x470) & 0xFFF; flinchFrames <= one.until && action > 3 && action < 144)
+                        api->set_reg(call, PS2X_REG_A1, static_cast<uint64_t>(one.number));
+                    else if (flinchFrames <= one.until)
+                        continue; /* it still does what it did before the hit */
+                    if (starts || flinchFrames > one.until)
+                        one.number = -1;
+                }
+        }
+        inline void hookFlinches()
+        {
+            static uint32_t from = 0, to = 0;
+            hookOnce(0x135AE0, false, [](ps2x_call *call) { from = reg(call, PS2X_REG_A0), to = reg(call, PS2X_REG_A1); }, 3);
+            hookOnce(0x135AE0, true, [](ps2x_call *) {
+                Player *const attacker = playerAt(std::exchange(from, 0)), *const victim = playerAt(std::exchange(to, 0));
+                if (!attacker || !victim || attacker->getState(PlayerState::AttackGuarded))
+                    return;
+                const Who who = attacker->m_who;
+                if (const AttackRun *const run = runOf(attacker->address); run && run->now && run->now->opponentAnimation)
+                    flinchWith(*victim, *run->now->opponentAnimation);
+                else if (!who.second && ownAttacks[who.index].runs)
+                    flinchWith(*victim, ownAttacks[who.index].attack->hits[ownAttacks[who.index].hit].opponentAnimation);
+            }, 3);
+            hookOnce(0x1194C8, false, [](ps2x_call *call) { flinchComes(call, true); }, 3);
+            hookOnce(0x119448, false, [](ps2x_call *call) { flinchComes(call, false); }, 3);
+        }
+        inline bool hookAttacks()
+        {
+            const bool in = hookOnce(0x126710, false, [](ps2x_call *call) { startsAction = reg(call, PS2X_REG_A0) & 0xFFFFFFF; }, 1);
+            hookOnce(0x126710, true, [](ps2x_call *call) {
+                if (const uint32_t fighter = std::exchange(startsAction, 0); reg(call, PS2X_REG_V0) == 1)
+                    attackStarts(fighter);
+            }, 1);
+            hookOnce(0x1275E0, false, hitBegins, 1);
+            hookOnce(0x127388, false, damageComes, 1);
+            hookOnce(0x135020, false, boxComes, 1);
+            hookOnce(0x1351E8, false, boxComes, 1);
+            hookOnce(0x1194C8, false, [](ps2x_call *call) { animationComes(call, true); }, 1);
+            hookOnce(0x119448, false, [](ps2x_call *call) { animationComes(call, false); }, 1);
+            hookOnce(0x126BA8, false, [](ps2x_call *call) { /* the attack changes its speed itself */
+                const AttackRun *const run = runOf(reg(call, PS2X_REG_A0));
+                if (!run || run->fresh || run->change->speed == 1 || !fromAttackScript(call))
+                    return;
+                const int speed = static_cast<int>(reg(call, PS2X_REG_A1));
+                api->set_reg(call, PS2X_REG_A1, static_cast<uint64_t>(static_cast<int>(static_cast<float>(speed ? speed : 256) * std::clamp(run->change->speed, 0.05f, 10.0f))));
+            }, 1);
+            hookOnce(0x126C20, false, [](ps2x_call *call) { attackFrame(reg(call, PS2X_REG_A0)); }, 1);
+            /* a removed special move is forgotten at once, so that a simpler one can come instead */
+            hookOnce(0x144A88, false, [](ps2x_call *call) { readsInputs = reg(call, PS2X_REG_A0) & 0xFFFFFFF; }, 1);
+            hookOnce(0x144A88, true, [](ps2x_call *) {
+                const uint32_t fighter = std::exchange(readsInputs, 0);
+                if (const int attack = fighter ? peek<int16_t>(fighter + 0x790) : 0; attack > 0 && isRemoved(fighter, attack))
+                    callNow(0x144A20, {fighter});
+            }, 1);
+            return in;
+        }
+
         inline void hookSpecials()
         {
             struct Last
@@ -4927,8 +5544,24 @@ namespace br4
     inline Draw draw;
 
     /* Settings, in events.settings; in events.draw inside ui.panel. Two items with the same label: "Size##1", "Size##2". */
+    struct Mouse
+    {
+        bool onPicture = false; /* false: it is on a window, or another program is in front; the rest is 0 then */
+        float x = 0, y = 0;     /* as in draw */
+        float movedX = 0, movedY = 0, wheel = 0; /* since the last picture */
+        bool left = false, right = false, middle = false; /* held */
+    };
+
     struct Ui
     {
+        /* Only in events.draw. */
+        __declspec(property(get = getMouse)) Mouse mouse;
+        Mouse getMouse() const
+        {
+            ps2x_mouse now{};
+            const bool on = detail::since(22)->ui_mouse(&now) != 0;
+            return {on, now.x, now.y, now.moved_x, now.moved_y, now.wheel, (now.buttons & 1) != 0, (now.buttons & 2) != 0, (now.buttons & 4) != 0};
+        }
         void text(const std::string &text) const { detail::api->ui_text(text.c_str()); }
         bool button(const std::string &label) const { return detail::api->ui_button(label.c_str()) != 0; } /* true when clicked */
         bool checkbox(const std::string &label, bool &value) const                                         /* these: true when changed */
@@ -4949,6 +5582,22 @@ namespace br4
             if (changed)
                 value = text;
             return changed;
+        }
+        /* A list that folds open; value is the place of the chosen name, from 0. */
+        bool dropdown(const std::string &label, int &value, const std::vector<std::string> &names) const
+        {
+            std::vector<const char *> all;
+            for (const std::string &name : names)
+                all.push_back(name.c_str());
+            return detail::since(22)->ui_dropdown(label.c_str(), &value, all.data(), static_cast<int>(all.size())) != 0;
+        }
+        /* A row of tabs; open is the place of the open one, from 0. Draw what belongs to it after this. */
+        bool tabs(const std::string &id, int &open, const std::vector<std::string> &names) const
+        {
+            std::vector<const char *> all;
+            for (const std::string &name : names)
+                all.push_back(name.c_str());
+            return detail::since(22)->ui_tabs(id.c_str(), &open, all.data(), static_cast<int>(all.size())) != 0;
         }
         void sameLine() const { detail::api->ui_same_line(); } /* the next item goes beside the last one */
         /* A window the player can move; x and y are where it is at first. */
@@ -5150,8 +5799,15 @@ namespace br4
             MatchSetup setup = *std::exchange(nextFight, std::nullopt);
             for (int i = 0; i < 2; ++i)
             {
+                const int wanted = setup.costumes[i];
                 if (int who = 0; api->version >= 20 && api->slot_choose(i, setup.slots[i], &who, &setup.costumes[i]))
+                {
                     setup.fighters[i] = static_cast<Fighter>(who);
+                    if (wanted > 0 && api->version >= 22)
+                        for (int n = 0, number; (number = api->slot_costume(setup.slots[i], n, nullptr, 0)) >= 0; ++n)
+                            if (number == wanted)
+                                setup.costumes[i] = wanted;
+                }
                 const uint32_t side = kFirstSide + i * kSideSize;
                 poke<uint16_t>(side, peek<uint16_t>(side) | 0x42); /* plays, and has chosen */
                 poke<int16_t>(side + 0x6, 2);
@@ -5179,6 +5835,7 @@ namespace br4
             watchPlayers();
             keepSizes();
             keepHats();
+            ++flinchFrames;
             runOwnAttacks();
             growWaves();
             std::erase_if(bolts, [](Bolt &one) { return ++one.old > one.frames + 60; });
@@ -5289,6 +5946,15 @@ namespace br4
         inline void hookParts()
         {
             api->hook_before(0x104948, onTasks, nullptr);
+            hookFlinches();
+            hookOnce(0x106CB8, true, [](ps2x_call *) { /* the game has read the controllers */
+                constexpr uint32_t places[] = {0x3EE140, 0x3EE18C, 0x3EE270};
+                for (int i = 0; i < 3; ++i)
+                    if (const uint32_t buttons = pressesNext[i].exchange(0))
+                        for (const uint32_t at : {places[i], places[2]})
+                            for (const uint32_t place : {0xCu, 0x10u, 0x18u})
+                                poke<uint32_t>(at + place, peek<uint32_t>(at + place) | buttons);
+            }, 1);
             api->hook_before(kVideo, onTrip, nullptr);
             hookOnce(0x140B10, false, chooseVersus);
             hookOnce(0x211100, false, rulesOpening);
@@ -5328,7 +5994,22 @@ namespace br4
                 if (std::exchange(ownFog, false))
                     if (const uint32_t fog = listed(0x3F0588, 0))
                         callNow(0x118E20, {fog});
-                if (!showBoxes || !match.running)
+                if (!match.running)
+                    return;
+                for (int i = 0; showCollision && i < 4; ++i)
+                {
+                    const uint32_t fighter = Who{i & 1, i > 1}.at(), set = fighter ? peek<uint32_t>(fighter + 0x384) : 0;
+                    const uint32_t list = set ? peek<uint32_t>(set + 0x3C) : 0;
+                    if (!list || peek<int>(set + 0x34) <= 6)
+                        continue;
+                    std::array<uint32_t, 6> kinds; /* the first six are for walls, the floor and the air: off while it draws */
+                    for (int n = 0; n < 6; ++n)
+                        kinds[n] = peek<uint32_t>(list + 64 * n), poke<uint32_t>(list + 64 * n, kinds[n] | 2);
+                    callNow(0x11CB50, {set, 0xC840FFFF});
+                    for (int n = 0; n < 6; ++n)
+                        poke<uint32_t>(list + 64 * n, kinds[n]);
+                }
+                if (!showBoxes)
                     return;
                 const auto fighters = peek<std::array<int16_t, 4>>(0x3EFCBC);
                 const auto stage = peek<uint16_t>(0x3EFCD0);

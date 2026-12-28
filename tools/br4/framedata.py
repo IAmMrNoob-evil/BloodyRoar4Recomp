@@ -97,7 +97,7 @@ class Actions:
             if g == 0x31 and n in (4, 5, 7) and size >= 8:
                 a, b = struct.unpack_from('<2h', d, o + size - (8 if n == 4 else 4))
                 if n == 7:
-                    out['hits'].append({'from': self.now + a, 'to': self.now + b, 'damage': None, 'blocked': None, 'parts': []})
+                    out['hits'].append({'number': len(out['hits']) + 1, 'from': self.now + a, 'to': self.now + b, 'damage': None, 'blocked': None, 'parts': []})
                 elif out['hits']:
                     if n == 5 and d[o + 2] == 0:
                         out['hits'][-1]['damage'], out['hits'][-1]['second'] = a, b
@@ -130,4 +130,4 @@ if __name__ == '__main__':
             after = total - h['to'] if total and k == len(a['hits']) - 1 else ''
             if after != '' and after < 0:  # the animation repeats or changes before the attack is over
                 after = ''
-            out.writerow([a['action'], k + 1, h['from'], h['to'], h['damage'], h.get('second'), ' '.join(map(str, h['parts'])), a['animation'], a['frames'], after, 'yes' if a['branches'] else ''])
+            out.writerow([a['action'], h['number'], h['from'], h['to'], h['damage'], h.get('second'), ' '.join(map(str, h['parts'])), a['animation'], a['frames'], after, 'yes' if a['branches'] else ''])

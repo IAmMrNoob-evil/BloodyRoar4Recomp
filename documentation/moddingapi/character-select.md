@@ -21,6 +21,8 @@ still his. For a slot with files of its own, see [Characters](characters.md).
 | `addCharacter(name, base)` | [`Slot`](#slot) | A [character of your own](characters.md), with its files in `chr/NAME` |
 | `addButton(name, function)` | [`Slot`](#slot) | A slot with "?" that only runs your function |
 | `find(fighter)`, `find(name)` | [`Slot`](#slot) | One that is there: `find(Fighter::Nagi)`, `find("SHADOW XION")` |
+| `lookForNew()` | number | Looks for new characters and files in the mods' folders while the game runs, and gives how many characters have something new. The next fight has them. Not in `events.draw`, and not while character select is open |
+| `characters` | list of `Character` | The [characters](characters.md) of all mods, without the hidden ones, see [below](#all-characters) |
 | `unlock(fighter)` | | Makes a secret fighter choosable |
 | `lock(fighter)` | | Makes one secret again |
 | `resetLock(fighter)` | | Undoes both: as it is in the player's save |
@@ -49,7 +51,9 @@ The secret fighters are Long, Shina, RyohoDragon, Uranus and Kohryu. Unlocking t
 | `onSelect(function)` | Runs when a player chooses it. Return `After::Stay` to refuse |
 | `item()` | The same slot as a menu [`Item`](menus.md#item) |
 
-`id` is its number.
+`id` is its number. `costumes` is the list of costumes it can be chosen with. Each has a `number`, for a [fight of your own](match.md), and a
+`name`, which is empty for the game's own ones. `saved` is another number each time a file in the character's folder is saved. It reads the
+folder, so only ask now and then.
 
 Pictures are PNG, TGA or BMP files in your mod's folder and are brought to the right size. A missing one is in the log, and the slot
 shows the fighter's own.
@@ -59,6 +63,25 @@ All of it works on the game's slots too:
 ```cpp
 characterSelect.find(Fighter::Nagi).tint(Color{120, 160, 255});
 ```
+
+## All characters
+
+`characterSelect.characters` has every character that a mod added, yours and other people's:
+
+```cpp
+events.matchStart([] {
+    for (const Character &one : characterSelect.characters)
+        print(one.name + " is based on " + nameOf(one.base));
+});
+```
+
+| Name | Type | |
+|---|---|---|
+| `name` | `std::string` | What `characterSelect.find` finds it by |
+| `base` | `Fighter` | The fighter it is based on |
+| `slot` | [`Slot`](#slot) | Its slot. In a fight, `player.slot == one.slot.id` tells who plays it |
+
+In `start()` the characters of mods that start after yours are still missing.
 
 ## Rules
 

@@ -262,15 +262,21 @@ namespace ps2_game_br4_costumes
         }
     }
 
-    int add(size_t layer, int fighter, const std::string &name, int base)
+    void clear(size_t layer, int costume)
+    {
+        std::lock_guard<std::mutex> lock(s_lock);
+        s_changes.erase(std::remove_if(s_changes.begin(), s_changes.end(), [&](const Change &one) { return one.layer == layer && one.owner == costume; }), s_changes.end());
+        ++s_revision;
+    }
+
+    int add(size_t layer, int fighter, const std::string &name, int base, bool last)
     {
         std::lock_guard<std::mutex> lock(s_lock);
         const Fighter *const who = fighterOf(fighter);
         if (!who || base < 0 || base >= who->costumes || countOf(*who) >= kMost)
             return 0;
         const Costume costume{s_nextId++, layer, who, name, base};
-        const auto place = std::upper_bound(s_costumes.begin(), s_costumes.end(), costume, [](const Costume &a, const Costume &b)
-                                            { return a.layer < b.layer; });
+        const auto place = last ? s_costumes.end() : std::find_if(s_costumes.begin(), s_costumes.end(), [&](const Costume &one) { return one.layer > layer; });
         s_costumes.insert(place, costume);
         ++s_revision;
         return costume.id;
