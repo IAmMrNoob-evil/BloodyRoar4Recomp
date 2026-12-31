@@ -38,7 +38,8 @@ Tasks also get **messages**:
 |---|---|
 | 1 | end yourself |
 | 2 | a player quit |
-| 64 | draw yourself |
+| 16 | draw yourself, for what is in the stage: scenery, fighters, effects |
+| 64 | draw yourself, for what lies flat over it: life bars, menus, texts |
 | 2048 | the fight ends |
 | 16384 | a new part begins |
 

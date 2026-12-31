@@ -39,6 +39,7 @@ That is a whole mod. You do not need to know where the game keeps anything in it
 | [`controllers`](controllers.md) | What is pressed on the controllers | `controllers.any.pressed(Button::Start)` |
 | [game files](game-files.md) | Models, textures, fight moves, animations and other files, also without any code | `game.replaceGFiles("chr/nag/0000.mot", "nagi.mot");` |
 | [`draw`, `ui`, `picture`](drawing.md) | Text and shapes over the game, settings in F2 > Mods | `draw.text(20, 20, "Hello");` |
+| [`world`](world.md) | 3D shapes and models of your own in the stage | `world.box({0, 1, 0}, 0.5f, colors.red);` |
 | [`fighters`](fighters.md) | A fighter in every fight: health, **your own special moves, attacks and combos**, costumes, a partner | `fighters.get(Fighter::Nagi).setHealth(200);` |
 | [`hooks`](memory-and-hooks.md#hooks) | Runs your code when the game runs one of its functions | `hooks.before(address, [] { ... });` |
 | [`memory`](memory-and-hooks.md) | The game's memory, for everything that has no object | `memory.read<int>(0x003FFE64)` |

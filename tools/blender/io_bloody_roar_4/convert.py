@@ -13,7 +13,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 from . import anm, dff, ground, mot, txd, walls
 
-VERSION = '1.3.0'                                          # the same as in __init__.py; the BR4 tab shows it
+VERSION = '1.3.2'                                          # the same as in __init__.py; the BR4 tab shows it
 
 UP = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))     # the game: Y is up. Blender: Z is up
 # The game's bones point along X, Blender's along Y.
@@ -291,7 +291,7 @@ def import_model(context, path, with_textures=True):
     return armature, missing
 
 
-def import_stage(context, path, with_textures=True, with_things=True, with_animations=True, with_walls=True):
+def import_stage(context, path, with_textures=True, with_things=True, with_animations=True, with_walls=True, with_ground=False):
     """A stage with its floor, which is a model of its own, and if wanted all other models of the folder.
     Each has an animation of the same number, which also says where it stands."""
     with open(path, 'rb') as f:
@@ -345,20 +345,47 @@ def import_stage(context, path, with_textures=True, with_things=True, with_anima
             import_walls(context, script, os.path.basename(path)[2:4] == '01')
         except Problem as problem:
             print(problem)
+    under = os.path.join(folder, '01%s_ps2.bsp' % os.path.basename(path)[2:4])
+    if with_ground and os.path.isfile(under):
+        import_ground(context, under)
     if with_textures:
         show_textures(context)
     return items, missing
 
 
 def find_stage(context):
-    pieces = [o for o in context.scene.objects if o.type == 'MESH' and 'br4_stage' in o]
-    chosen = next((o['br4_stage'] for o in [context.object, *context.selected_objects] if o in pieces), None)
-    files = {o['br4_stage'] for o in pieces}
-    if not files:
+    """The .bsp files of one area of a stage that are here: the scenery's file and the hidden floor's mesh. One of them can be None."""
+    def area(file):                                         # 0000 and 0100 belong together, and so do 0001 and 0101
+        return os.path.dirname(file), os.path.basename(file)[2:4]
+    pieces = {o: o.get('br4_stage') or o['br4_ground'] for o in context.scene.objects if o.type == 'MESH' and ('br4_stage' in o or 'br4_ground' in o)}
+    areas = {area(file) for file in pieces.values()}
+    if not areas:
         raise Problem('There is no stage here. Import a stage\'s file 0000_ps2.bsp first')
-    if not chosen and len(files) > 1:
+    chosen = next((area(pieces[o]) for o in [context.object, *context.selected_objects] if o in pieces), None)
+    if not chosen and len(areas) > 1:
         raise Problem('There is more than one stage here. Select a piece of the one you want')
-    return chosen or files.pop()
+    chosen = chosen or areas.pop()
+    grounds = [o for o, file in pieces.items() if 'br4_ground' in o and area(file) == chosen]
+    if len(grounds) > 1:
+        raise Problem('The hidden floor is there twice. Delete one, or join them (Ctrl J)')
+    return next((file for o, file in pieces.items() if 'br4_stage' in o and area(file) == chosen), None), grounds[0] if grounds else None
+
+
+def export_stage_files(context, path, hidden=True, with_textures=True):
+    """Writes the scenery to path and the hidden floor, if it was changed, next to it under its own name. Without scenery here the
+    floor goes to path. Returns the changed pieces, those left out, the textures, the floor's file and its triangles that face down."""
+    source, item = find_stage(context)
+    if not source:
+        return [], [], [], os.path.basename(path), export_ground(context, item, path)[1]
+    beside = os.path.join(os.path.dirname(path), os.path.basename(item['br4_ground'])) if item else None
+    if item and item.get('br4_same') == fingerprint(item) and item.matrix_world == Matrix.Identity(4):
+        beside = None
+    if beside and os.path.normcase(os.path.abspath(beside)) == os.path.normcase(os.path.abspath(path)):
+        raise Problem('%s is the name of the hidden floor. Give the scenery its own name, %s' % (os.path.basename(path), os.path.basename(source)))
+    changed, gone = export_stage(context, source, path, hidden)
+    pictures = export_stage_textures(context, source, os.path.dirname(path)) if with_textures else []
+    down = export_ground(context, item, beside)[1] if beside else 0
+    return changed, gone, pictures, os.path.basename(beside) if beside else '', down
 
 
 def export_stage(context, source, path, hidden=True):
@@ -501,7 +528,7 @@ def export_walls(context, source, path):
 
 
 def import_ground(context, path):
-    """The hidden floor of a stage as a wire mesh. What the game does with it is not known."""
+    """The hidden floor of a stage as a wire mesh. By the game's code (0x122658) the shadows fall on it."""
     try:
         with open(path, 'rb') as f:
             data = ground.Ground(f.read())
@@ -519,19 +546,12 @@ def import_ground(context, path):
     item['br4_ground'] = os.path.abspath(path)
     item.display_type, item.hide_render, item.show_in_front = 'WIRE', True, True
     context.scene.collection.objects.link(item)
+    item['br4_same'] = fingerprint(item)
     return item
 
 
-def find_ground(context):
-    grounds = [o for o in context.scene.objects if o.type == 'MESH' and 'br4_ground' in o]
-    chosen = [o for o in grounds if o.select_get()] or grounds
-    if len(chosen) != 1:
-        raise Problem('Select the ground first. It is the green wire mesh whose name starts with "ground_"' if grounds else
-                      'There is no hidden floor here. Import a stage\'s file 0100_ps2.bsp first')
-    return chosen[0]
-
-
 def export_ground(context, item, path):
+    _keep(item['br4_ground'], path)
     try:
         with open(item['br4_ground'], 'rb') as f:
             data = ground.Ground(f.read())

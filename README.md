@@ -291,7 +291,7 @@ if (match.players[0].health < 20)
 The [modding API documentation](documentation/moddingapi/README.md) explains everything a mod can do, starting with
 [your first mod](documentation/moddingapi/first-mod.md).
 
-[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 29 example mods with their code. Change one, drop its folder
+[`documentation/moddingexamples`](documentation/moddingexamples/README.md) has 30 example mods with their code. Change one, drop its folder
 onto `BuildMod.cmd` there, and it is in the game. New characters, costumes and stages, and changed
 models, textures, animations and fight moves, need no code at all.
 

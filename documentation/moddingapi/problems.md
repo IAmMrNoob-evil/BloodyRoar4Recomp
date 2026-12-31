@@ -26,7 +26,7 @@ For files in a mod's [`files` folder](game-files.md) it can say:
 | `... is no file of fight moves` | The `.mot` is broken. The game's moves are used |
 | `... needs ... KB more memory than the game's` | It may be too large for the game. If loading never ends, that is why |
 
-For [`attachModel`](player.md#attachmodel) and [`setPartner`](player.md#partner):
+For [`attachModel`](player.md#attachmodel), [`world.addModel`](world.md#models) and [`setPartner`](player.md#partner):
 
 | The log says | Which means |
 |---|---|
@@ -35,7 +35,8 @@ For [`attachModel`](player.md#attachmodel) and [`setPartner`](player.md#partner)
 | `... it has more than 4000 triangles ...` | Make it simpler, in Blender with the modifier Decimate |
 | `... there are no faces in it` | The `.obj` is empty. Select the model before you export it |
 | `... could not read the picture ...` | It is broken, or no PNG, TGA or BMP |
-| `attachModel: no room in the PS2's memory, ...` | Use a smaller model, or fewer of them |
+| `attachModel: no room in the PS2's memory, ...` | Use a smaller model, or fewer of them. The same with `world.addModel` |
+| `world: the picture is full, some shapes are left out` | Too many [shapes](world.md#shapes) at once. Draw fewer, or boxes instead of balls |
 | `setPartner: no room in the PS2's memory for ...` | Too much is in this fight already. A smaller stage or another fighter can help |
 
 ## Something does not show in the game

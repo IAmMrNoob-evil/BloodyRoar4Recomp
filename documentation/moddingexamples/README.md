@@ -29,6 +29,7 @@ Mods with code need the same C++ compiler as the installer. Mods without code ar
 | `session_recorder` | Record button presses and copy the memory card | 77 |
 | `qol_mod` | Skip videos, add MAIN MENU to the pause menu, end a fight and go to another screen | 186 |
 | `top_hat` | Put a model of your own on a fighter's head | 14 |
+| `stage_shapes` | Draw [3D shapes](../moddingapi/world.md) in the stage and put models of your own there | 33 |
 | `sidekick` | Give player 1 a second fighter who fights along, with settings | 27 |
 | `weak_walls` | Change what a wall takes, in the middle of a hit | 19 |
 | `game_mcp` | Let an AI like Claude Code see and play the game, see [its page](../moddingapi/mcp.md) | 837 |

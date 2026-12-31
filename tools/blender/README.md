@@ -11,7 +11,7 @@ Needs Blender 4.2 or newer. Made and tested with 5.3.
 For a newer version do the same again. The BR4 tab says which version is running. Models that are already in your scene stay as the old version
 made them, so import them again.
 
-Everything is in the **BR4** tab at the side of the 3D view (press N), and in File > Import and File > Export.
+Everything is in the **BR4** tab at the side of the 3D view (press N), and in File > Import > Bloody Roar 4 and File > Export > Bloody Roar 4.
 
 You need the game's files unpacked first:
 
@@ -26,9 +26,8 @@ They are in `extracted/files` then. Leave them there and never save over them: e
 | Button | File | |
 |---|---|---|
 | Import model | `chr/nag/0000_ps2.dff` | A fighter, with head and hands. `0000` is the first costume, `0100` the second, `0010` the beast |
-| Import stage | `stg/001/0000_ps2.bsp` | A stage with its floor and its [walls](#walls). A few stages have a second area, `0001` |
-| Import stage, Export hidden floor | `stg/001/0100_ps2.bsp` | A hidden floor mesh. Changing it did nothing to the fighters in our tests |
-| Import walls, Export walls | `stg/001/0000.seq` | The [walls](#walls) as boxes |
+| Import stage | `stg/001/0000_ps2.bsp` | A stage with its floor and its [walls](#walls). A few stages have a second area, `0001`. Tick **Hidden floor** to get that too |
+| Import walls | `stg/001/0000.seq` | Only the [walls](#walls), as boxes |
 | Import animation | `demo/nag/1020_cmp.anm` | Scenes outside of fights. `0000_02_cmp.anm` and `0000_03_cmp.anm` are the two hands |
 | Import fight moves | `chr/nag/0000.mot` | Everything the fighter does in a fight. `all`, or numbers like `0, 23-30` |
 
@@ -52,7 +51,8 @@ Select the model and save into a new folder, under the same file name.
 | Button | |
 |---|---|
 | Export model | The shape, texture places and bone weights. Changed heads, hands and textures are saved next to it. What you did not touch stays exactly as it was |
-| Export stage | The stage's main model, the scenery you changed |
+| Export stage | The `.bsp` files of a stage: the scenery, and the hidden floor if you changed it. [More](#the-files-of-a-stage) |
+| Export walls | The `.seq` file of a stage, with the walls you moved |
 | Export animation | The action that is on the skeleton |
 | Export fight moves | The whole file again, with the moves you changed |
 | Export textures | All textures of the model as PNG |
@@ -64,6 +64,22 @@ To see it in the game, make a mod out of it. That needs no code:
   [This page](../../documentation/moddingapi/game-files.md) has more
 - to add an outfit next to the others: into the folder of a [costume](../../documentation/moddingapi/costumes.md)
 - to add a stage: into the folder of a [stage](../../documentation/moddingapi/stages.md)
+
+## The files of a stage
+
+A stage is in more than one file, and there are two kinds you can export:
+
+| Kind | File | What is in it | Export with |
+|---|---|---|---|
+| `.bsp`, a mesh | `0000_ps2.bsp` | The scenery: what you see | **Export stage** |
+| `.bsp`, a mesh | `0100_ps2.bsp` | The hidden floor. The game's code uses it for the shadows of the fighters. Changing it did not change where they stand | **Export stage** |
+| `.seq`, a script | `0000.seq` | What happens in the stage, with the walls and the floor the fighters stand on | **Export walls** |
+
+**Why are the walls separate?** They are not a mesh. They are boxes, written as numbers in the stage's script, together with its fog and
+lights. So changing the scenery does not move a wall, and moving a wall does not change the scenery. If you change both, export both.
+
+**Export stage** saves the scenery under the name you give it. If you imported the hidden floor and changed it, that is saved in the same
+folder as `0100_ps2.bsp`. In the second area of a stage the files are `0001_ps2.bsp` and `0101_ps2.bsp`.
 
 ## Walls
 

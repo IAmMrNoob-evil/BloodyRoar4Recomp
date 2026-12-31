@@ -32,6 +32,7 @@ void start()
 | `events.draw` | for every picture the window shows | draw over the game, see [drawing](drawing.md) |
 | `events.settings` | while your mod is open in F2 > Mods | show checkboxes and sliders, see [drawing](drawing.md#ui) |
 | `events.drawInPicture` | 60 times a second | draw into the game's own picture, see [drawing](drawing.md#picture) |
+| `events.drawInWorld` | 60 times a second, in a fight | draw 3D shapes into the stage, see [world](world.md) |
 | `events.closing` | when the game is closed normally | save something |
 
 ### In a fight

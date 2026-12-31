@@ -9,7 +9,7 @@ it which models, lights and camera to use, and the library makes the commands fo
 
 1. The tasks of the frame put everything in its place.
 2. The camera is handed over (`0x117090`). Nothing that is further than 200 meters away is drawn.
-3. The tasks get [message](basics.md#tasks) 64, "draw yourself".
+3. The tasks get [message](basics.md#tasks) 16, "draw what is in the stage", and then 64 for the life bars, menus and texts.
 4. Models are drawn with their textures and lights (`0x114DB0`). A model whose ball around it is outside the picture is left out.
 5. Fades and flashes come over it (`0x125338`).
 6. The finished picture is shown (`0x1035A8`).

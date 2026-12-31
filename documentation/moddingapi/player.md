@@ -339,6 +339,8 @@ It gives you an `Attached`:
 - It stays until the match is left, so put it on in `events.matchStart`.
 - At most 4000 triangles, better a few hundred. Pictures get 128 x 128 pixels. A material without a picture gets its color.
 
+To put a model into the stage instead of on a fighter, see [`world.addModel`](world.md#models).
+
 **Example:** `top_hat`.
 
 ## abilities

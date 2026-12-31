@@ -11,7 +11,7 @@
  *     }
  *
  * This one file is all of it: a layer over ps2x_mod_api.h (the functions underneath, for mods in C). It needs a game that has
- * version 18 of those, 19 for looks.attachModel. documentation/moddingapi explains everything in here with examples. */
+ * version 18 of those, 19 for looks.attachModel and world.addModel. documentation/moddingapi explains everything in here with examples. */
 #ifndef BR4_H
 #define BR4_H
 
@@ -1312,6 +1312,15 @@ namespace br4
             }
             return all;
         }
+        /* In degrees: nods forward, turns around, leans to the side. */
+        inline Turned turnedBy(Position turn)
+        {
+            const auto rad = [](float degrees) { return degrees * 3.14159265f / 180; };
+            const float sx = std::sin(rad(turn.x)), cx = std::cos(rad(turn.x)), sy = std::sin(rad(turn.y)), cy = std::cos(rad(turn.y)),
+                        sz = std::sin(rad(turn.z)), cz = std::cos(rad(turn.z));
+            const Turned x{{{1, 0, 0}, {0, cx, sx}, {0, -sx, cx}}}, y{{{cy, 0, -sy}, {0, 1, 0}, {sy, 0, cy}}}, z{{{cz, sz, 0}, {-sz, cz, 0}, {0, 0, 1}}};
+            return times(times(x, z), y);
+        }
         inline void placeHat(const Hat &hat)
         {
             const uint32_t clump = peek<uint32_t>(hat.model + 0x38), frame = clump ? peek<uint32_t>(clump + 4) : 0;
@@ -1322,11 +1331,7 @@ namespace br4
             for (size_t i = 0; i < 3; ++i)
                 for (size_t k = 0; k < 3; ++k)
                     back[i][k] = rest[k][i];
-            const auto rad = [](float degrees) { return degrees * 3.14159265f / 180; };
-            const float sx = std::sin(rad(hat.turn.x)), cx = std::cos(rad(hat.turn.x)), sy = std::sin(rad(hat.turn.y)), cy = std::cos(rad(hat.turn.y)),
-                        sz = std::sin(rad(hat.turn.z)), cz = std::cos(rad(hat.turn.z));
-            const Turned x{{{1, 0, 0}, {0, cx, sx}, {0, -sx, cx}}}, y{{{cy, 0, -sy}, {0, 1, 0}, {sy, 0, cy}}}, z{{{cz, sz, 0}, {-sz, cz, 0}, {0, 0, 1}}};
-            Turned way = times(times(times(x, z), y), back);
+            const Turned way = times(turnedBy(hat.turn), back);
             /* the fighter's right is on the left of its file */
             const Turned place = times({{{-hat.place.x, hat.place.y, hat.place.z}, {}, {}}}, back);
             std::array<float, 16> made{};
@@ -1337,10 +1342,18 @@ namespace br4
             poke(frame + 0x10, made); /* the zeros next to the directions say that it is no plain matrix */
             callNow(0x2931C8, {frame});
         }
-        /* Loads the model, if that is not done yet, and hangs a copy on the fighter. */
-        inline bool hang(Hat &hat)
+        /* A number for a model of the mod's, out of the mod, the file and the bone. */
+        inline int modelNumber(const std::string &path, int bone)
         {
-            const std::string name = "h" + [&] { char text[12]; std::snprintf(text, sizeof text, "%08x", static_cast<unsigned>(hat.number)); return std::string(text); }();
+            uint32_t sum = 2166136261u;
+            for (const char letter : std::string(api->mod_dir) + "|" + path + "|" + std::to_string(bone))
+                sum = (sum ^ static_cast<uint8_t>(letter)) * 16777619u;
+            return static_cast<int>((sum & 0x3FFFFFFF) | 0x20000000);
+        }
+        /* Loads the model, if that is not done yet, and makes a copy for the caller; 0 if that did not work. what: for the log. */
+        inline uint32_t loadModel(const std::string &path, int bone, int number, const std::string &what)
+        {
+            const std::string name = "h" + [&] { char text[12]; std::snprintf(text, sizeof text, "%08x", static_cast<unsigned>(number)); return std::string(text); }();
             static const uint32_t shortName = since(19)->mod_memory(64), longName = shortName + 32;
             const std::string file = name + ".dff";
             api->write_memory(shortName, name.c_str(), static_cast<uint32_t>(name.size() + 1));
@@ -1349,10 +1362,10 @@ namespace br4
             if (!call(0x10E278, {longName}))
             {
                 uint32_t size = 0, textureSize = 0;
-                const void *const shape = since(19)->model_file(hat.path.c_str(), hat.bone, 0, &size);
+                const void *const shape = since(19)->model_file(path.c_str(), bone, 0, &size);
                 if (!shape)
-                    return false;
-                const void *const textures = api->model_file(hat.path.c_str(), hat.bone, 1, &textureSize);
+                    return 0;
+                const void *const textures = api->model_file(path.c_str(), bone, 1, &textureSize);
                 uint32_t collection = 0;
                 if (const uint32_t raw = textures ? toHeap(textures, textureSize) : 0)
                 {
@@ -1361,7 +1374,7 @@ namespace br4
                 }
                 const uint32_t raw = toHeap(shape, size), before = call(0x299F80, {});
                 if (!raw)
-                    return worked(0, "attachModel: no room in the PS2's memory,", hat.path);
+                    return worked(0, (what + ": no room in the PS2's memory,").c_str(), path);
                 if (collection)
                     callNow(0x299F98, {collection});
                 const uint32_t made = call(0x10F368, {0, raw});
@@ -1369,7 +1382,7 @@ namespace br4
                 callNow(0x103A30, {kHeap, raw});
                 const uint32_t entry = made ? call(0x10E1B0, {longName}) : 0;
                 if (!entry)
-                    return worked(0, "attachModel: the game could not read", hat.path);
+                    return worked(0, (what + ": the game could not read").c_str(), path);
                 poke<uint32_t>(entry, 1); /* a model */
                 poke<uint32_t>(entry + 0x24, made);
                 poke<uint32_t>(entry + 0x38, collection);
@@ -1379,12 +1392,20 @@ namespace br4
             const uint32_t model = call(0x110828, {shortName, 0, 1});
             poke<uint32_t>(0x3F0018, marks);
             if (!model)
-                return worked(0, "attachModel: the game could not make", hat.path);
+                return worked(0, (what + ": the game could not make").c_str(), path);
             /* what the game does for models that have an animation: ties the bone to its place, and lists it again */
             callNow(0x25BBA8, {peek<uint32_t>(model + 0x4C)});
             callNow(0x103A30, {kHeap, peek<uint32_t>(model + 0x58)});
             callNow(0x10FBB0, {model, 0});
             callNow(0x111BE8, {model, 0});
+            return model;
+        }
+        /* Hangs a copy of the model on the fighter. */
+        inline bool hang(Hat &hat)
+        {
+            const uint32_t model = loadModel(hat.path, hat.bone, hat.number, "attachModel");
+            if (!model)
+                return false;
             callNow(0x110D28, {hat.body, model, hat.number});
             callNow(0x1113F0, {hat.body, hat.bone, model});
             hat.model = model;
@@ -3881,6 +3902,391 @@ namespace br4
     };
     inline Camera camera;
 
+    /* ---------------------------------------------------------------- 3D in the stage */
+
+    namespace detail
+    {
+        /* Shapes go through the game's own graphics library (RwIm3D), which moves them into the picture, cuts off what is
+         * outside and compares how far away they are. So it is the same with every renderer. */
+        struct WorldPoint /* as the library wants it */
+        {
+            Position place;
+            uint32_t color = 0xFFFFFFFF;
+            Position normal{0, 1, 0};
+            float u = 0, v = 0;
+        };
+        static_assert(sizeof(WorldPoint) == 36);
+        struct WorldShapes
+        {
+            std::vector<WorldPoint> solid, clear, lines; /* three points a triangle, two a line; clear: one can look through */
+        };
+        inline WorldShapes worldShapes[2]; /* 1: in front of everything */
+        inline std::vector<Function> drawInWorld;
+        inline bool worldOpen = false, worldInFront = false;
+        constexpr size_t kMostWorldPoints = 30000;
+
+        inline Position plus(Position a, Position b, float times = 1) { return {a.x + b.x * times, a.y + b.y * times, a.z + b.z * times}; }
+        inline float dot(Position a, Position b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+        inline Position cameraPlace()
+        {
+            const uint32_t real = peek<uint32_t>(0x3FFEFC);
+            return real ? peek<Position>(real + 0x50) : Position{};
+        }
+        inline bool worldRoom(size_t points)
+        {
+            static bool said = false;
+            if (!worldOpen)
+                return false;
+            size_t all = points;
+            for (const WorldShapes &one : worldShapes)
+                all += one.solid.size() + one.clear.size() + one.lines.size();
+            if (all <= kMostWorldPoints)
+                return true;
+            if (!std::exchange(said, true))
+                api->log("world: too many shapes in one picture, the rest is left out");
+            return false;
+        }
+        inline void worldTriangle(Position a, Position b, Position c, uint32_t color)
+        {
+            WorldShapes &to = worldShapes[worldInFront];
+            for (const Position &one : {a, b, c})
+                (color >> 24 < 255 ? to.clear : to.solid).push_back({one, color});
+        }
+        /* A side of a body: darker or lighter by where it looks, and left out when it looks away. */
+        inline void worldSide(std::initializer_list<Position> corners, Position normal, Color color, Position eye)
+        {
+            const std::vector<Position> all(corners);
+            if (dot(plus(eye, all[0], -1), normal) <= 0)
+                return;
+            const float light = std::clamp(0.72f + 0.28f * normal.y + 0.1f * std::abs(normal.x), 0.0f, 1.0f);
+            const auto part = [&](int value) { return static_cast<int>(static_cast<float>(value) * light); };
+            const uint32_t packed = Color{part(color.red), part(color.green), part(color.blue), color.opacity}.packed();
+            for (size_t i = 2; i < all.size(); ++i)
+                worldTriangle(all[0], all[i - 1], all[i], packed);
+        }
+
+        /* All drawing of a picture goes into one list for the graphics chip. When it is full, the library waits until the chip is
+         * done, and that never comes while a mod's call runs. So we stop before, and leave room for the life bars. */
+        inline uint32_t worldNumbers = 0; /* the library's own numbers, around gp */
+        inline uint32_t worldListRoom()
+        {
+            const uint32_t from = peek<uint32_t>(worldNumbers - 0x701C), to = peek<uint32_t>(worldNumbers - 0x7020);
+            return to > from ? to - from : 0;
+        }
+        constexpr uint32_t kWorldKeepFree = 96 * 1024;
+        inline bool worldListFull(uint32_t bytes)
+        {
+            static bool said = false;
+            if (worldListRoom() >= kWorldKeepFree + bytes)
+                return false;
+            if (!std::exchange(said, true))
+                api->log("world: the picture is full, some shapes are left out");
+            return true;
+        }
+        inline void sendWorld(int kind, const std::vector<WorldPoint> &points)
+        {
+            constexpr size_t kAtOnce = 288; /* whole lines and whole triangles */
+            static uint32_t block = 0;
+            if (points.empty() || (!block && !(block = since(18)->mod_memory(kAtOnce * sizeof(WorldPoint)))))
+                return;
+            for (size_t start = 0; start < points.size(); start += kAtOnce)
+            {
+                const auto count = static_cast<uint32_t>((std::min)(kAtOnce, points.size() - start));
+                if (worldListFull(count * 96 + 4096))
+                    return;
+                api->write_memory(block, points.data() + start, count * sizeof(WorldPoint));
+                if (callNow(0x2B94C8, {block, count, 0x3EE710, 0}).number) /* places that are already in the world */
+                    callNow(0x2B8F70, {kind}), callNow(0x2B9570);
+            }
+        }
+        inline void sendWorldShapes()
+        {
+            if (std::all_of(std::begin(worldShapes), std::end(worldShapes), [](const WorldShapes &one) { return one.solid.empty() && one.clear.empty() && one.lines.empty(); }))
+                return;
+            /* What is behind has to be drawn first when one can look through it. */
+            const Position eye = cameraPlace();
+            for (WorldShapes &one : worldShapes)
+            {
+                std::vector<std::pair<float, size_t>> order;
+                for (size_t i = 0; i + 2 < one.clear.size(); i += 3)
+                {
+                    const Position way = plus(plus(plus(one.clear[i].place, one.clear[i + 1].place), one.clear[i + 2].place), eye, -3);
+                    order.emplace_back(-dot(way, way), i);
+                }
+                std::stable_sort(order.begin(), order.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+                std::vector<WorldPoint> sorted;
+                for (const auto &[distance, at] : order)
+                    sorted.insert(sorted.end(), one.clear.begin() + static_cast<std::ptrdiff_t>(at), one.clear.begin() + static_cast<std::ptrdiff_t>(at) + 3);
+                one.clear.swap(sorted);
+            }
+            const uint32_t at = scratch(0x100);
+            if (!at)
+                return;
+            /* picture, compare depth, keep depth, mixing (3), fog, which sides */
+            constexpr std::array<uint32_t, 8> kSettings{1, 6, 8, 10, 11, 12, 14, 20};
+            std::array<uint32_t, 8> before{};
+            for (size_t i = 0; i < kSettings.size(); ++i)
+                callNow(0x287920, {kSettings[i], at}), before[i] = peek<uint32_t>(at);
+            const auto set = [](uint32_t which, uint32_t value) { callNow(0x287948, {which, value}); };
+            set(1, 0), set(10, 5), set(11, 6), set(12, 1), set(14, 0), set(20, 1);
+            for (int front = 0; front < 2; ++front)
+            {
+                const WorldShapes &one = worldShapes[front];
+                set(6, !front), set(8, !front);
+                sendWorld(3, one.solid);
+                sendWorld(1, one.lines);
+                set(8, 0);
+                sendWorld(3, one.clear);
+            }
+            for (size_t i = 0; i < kSettings.size(); ++i)
+                set(kSettings[i], before[i]);
+        }
+
+        /* A model that stands in the stage. The game has it on its list, and throws it out with the fight; we draw it. */
+        struct Thing
+        {
+            std::string path;
+            Position place, turn;
+            float size = 1;
+            bool shown = true, gone = false, failed = false, changed = true;
+            uint32_t model = 0;
+        };
+        inline std::vector<std::shared_ptr<Thing>> things;
+
+        inline bool modelThere(uint32_t model)
+        {
+            uint32_t at = peek<uint32_t>(0x3F003C);
+            for (int i = 0; i < 1024 && at >= 0x100000 && at < 0x10000000; ++i, at = peek<uint32_t>(at + 8))
+            {
+                const uint32_t one = peek<uint32_t>(at);
+                if (one < 0x100000)
+                    return false;
+                if (one == model)
+                    return true;
+            }
+            return false;
+        }
+        inline void forgetThings() /* the match is left */
+        {
+            for (const std::shared_ptr<Thing> &one : things)
+                one->gone = true;
+            things.clear();
+        }
+        inline void keepThings() /* before the tasks of a frame */
+        {
+            for (const std::shared_ptr<Thing> &one : things)
+            {
+                Thing &thing = *one;
+                if (thing.model && !modelThere(thing.model))
+                    thing.model = 0, thing.changed = true;
+                if (thing.gone)
+                {
+                    if (thing.model)
+                        callNow(0x110BC0, {std::exchange(thing.model, 0u)});
+                    continue;
+                }
+                if (thing.failed || !match.running)
+                    continue;
+                if (!thing.model)
+                {
+                    thing.model = loadModel(thing.path, 0, modelNumber(thing.path, 0), "world.addModel");
+                    if (!thing.model)
+                    {
+                        thing.failed = true;
+                        api->log(("world.addModel: could not put " + thing.path + " into the stage").c_str());
+                        continue;
+                    }
+                }
+                if (!std::exchange(thing.changed, false))
+                    continue;
+                const uint32_t clump = peek<uint32_t>(thing.model + 0x38), frame = clump ? peek<uint32_t>(clump + 4) : 0;
+                if (!frame)
+                    continue;
+                const Turned way = turnedBy(thing.turn);
+                std::array<float, 16> made{};
+                for (size_t i = 0; i < 3; ++i)
+                    for (size_t k = 0; k < 3; ++k)
+                        made[i * 4 + k] = way[i][k] * thing.size;
+                made[12] = thing.place.x, made[13] = thing.place.y, made[14] = thing.place.z;
+                poke(frame + 0x10, made);
+                callNow(0x2931C8, {frame});
+                callNow(0x113020, {thing.model}); /* the bones follow */
+            }
+            std::erase_if(things, [](const auto &one) { return one->gone; });
+        }
+
+        /* Everything in the stage is drawn, the life bars and texts are not. */
+        inline void drawWorld()
+        {
+            if (!match.running)
+                return;
+            for (const std::shared_ptr<Thing> &one : things)
+                if (one->shown && one->model && modelThere(one->model) && !worldListFull(16384))
+                    callNow(0x114DB0, {one->model, 0});
+            if (drawInWorld.empty())
+                return;
+            for (WorldShapes &one : worldShapes)
+                one.solid.clear(), one.clear.clear(), one.lines.clear();
+            careful("events.drawInWorld", [] {
+                worldOpen = true;
+                for (const Function &one : drawInWorld)
+                    worldInFront = false, one();
+                worldOpen = false;
+            });
+            sendWorldShapes();
+        }
+    }
+
+    /* A model of yours in the stage, from world.addModel. It stays until the match is left. */
+    class WorldModel
+    {
+    public:
+        WorldModel() = default;
+        explicit WorldModel(std::shared_ptr<detail::Thing> thing) : m_thing(std::move(thing)) {}
+        __declspec(property(get = getPlace, put = setPlace)) Position place; /* where its middle is, in meters */
+        __declspec(property(get = getTurn, put = setTurn)) Position turn;    /* in degrees: nods forward, turns around, leans to the side */
+        __declspec(property(get = getSize, put = setSize)) float size;       /* 1 is as big as in its file */
+        __declspec(property(get = getShown, put = setShown)) bool shown;       /* false too when it is gone */
+        /* Takes it away for good. */
+        void remove() const { set([](detail::Thing &thing) { thing.gone = true; }); }
+
+        Position getPlace() const { return m_thing ? m_thing->place : Position{}; }
+        Position getTurn() const { return m_thing ? m_thing->turn : Position{}; }
+        float getSize() const { return m_thing ? m_thing->size : 0; }
+        bool getShown() const { return m_thing && m_thing->shown && !m_thing->gone; }
+        void setPlace(Position value) const { set([=](detail::Thing &thing) { thing.place = value; }); }
+        void setTurn(Position value) const { set([=](detail::Thing &thing) { thing.turn = value; }); }
+        void setSize(float value) const { set([=](detail::Thing &thing) { thing.size = value; }); }
+        void setShown(bool value) const { set([=](detail::Thing &thing) { thing.shown = value; }); }
+
+    private:
+        template <class Change>
+        void set(Change how) const
+        {
+            if (m_thing)
+                detail::change([thing = m_thing, how] { how(*thing), thing->changed = true; });
+        }
+        std::shared_ptr<detail::Thing> m_thing;
+    };
+
+    /* Shapes and models at places in the stage, in meters. Fighters and scenery that are nearer cover them. The shapes only
+     * work in events.drawInWorld, and are gone in the next picture. */
+    class World
+    {
+    public:
+        /* true: the shapes after this are never covered. false again at the start of each drawInWorld function. */
+        __declspec(property(get = getInFront, put = setInFront)) bool inFront;
+        void line(Position from, Position to, Color color = {}) const
+        {
+            if (!detail::worldRoom(2))
+                return;
+            auto &lines = detail::worldShapes[detail::worldInFront].lines;
+            lines.push_back({from, color.packed()}), lines.push_back({to, color.packed()});
+        }
+        void triangle(Position a, Position b, Position c, Color color = {}) const
+        {
+            if (detail::worldRoom(3))
+                detail::worldTriangle(a, b, c, color.packed());
+        }
+        /* place is the middle; size: how wide (x), high (y) and deep (z); turn: around, in degrees. */
+        void box(Position place, Position size, Color color = {}, float turn = 0) const
+        {
+            if (!detail::worldRoom(36))
+                return;
+            const auto at = corners(place, size, turn);
+            const auto way = detail::turnedBy({0, turn, 0});
+            const Position eye = detail::cameraPlace(), right{way[0][0], way[0][1], way[0][2]}, forward{way[2][0], way[2][1], way[2][2]};
+            const auto back = [](Position one) { return Position{-one.x, -one.y, -one.z}; };
+            detail::worldSide({at[0], at[2], at[6], at[4]}, back(right), color, eye);
+            detail::worldSide({at[1], at[3], at[7], at[5]}, right, color, eye);
+            detail::worldSide({at[0], at[1], at[5], at[4]}, {0, -1, 0}, color, eye);
+            detail::worldSide({at[2], at[3], at[7], at[6]}, {0, 1, 0}, color, eye);
+            detail::worldSide({at[0], at[1], at[3], at[2]}, back(forward), color, eye);
+            detail::worldSide({at[4], at[5], at[7], at[6]}, forward, color, eye);
+        }
+        void box(Position place, float size, Color color = {}, float turn = 0) const { box(place, Position{size, size, size}, color, turn); }
+        /* Only the edges of a box. */
+        void outline(Position place, Position size, Color color = {}, float turn = 0) const
+        {
+            const auto at = corners(place, size, turn);
+            for (int i = 0; i < 8; ++i)
+                for (const int side : {1, 2, 4})
+                    if (!(i & side))
+                        line(at[i], at[i | side], color);
+        }
+        void outline(Position place, float size, Color color = {}, float turn = 0) const { outline(place, Position{size, size, size}, color, turn); }
+        void ball(Position place, float radius, Color color = {}) const
+        {
+            constexpr int kAround = 16, kUp = 8;
+            if (!detail::worldRoom(kAround * kUp * 6))
+                return;
+            const Position eye = detail::cameraPlace();
+            const auto way = [](float around, float up) {
+                const float a = around * 6.28318531f / kAround, b = up * 3.14159265f / kUp;
+                return Position{std::sin(b) * std::cos(a), std::cos(b), std::sin(b) * std::sin(a)};
+            };
+            const auto at = [&](int around, int up) { return detail::plus(place, way(static_cast<float>(around % kAround), static_cast<float>(up)), radius); };
+            for (int up = 0; up < kUp; ++up)
+                for (int around = 0; around < kAround; ++around)
+                {
+                    const Position normal = way(around + 0.5f, up + 0.5f);
+                    if (up == 0)
+                        detail::worldSide({at(around, 1), at(around, 0), at(around + 1, 1)}, normal, color, eye);
+                    else if (up == kUp - 1)
+                        detail::worldSide({at(around, up), at(around + 1, up), at(around, kUp)}, normal, color, eye);
+                    else
+                        detail::worldSide({at(around, up), at(around + 1, up), at(around + 1, up + 1), at(around, up + 1)}, normal, color, eye);
+                }
+        }
+        /* A round spot that lies flat, for marks on the floor. y a little over the floor (0.02), or the two mix. */
+        void disc(Position place, float radius, Color color = {}) const { ring(place, radius, color, radius); }
+        /* Only the edge of a disc; width goes inwards. */
+        void ring(Position place, float radius, Color color = {}, float width = 0.05f) const
+        {
+            constexpr int kAround = 40;
+            if (!detail::worldRoom(kAround * 6))
+                return;
+            const float inside = (std::max)(radius - width, 0.0f);
+            const auto at = [&](int number, float out) {
+                const float a = static_cast<float>(number) * 6.28318531f / kAround;
+                return Position{place.x + std::cos(a) * out, place.y, place.z + std::sin(a) * out};
+            };
+            for (int i = 0; i < kAround; ++i)
+            {
+                detail::worldTriangle(at(i, radius), at(i + 1, radius), at(i, inside), color.packed());
+                if (inside > 0)
+                    detail::worldTriangle(at(i + 1, radius), at(i + 1, inside), at(i, inside), color.packed());
+            }
+        }
+        /* Puts a model from your mod's folder into the stage: an .obj with its .mtl and pictures. In any function of yours
+         * during a match. Fighters walk through it. */
+        WorldModel addModel(const std::string &path, Position place = {}) const
+        {
+            detail::since(19);
+            const auto thing = std::make_shared<detail::Thing>();
+            thing->path = path, thing->place = place;
+            detail::change([thing] { detail::things.push_back(thing); });
+            return WorldModel(thing);
+        }
+
+        bool getInFront() const { return detail::worldInFront; }
+        void setInFront(bool on) const { detail::worldInFront = on; }
+
+    private:
+        static std::array<Position, 8> corners(Position place, Position size, float turn)
+        {
+            const auto way = detail::turnedBy({0, turn, 0});
+            std::array<Position, 8> made;
+            for (int i = 0; i < 8; ++i)
+            {
+                const float x = (i & 1 ? size.x : -size.x) / 2, y = (i & 2 ? size.y : -size.y) / 2, z = (i & 4 ? size.z : -size.z) / 2;
+                made[i] = {place.x + x * way[0][0] + z * way[2][0], place.y + y, place.z + x * way[0][2] + z * way[2][2]};
+            }
+            return made;
+        }
+    };
+    inline World world;
+
     namespace detail
     {
         /* Round waves of mods: the game draws them, they grow and get weaker here. */
@@ -4999,11 +5405,7 @@ namespace br4
                 Hat &hat = *one;
                 if (!hat.number)
                 {
-                    const std::string all = std::string(api->mod_dir) + "|" + hat.path + "|" + std::to_string(hat.bone);
-                    uint32_t sum = 2166136261u;
-                    for (const char letter : all)
-                        sum = (sum ^ static_cast<uint8_t>(letter)) * 16777619u;
-                    for (hat.number = static_cast<int>((sum & 0x3FFFFFFF) | 0x20000000);
+                    for (hat.number = modelNumber(hat.path, hat.bone);
                          std::any_of(hats.begin(), hats.end(), [&](const auto &other) { return other != one && other->number == hat.number && other->who.index == hat.who.index && other->who.second == hat.who.second; });)
                         ++hat.number;
                 }
@@ -5463,6 +5865,7 @@ namespace br4
         void screenChange(Function run) const { detail::add(detail::screenChange, std::move(run), "screenChange"); } /* global.screen or global.mode */
         void draw(Function run) const { detail::add(detail::draw, std::move(run), "draw"); }                         /* use draw and ui in it */
         void drawInPicture(Function run) const { detail::add(detail::picture, std::move(run), "drawInPicture"); }    /* use picture in it */
+        void drawInWorld(Function run) const { detail::add(detail::drawInWorld, std::move(run), "drawInWorld"); }    /* in a match; use world in it */
         void settings(Function run) const { detail::add(detail::settings, std::move(run), "settings"); }             /* F2 > Mods; use ui in it */
         void closing(Function run) const { detail::add(detail::closing, std::move(run), "closing"); }                /* the game closes normally */
         /* match and rounds */
@@ -5858,6 +6261,7 @@ namespace br4
                 callNow(0x104B38, {1});         /* everything of the fight ends */
             }
             run(everyFrame, "events.everyFrame");
+            keepThings();
             if (trips.empty() || tripBack)
                 return PS2X_HOOK_CONTINUE;
             /* instead of the tasks, the game goes to the function and from there to where it would have gone on */
@@ -5883,7 +6287,7 @@ namespace br4
             static bool before = false;
             const bool now = match.running;
             if (before && !now)
-                cameraWish = {}, ceiling = 0, fightCamera = 0, wishes[0] = {}, wishes[1] = {}, wishes[2] = {}, wishes[3] = {}, hats.clear(), lamps.clear(), bolts.clear(), shots.clear(), doing[0] = {}, doing[1] = {}, ownAttacks[0] = {}, ownAttacks[1] = {}, waves.clear(), sizes[0] = {}, sizes[1] = {}, sizes[2] = {}, sizes[3] = {};
+                cameraWish = {}, ceiling = 0, fightCamera = 0, wishes[0] = {}, wishes[1] = {}, wishes[2] = {}, wishes[3] = {}, hats.clear(), forgetThings(), lamps.clear(), bolts.clear(), shots.clear(), doing[0] = {}, doing[1] = {}, ownAttacks[0] = {}, ownAttacks[1] = {}, waves.clear(), sizes[0] = {}, sizes[1] = {}, sizes[2] = {}, sizes[3] = {};
             before = now;
         }
 
@@ -5978,6 +6382,10 @@ namespace br4
                     api->set_reg(call, PS2X_REG_A0 + 5, 0);
             });
             hookOnce(0x125338, false, [](ps2x_call *) { drawLetters(); });
+            hookOnce(0x104B38, false, [](ps2x_call *call) { /* the tasks get a message; 64: draw the flat things */
+                if (reg(call, PS2X_REG_A0) == 64)
+                    worldNumbers = reg(call, 28), drawWorld();
+            });
             hookOnce(0x148AB0, false, beforeCamera);
             hookOnce(0x13F3D8, false, [](ps2x_call *call) { takesButtons = reg(call, PS2X_REG_A0) & 0xFFFFFFF; });
             hookOnce(0x13F3D8, true, [](ps2x_call *) { afterButtons(); });

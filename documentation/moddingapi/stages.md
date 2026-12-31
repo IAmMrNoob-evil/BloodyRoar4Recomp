@@ -48,13 +48,14 @@ A file with the name of one in the stage's archive takes its place. It has to be
 | File | What it is |
 |---|---|
 | `0000_ps2.bsp` | What you see. Some stages have a second area, `0001_ps2.bsp` |
-| `0100_ps2.bsp` | A hidden floor. Changing it did nothing to the fighters on stage 1 |
+| `0100_ps2.bsp` | A hidden floor. The game's code uses it for the shadows. Changing it did nothing to the fighters on stage 1 |
 | `0000.seq` | The script of the stage. The walls are in it, as boxes in centimeters. How to change them is [further down](#walls-fog-and-lights-without-code) |
 | `0100_ps2.dff` | The floor |
 | `0400_ps2.dff` and up, with an `.anm` each | What moves or breaks, the sky, lights |
 | `3000.cfg`, `3000.wfp` | The sounds |
 
-The plugin in `tools/blender` opens these, and saves the `.dff` files, the main model `0000_ps2.bsp` and the walls in `0000.seq`.
+The plugin in `tools/blender` opens these, and saves the `.dff` files, both `.bsp` files (**Export stage**) and the walls in `0000.seq`
+(**Export walls**). [Why the walls are separate](../../tools/blender/README.md#the-files-of-a-stage).
 
 A copy keeps the walls, sounds and moving parts of the stage it was made from. The game has them written into its code, so choose a
 `base` whose shape fits what you want.

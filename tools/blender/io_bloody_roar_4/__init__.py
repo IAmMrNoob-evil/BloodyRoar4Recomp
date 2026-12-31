@@ -17,9 +17,9 @@ from . import convert
 bl_info = {
     'name': 'Bloody Roar 4',
     'author': 'dev /w ai',
-    'version': (1, 3, 0),
+    'version': (1, 3, 2),
     'blender': (4, 2, 0),
-    'location': 'File > Import / Export, and the BR4 tab of the 3D view (N)',
+    'location': 'File > Import / Export > Bloody Roar 4, and the BR4 tab of the 3D view (N)',
     'description': 'Imports and exports models, textures and animations of Bloody Roar 4 (PS2)',
     'category': 'Import-Export',
 }
@@ -111,9 +111,10 @@ class BR4_OT_import_stage(bpy.types.Operator, ImportHelper):
     things: BoolProperty(name='Everything else in it', default=True, description='Also import the other models of the folder: buildings, sky, lights, smoke, things that break')
     animations: BoolProperty(name='Animations', default=True, description='Give each of these models its own animation, which also puts it in its place')
     walls: BoolProperty(name='Walls', default=True, description='Also show the walls as boxes, out of the file 0000.seq of the same folder')
+    ground: BoolProperty(name='Hidden floor', default=False, description='Also bring in the hidden floor, 0100_ps2.bsp of the same folder, as a green wire mesh')
 
     def execute(self, context):
-        result = report(self, lambda: convert.import_stage(context, self.filepath, self.textures, self.things, self.animations, self.walls))
+        result = report(self, lambda: convert.import_stage(context, self.filepath, self.textures, self.things, self.animations, self.walls, self.ground))
         if not result:
             return {'CANCELLED'}
         if result[1]:
@@ -122,33 +123,32 @@ class BR4_OT_import_stage(bpy.types.Operator, ImportHelper):
 
 
 class BR4_OT_export_stage(bpy.types.Operator, ExportHelper):
-    """Export the scenery of a stage (0000_ps2.bsp), imported with Import stage. Pieces that were not changed stay exactly as they were"""
+    """Export a stage's .bsp files: the scenery, and next to it the hidden floor if it was imported and changed. The walls are in another file, see Export walls"""
     bl_idname = 'export_scene.br4_stage'
-    bl_label = 'Export scenery'
+    bl_label = 'Export stage'
     filename_ext = '.bsp'
     filter_glob: StringProperty(default='*.bsp', options={'HIDDEN'})
     textures: BoolProperty(name='Changed textures as PNG', default=True, description='Save textures that were painted or replaced next to it')
     hidden: BoolProperty(name='Leave out hidden pieces', default=True, description='Pieces that are hidden here, with the eye in the list of the scene, are not in the game either')
 
     def invoke(self, context, event):
-        source = report(self, lambda: convert.find_stage(context))
-        if not source:
+        found = report(self, lambda: convert.find_stage(context))
+        if not found:
             return {'CANCELLED'}
-        self.filepath = os.path.basename(source)
+        self.filepath = os.path.basename(found[0] or found[1]['br4_ground'])
         return super().invoke(context, event)
 
     def execute(self, context):
-        def work():
-            source = convert.find_stage(context)
-            done = convert.export_stage(context, source, self.filepath, self.hidden)
-            pictures = convert.export_stage_textures(context, source, os.path.dirname(self.filepath)) if self.textures else []
-            return *done, pictures
-        done = report(self, work)
+        done = report(self, lambda: convert.export_stage_files(context, self.filepath, self.hidden, self.textures))
         if not done:
             return {'CANCELLED'}
-        if done[1]:
-            self.report({'WARNING'}, 'Left out, so not in the game: ' + ', '.join(done[1]))
-        self.report({'INFO'}, 'Saved. Changed pieces: %d, left out: %d, textures: %d' % tuple(map(len, done)))
+        changed, gone, pictures, floor, down = done
+        if gone:
+            self.report({'WARNING'}, 'Left out, so not in the game: ' + ', '.join(gone))
+        if down:
+            self.report({'WARNING'}, '%d triangles of the hidden floor face down. Turn them over (Mesh > Normals > Flip)' % down)
+        self.report({'INFO'}, 'Saved. Changed pieces: %d, left out: %d, textures: %d%s' % (
+            len(changed), len(gone), len(pictures), ', hidden floor: ' + floor if floor else ''))
         return {'FINISHED'}
 
 
@@ -189,30 +189,6 @@ class BR4_OT_export_walls(bpy.types.Operator, ExportHelper):
         if done[1]:
             self.report({'WARNING'}, 'A wall cannot be turned. The box around it was saved for: ' + ', '.join(done[1]))
         self.report({'INFO'}, 'Saved. Changed boxes: %d' % done[0])
-        return {'FINISHED'}
-
-
-class BR4_OT_export_ground(bpy.types.Operator, ExportHelper):
-    """Export the hidden floor of a stage (0100_ps2.bsp), imported with Import stage. Fighters do not stand on it, and it is not the walls"""
-    bl_idname = 'export_scene.br4_ground'
-    bl_label = 'Export hidden floor'
-    filename_ext = '.bsp'
-    filter_glob: StringProperty(default='*.bsp', options={'HIDDEN'})
-
-    def invoke(self, context, event):
-        item = report(self, lambda: convert.find_ground(context))
-        if not item:
-            return {'CANCELLED'}
-        self.filepath = os.path.basename(item['br4_ground'])
-        return super().invoke(context, event)
-
-    def execute(self, context):
-        done = report(self, lambda: convert.export_ground(context, convert.find_ground(context), self.filepath))
-        if not done:
-            return {'CANCELLED'}
-        if done[1]:
-            self.report({'WARNING'}, '%d triangles face down. Turn them over (Mesh > Normals > Flip)' % done[1])
-        self.report({'INFO'}, 'Saved. Triangles: %d' % done[0])
         return {'FINISHED'}
 
 
@@ -325,7 +301,7 @@ class BR4_PT_panel(bpy.types.Panel):
 
     def draw(self, context):
         for title, buttons in (('Model', (BR4_OT_import_model, BR4_OT_export_model)),
-                               ('Stage', (BR4_OT_import_stage, BR4_OT_export_stage, BR4_OT_import_walls, BR4_OT_export_walls, BR4_OT_export_ground)),
+                               ('Stage', (BR4_OT_import_stage, BR4_OT_export_stage, BR4_OT_import_walls, BR4_OT_export_walls)),
                                ('Animation', (BR4_OT_import_animation, BR4_OT_export_animation)),
                                ('Fight moves', (BR4_OT_import_moves, BR4_OT_export_moves)),
                                ('Textures', (BR4_OT_export_textures,))):
@@ -336,25 +312,40 @@ class BR4_PT_panel(bpy.types.Panel):
         self.layout.label(text='Version ' + convert.VERSION)
 
 
+class BR4_MT_import(bpy.types.Menu):
+    bl_label = 'Bloody Roar 4'
+
+    def draw(self, context):
+        self.layout.operator_context = 'INVOKE_DEFAULT'
+        self.layout.operator(BR4_OT_import_model.bl_idname, text='Model (.dff)')
+        self.layout.operator(BR4_OT_import_stage.bl_idname, text='Stage (.bsp)')
+        self.layout.operator(BR4_OT_import_walls.bl_idname, text='Walls of a stage (.seq)')
+        self.layout.operator(BR4_OT_import_animation.bl_idname, text='Animation (.anm)')
+        self.layout.operator(BR4_OT_import_moves.bl_idname, text='Fight moves (.mot)')
+
+
+class BR4_MT_export(bpy.types.Menu):
+    bl_label = 'Bloody Roar 4'
+
+    def draw(self, context):
+        self.layout.operator_context = 'INVOKE_DEFAULT'
+        self.layout.operator(BR4_OT_export_model.bl_idname, text='Model (.dff)')
+        self.layout.operator(BR4_OT_export_stage.bl_idname, text='Stage (.bsp)')
+        self.layout.operator(BR4_OT_export_walls.bl_idname, text='Walls of a stage (.seq)')
+        self.layout.operator(BR4_OT_export_animation.bl_idname, text='Animation (.anm)')
+        self.layout.operator(BR4_OT_export_moves.bl_idname, text='Fight moves (.mot)')
+
+
 def menu_import(self, context):
-    self.layout.operator(BR4_OT_import_model.bl_idname, text='Bloody Roar 4 model (.dff)')
-    self.layout.operator(BR4_OT_import_stage.bl_idname, text='Bloody Roar 4 stage (.bsp)')
-    self.layout.operator(BR4_OT_import_walls.bl_idname, text='Bloody Roar 4 walls of a stage (.seq)')
-    self.layout.operator(BR4_OT_import_animation.bl_idname, text='Bloody Roar 4 animation (.anm)')
-    self.layout.operator(BR4_OT_import_moves.bl_idname, text='Bloody Roar 4 fight moves (.mot)')
+    self.layout.menu(BR4_MT_import.__name__)
 
 
 def menu_export(self, context):
-    self.layout.operator(BR4_OT_export_model.bl_idname, text='Bloody Roar 4 model (.dff)')
-    self.layout.operator(BR4_OT_export_stage.bl_idname, text='Bloody Roar 4 scenery of a stage (.bsp)')
-    self.layout.operator(BR4_OT_export_walls.bl_idname, text='Bloody Roar 4 walls of a stage (.seq)')
-    self.layout.operator(BR4_OT_export_ground.bl_idname, text='Bloody Roar 4 hidden floor of a stage (.bsp)')
-    self.layout.operator(BR4_OT_export_animation.bl_idname, text='Bloody Roar 4 animation (.anm)')
-    self.layout.operator(BR4_OT_export_moves.bl_idname, text='Bloody Roar 4 fight moves (.mot)')
+    self.layout.menu(BR4_MT_export.__name__)
 
 
-CLASSES = (BR4_OT_import_model, BR4_OT_export_model, BR4_OT_import_stage, BR4_OT_export_stage, BR4_OT_import_walls, BR4_OT_export_walls, BR4_OT_export_ground, BR4_OT_import_animation, BR4_OT_export_animation,
-           BR4_OT_import_moves, BR4_OT_export_moves, BR4_OT_export_textures, BR4_PT_panel)
+CLASSES = (BR4_OT_import_model, BR4_OT_export_model, BR4_OT_import_stage, BR4_OT_export_stage, BR4_OT_import_walls, BR4_OT_export_walls, BR4_OT_import_animation, BR4_OT_export_animation,
+           BR4_OT_import_moves, BR4_OT_export_moves, BR4_OT_export_textures, BR4_PT_panel, BR4_MT_import, BR4_MT_export)
 
 
 def register():

@@ -7,6 +7,7 @@
 | [`picture`](#picture) | Shapes in the game's own picture | `events.drawInPicture` |
 | [`picture.text`](#text-with-the-games-letters) | Text with the game's own letters | everywhere |
 | [`picture.effects`](#pictureeffects) | Fades, flashes, a tint | everywhere |
+| [`world`](world.md) | 3D shapes and models at places in the stage | `events.drawInWorld` |
 
 What you draw is gone in the next picture, so these events run again and again. `draw`, `ui` and the shapes of `picture` do nothing anywhere else.
 
